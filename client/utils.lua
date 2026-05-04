@@ -12,12 +12,13 @@
 ]]
 
 Dealership = {
-    current      = nil,
-    previewVeh   = 0,
-    previewCam   = 0,
-    previewModel = nil,
-    spawnedPeds  = {},
-    spawnedBlips = {}
+    current         = nil,
+    previewVeh      = 0,
+    previewCam      = 0,
+    previewModel    = nil,
+    spawnedPeds     = {},
+    spawnedBlips    = {},
+    spawnedDisplays = {}, -- key -> { vehHandle, vehHandle, ... }
 }
 
 -- ---------------------------------------------------------------------------

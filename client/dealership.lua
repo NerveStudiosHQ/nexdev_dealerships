@@ -74,6 +74,63 @@ local function spawnPed(key, data)
 end
 
 -- ---------------------------------------------------------------------------
+-- Display vehicles (static showpieces)
+--
+-- Each entry in data.DisplayVehicles spawns one frozen, locked, invincible
+-- vehicle on the lot. They share no state with the menu's preview vehicle -
+-- the preview lives at PreviewCoords and is destroyed when the menu closes.
+-- ---------------------------------------------------------------------------
+local function spawnDisplayVehicle(entry)
+    if not entry or not entry.model or not entry.coords then return 0 end
+    if not LoadModel(entry.model) then return 0 end
+
+    local c   = entry.coords
+    local hash = joaat(entry.model)
+    local veh = CreateVehicle(hash, c.x, c.y, c.z, c.w or 0.0, false, false)
+    if not veh or veh == 0 or not DoesEntityExist(veh) then
+        SetModelAsNoLongerNeeded(hash)
+        return 0
+    end
+
+    SetEntityAsMissionEntity(veh, true, true)
+    SetVehicleOnGroundProperly(veh)
+    SetEntityHeading(veh, c.w or 0.0)
+    FreezeEntityPosition(veh, true)
+    SetVehicleDoorsLocked(veh, 2)        -- cannot enter
+    SetVehicleDoorsLockedForAllPlayers(veh, true)
+    SetEntityInvincible(veh, true)
+    SetVehicleCanBeVisiblyDamaged(veh, false)
+    SetVehicleEngineOn(veh, false, true, true)
+    SetVehicleUndriveable(veh, true)
+    SetVehicleDirtLevel(veh, 0.0)
+    SetVehicleNumberPlateText(veh, 'SHOWROOM')
+
+    if entry.colour and entry.colour[1] and entry.colour[2] then
+        SetVehicleColours(veh, entry.colour[1], entry.colour[2])
+    end
+    if entry.rgb and entry.rgb[1] and entry.rgb[2] and entry.rgb[3] then
+        local r, g, b = entry.rgb[1], entry.rgb[2], entry.rgb[3]
+        SetVehicleCustomPrimaryColour(veh, r, g, b)
+        SetVehicleCustomSecondaryColour(veh, r, g, b)
+    end
+
+    SetModelAsNoLongerNeeded(hash)
+    return veh
+end
+
+local function spawnDisplayVehicles(key, data)
+    local list = data.DisplayVehicles
+    if type(list) ~= 'table' or #list == 0 then return end
+
+    local handles = {}
+    for i = 1, #list do
+        local veh = spawnDisplayVehicle(list[i])
+        if veh ~= 0 then handles[#handles + 1] = veh end
+    end
+    Dealership.spawnedDisplays[key] = handles
+end
+
+-- ---------------------------------------------------------------------------
 -- Blip
 -- ---------------------------------------------------------------------------
 local function spawnBlip(key, data)
@@ -107,6 +164,7 @@ function InitDealerships()
         if Bridge.JobAllowed(data.Job, pdata.name, pdata.grade, data.Grade or 0) then
             spawnPed(key, data)
             spawnBlip(key, data)
+            spawnDisplayVehicles(key, data)
         end
     end
 end
@@ -118,8 +176,17 @@ function CleanupDealerships()
     for _, blip in pairs(Dealership.spawnedBlips) do
         if DoesBlipExist(blip) then RemoveBlip(blip) end
     end
-    Dealership.spawnedPeds  = {}
-    Dealership.spawnedBlips = {}
+    for _, list in pairs(Dealership.spawnedDisplays) do
+        for _, veh in ipairs(list) do
+            if DoesEntityExist(veh) then
+                SetEntityAsMissionEntity(veh, true, true)
+                DeleteVehicle(veh)
+            end
+        end
+    end
+    Dealership.spawnedPeds     = {}
+    Dealership.spawnedBlips    = {}
+    Dealership.spawnedDisplays = {}
 end
 
 -- ---------------------------------------------------------------------------

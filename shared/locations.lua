@@ -18,6 +18,11 @@
       Categories   map of GTA category -> bool, only true ones appear
       Society      society/job account (when Config.Purchase.SocietyPayout = true)
       RequiredItem inventory item required to interact (e.g. 'dealership_card')
+      DisplayVehicles = {           -- optional, frozen showpieces around the lot
+        { model = 'sultan', coords = vector4(x, y, z, h) },
+        { model = 'kuruma', coords = vector4(...), colour = { 27, 27 } },     -- GTA paint IDs (primary, secondary)
+        { model = 'comet2', coords = vector4(...), rgb = { 217, 70, 239 } },  -- custom RGB paint
+      }
 ]]
 
 Config = Config or {}
@@ -34,6 +39,15 @@ Config.Dealerships = {
         Ped = "s_m_m_autoshop_01",
         Society = nil,
         RequiredItem = nil,
+        -- Static showpieces around the lot. Frozen, locked, invincible.
+        -- Avoid placing one on top of PreviewCoords or two will overlap when
+        -- the menu opens. Coords below are placeholders - dial them in to
+        -- your showroom layout.
+        -- DisplayVehicles = {
+        --     { model = 'sultan', coords = vector4(-988.50, -1505.50, 5.59, 270.0) },
+        --     { model = 'kuruma', coords = vector4(-984.00, -1505.50, 5.59, 270.0), colour = { 27, 27 } },
+        --     { model = 'comet2', coords = vector4(-979.50, -1505.50, 5.59, 270.0), rgb = { 217, 70, 239 } },
+        -- },
         Blip = {
             Sprite     = 225,
             scale      = 0.6,
