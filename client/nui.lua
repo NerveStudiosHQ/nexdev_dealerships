@@ -1,0 +1,73 @@
+--[[
+    nex_dealerships
+    NEX Development | DONK
+
+    NUI callbacks. Mirrors the contract used by web/src (App.vue,
+    stores/data.js, components/ButtonsList.vue and components/ColorsList.vue).
+]]
+
+local function reply(cb, value)
+    cb(value)
+end
+
+RegisterNUICallback('loaded', function(_, cb)
+    -- App.vue's onMounted hook hits this once Vue is ready.
+    if Locales and Locales[Locale] then
+        SendNUIMessage({ action = 'setLocales', locales = Locales[Locale] })
+    end
+    reply(cb, true)
+end)
+
+RegisterNUICallback('closeMenu', function(_, cb)
+    CloseDealership()
+    reply(cb, true)
+end)
+
+RegisterNUICallback('selectVehicle', function(data, cb)
+    if not data or not data.model then
+        return reply(cb, false)
+    end
+    SwapPreviewVehicle(data.model)
+
+    -- Deterministic average stats from the catalog price + category.
+    -- Always returns distinct numbers per vehicle, no spawn cost, no
+    -- caching, no DLC handling-pool quirks.
+    reply(cb, GetVehicleStats(data.model))
+end)
+
+RegisterNUICallback('setColor', function(data, cb)
+    if not data then return reply(cb, false) end
+    SetPreviewColor(
+        tonumber(data.r) or 255,
+        tonumber(data.g) or 255,
+        tonumber(data.b) or 255
+    )
+    reply(cb, true)
+end)
+
+RegisterNUICallback('purchaseVehicle', function(data, cb)
+    if not Dealership.current or not data or not data.model then
+        return reply(cb, false)
+    end
+    if data.type ~= 'cash' and data.type ~= 'bank' then
+        return reply(cb, false)
+    end
+
+    local success = lib.callback.await(
+        'nex_dealerships:purchase', false,
+        Dealership.current, data.model, data.type
+    )
+
+    if success then
+        CloseDealership()
+    end
+    reply(cb, success and true or false)
+end)
+
+RegisterNUICallback('testDrive', function(_, cb)
+    if not Dealership.current or not Dealership.previewModel then
+        return reply(cb, false)
+    end
+    local started = StartTestDrive(Dealership.current, Dealership.previewModel)
+    reply(cb, started)
+end)

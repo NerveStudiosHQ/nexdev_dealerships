@@ -1,0 +1,79 @@
+--[[
+    nex_dealerships - integrations/target.lua
+    NEX Development | DONK
+
+    User-editable target adapter. The escrowed core calls
+    NexTarget.Attach(key, data, ped) and expects the player to be able
+    to interact with the ped to open the dealership.
+
+    If your server uses a target script not listed here, add a branch and
+    call OpenDealership(key) when the option is selected.
+]]
+
+NexTarget = NexTarget or {}
+
+local function pickSystem()
+    local sel = (Config and Config.Target and Config.Target.System) or 'auto'
+    if sel ~= 'auto' then return sel end
+    if GetResourceState('ox_target') == 'started' then return 'ox_target' end
+    if GetResourceState('qb-target') == 'started' then return 'qb-target' end
+    if GetResourceState('qtarget')   == 'started' then return 'qtarget'   end
+    return 'textui'  -- fall through to NexTextUI proximity prompt
+end
+
+-- Returns true if the proximity-prompt fallback should be used.
+function NexTarget.IsTextUIFallback()
+    return pickSystem() == 'textui'
+end
+
+-- Attach an interaction option to the dealership ped.
+-- canInteract :: function -> bool, the script provides this and it
+-- already accounts for "menu currently open" + RequiredItem checks.
+function NexTarget.Attach(key, data, ped, openFn, canInteract)
+    local label = ('Browse %s'):format((data.Blip and data.Blip.Name) or 'Vehicles')
+    local sys   = pickSystem()
+    local dist  = (Config.Target and Config.Target.Distance) or 2.5
+    local icon  = (Config.Target and Config.Target.Icon) or 'fa-solid fa-car'
+
+    if sys == 'ox_target' then
+        exports.ox_target:addLocalEntity(ped, { {
+            name        = 'nex_dealerships_open_' .. key,
+            icon        = icon,
+            label       = label,
+            distance    = dist,
+            onSelect    = function() if canInteract() then openFn() end end,
+            canInteract = canInteract,
+        } })
+        return true
+    end
+
+    if sys == 'qb-target' then
+        exports['qb-target']:AddTargetEntity(ped, {
+            options = { {
+                type        = 'client',
+                icon        = icon,
+                label       = label,
+                action      = function() if canInteract() then openFn() end end,
+                canInteract = canInteract,
+            } },
+            distance = dist,
+        })
+        return true
+    end
+
+    if sys == 'qtarget' then
+        exports.qtarget:AddTargetEntity(ped, {
+            options = { {
+                icon        = icon,
+                label       = label,
+                action      = function() if canInteract() then openFn() end end,
+                canInteract = canInteract,
+            } },
+            distance = dist,
+        })
+        return true
+    end
+
+    -- 'textui' -> caller should run the proximity prompt loop instead
+    return false
+end

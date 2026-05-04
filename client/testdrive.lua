@@ -1,0 +1,99 @@
+--[[
+    nex_dealerships
+    NEX Development | DONK
+
+    Test drive. Spawns a temporary vehicle the player can drive for
+    Config.TestDrive.Time seconds. Cooldown enforced via
+    Config.TestDrive.Cooldown. Returns the player to their original
+    position once the timer expires.
+]]
+
+local active        = false
+local cooldownUntil = 0
+
+local function format(s) return ('%02d:%02d'):format(math.floor(s / 60), s % 60) end
+
+function StartTestDrive(dealershipKey, model)
+    if active then
+        NexNotify.Send(_L('info'), _L('test_drive_time_left'):format(0), 'inform')
+        return false
+    end
+
+    local now = GetGameTimer()
+    if now < cooldownUntil then
+        local remaining = math.ceil((cooldownUntil - now) / 1000)
+        NexNotify.Send(_L('info'), _L('test_drive_cooldown'):format(remaining), 'inform')
+        return false
+    end
+
+    local data = Config.Dealerships[dealershipKey]
+    if not data or not data.TestCoordinates then return false end
+    if not LoadModel(model) then return false end
+
+    local td = Config.TestDrive or {}
+
+    -- close UI before teleporting
+    CloseDealership()
+    Wait(250)
+
+    local c = data.TestCoordinates
+    local ped = PlayerPedId()
+    local original = vector4(GetEntityCoords(ped).x, GetEntityCoords(ped).y, GetEntityCoords(ped).z, GetEntityHeading(ped))
+
+    local veh = CreateVehicle(joaat(model), c.x, c.y, c.z, c.w, true, false)
+    SetVehicleNumberPlateText(veh, td.TempPlate or 'TESTDRV')
+    SetVehicleOnGroundProperly(veh)
+    SetEntityAsMissionEntity(veh, true, true)
+    TaskWarpPedIntoVehicle(ped, veh, -1)
+    SetVehicleEngineOn(veh, true, true, false)
+    SetModelAsNoLongerNeeded(joaat(model))
+
+    if td.DisableDamage then
+        SetEntityInvincible(veh, true)
+        SetVehicleCanBeVisiblyDamaged(veh, false)
+        SetEntityProofs(veh, true, true, true, true, true, true, 1, true)
+    end
+
+    active = true
+    NexNotify.Send(_L('info'), _L('test_drive_time'):format(td.Time or 120), 'inform')
+
+    CreateThread(function()
+        local endsAt = GetGameTimer() + ((td.Time or 120) * 1000)
+        local pos    = (td.TimerPosition or { x = 0.45, y = 0.02 })
+        while active and GetGameTimer() < endsAt do
+            local seconds = math.ceil((endsAt - GetGameTimer()) / 1000)
+
+            if td.DisableWantedLevel then
+                SetPlayerWantedLevel(PlayerId(), 0, false)
+                SetPlayerWantedLevelNow(PlayerId(), false)
+            end
+
+            if td.ShowTimer ~= false then
+                SetTextFont(4)
+                SetTextScale(0.55, 0.55)
+                SetTextColour(255, 255, 255, 220)
+                SetTextOutline()
+                SetTextEntry('STRING')
+                AddTextComponentString(('Test Drive: %s'):format(format(seconds)))
+                DrawText(pos.x, pos.y)
+            end
+
+            Wait(0)
+        end
+
+        if DoesEntityExist(veh) and (td.DespawnOnExit ~= false) then
+            SetEntityAsMissionEntity(veh, true, true)
+            DeleteVehicle(veh)
+        end
+
+        if td.ReturnPlayer ~= false then
+            SetEntityCoords(ped, original.x, original.y, original.z, false, false, false, false)
+            SetEntityHeading(ped, original.w)
+        end
+
+        active = false
+        cooldownUntil = GetGameTimer() + ((td.Cooldown or 30) * 1000)
+    end)
+
+    return true
+end

@@ -1,0 +1,169 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ───────────────────────────────────────────────────────────────
+   Inter font faces (subset - 18pt, 9 weights + italics)
+   ─────────────────────────────────────────────────────────────── */
+@font-face { font-family: 'Inter'; src: url('/fonts/Inter_18pt-Thin.ttf')             format('truetype'); font-weight: 100; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Inter'; src: url('/fonts/Inter_18pt-ThinItalic.ttf')       format('truetype'); font-weight: 100; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Inter'; src: url('/fonts/Inter_18pt-ExtraLight.ttf')       format('truetype'); font-weight: 200; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Inter'; src: url('/fonts/Inter_18pt-ExtraLightItalic.ttf') format('truetype'); font-weight: 200; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Inter'; src: url('/fonts/Inter_18pt-Light.ttf')            format('truetype'); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Inter'; src: url('/fonts/Inter_18pt-LightItalic.ttf')      format('truetype'); font-weight: 300; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Inter'; src: url('/fonts/Inter_18pt-Regular.ttf')          format('truetype'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Inter'; src: url('/fonts/Inter_18pt-Italic.ttf')           format('truetype'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Inter'; src: url('/fonts/Inter_18pt-Medium.ttf')           format('truetype'); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Inter'; src: url('/fonts/Inter_18pt-MediumItalic.ttf')     format('truetype'); font-weight: 500; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Inter'; src: url('/fonts/Inter_18pt-SemiBold.ttf')         format('truetype'); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Inter'; src: url('/fonts/Inter_18pt-SemiBoldItalic.ttf')   format('truetype'); font-weight: 600; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Inter'; src: url('/fonts/Inter_18pt-Bold.ttf')             format('truetype'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Inter'; src: url('/fonts/Inter_18pt-BoldItalic.ttf')       format('truetype'); font-weight: 700; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Inter'; src: url('/fonts/Inter_18pt-ExtraBold.ttf')        format('truetype'); font-weight: 800; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Inter'; src: url('/fonts/Inter_18pt-ExtraBoldItalic.ttf')  format('truetype'); font-weight: 800; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Inter'; src: url('/fonts/Inter_18pt-Black.ttf')            format('truetype'); font-weight: 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Inter'; src: url('/fonts/Inter_18pt-BlackItalic.ttf')      format('truetype'); font-weight: 900; font-style: italic; font-display: swap; }
+
+@font-face { font-family: 'Roboto Mono'; src: url('/fonts/RobotoMono-Regular.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Roboto Mono'; src: url('/fonts/RobotoMono-Medium.ttf')  format('truetype'); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Roboto Mono'; src: url('/fonts/RobotoMono-Bold.ttf')    format('truetype'); font-weight: 700; font-style: normal; font-display: swap; }
+
+/* ───────────────────────────────────────────────────────────────
+   Base
+   ─────────────────────────────────────────────────────────────── */
+html { color-scheme: normal !important; }
+
+body {
+  background: none !important;
+  margin: 0;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  height: 100vh;
+  user-select: none;
+  overflow: hidden !important;
+  color: #e4e4e7;
+  letter-spacing: -0.005em;
+}
+
+#root { height: 100%; }
+p { margin: 0; }
+code, .font-mono { font-family: 'Roboto Mono', monospace; font-feature-settings: "tnum" on; }
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.10); border-radius: 6px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.18); }
+
+/* ───────────────────────────────────────────────────────────────
+   Component layer
+   ─────────────────────────────────────────────────────────────── */
+@layer components {
+  /* Solid panels - CEF in FiveM does not honour backdrop-filter, so depth
+     comes from gradients + box shadow instead of blur. */
+  .ox-panel {
+    background: linear-gradient(180deg, #141416 0%, #0f0f11 100%);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 16px;
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.04) inset,
+      0 16px 40px -16px rgba(0, 0, 0, 0.55);
+  }
+
+  .ox-card {
+    background: linear-gradient(180deg, #1a1a1d 0%, #141416 100%);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 14px;
+    transition: border-color 180ms ease, background 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset;
+  }
+  .ox-card:hover {
+    background: linear-gradient(180deg, #222226 0%, #1a1a1d 100%);
+    border-color: rgba(255, 255, 255, 0.14);
+  }
+  .ox-card.is-active {
+    background: linear-gradient(135deg, #28282c 0%, #1a1a1d 100%);
+    border-color: rgba(255, 255, 255, 0.28);
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.05) inset,
+      0 12px 40px -12px rgba(0, 0, 0, 0.6);
+  }
+
+  .ox-btn {
+    @apply px-4 py-3 text-[13px] font-medium transition-all duration-150 cursor-pointer flex items-center justify-center gap-2;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #d4d4d8;
+    border-radius: 12px;
+    letter-spacing: 0;
+  }
+  .ox-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.16);
+    color: #fafafa;
+  }
+  .ox-btn:active { transform: scale(0.98); }
+  .ox-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+
+  .ox-btn-primary {
+    @apply ox-btn;
+    background: linear-gradient(180deg, #fafafa 0%, #e4e4e7 100%);
+    border-color: rgba(255, 255, 255, 0.5);
+    color: #09090b;
+    font-weight: 600;
+    box-shadow: 0 8px 24px -8px rgba(255, 255, 255, 0.18);
+  }
+  .ox-btn-primary:hover {
+    background: linear-gradient(180deg, #ffffff 0%, #f4f4f5 100%);
+    border-color: rgba(255, 255, 255, 0.7);
+    color: #09090b;
+    box-shadow: 0 10px 28px -8px rgba(255, 255, 255, 0.28);
+  }
+
+  .ox-input {
+    @apply w-full pl-12 pr-4 py-3 text-[15px] font-medium transition-all duration-150 outline-none;
+    background: #09090b;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    color: #fafafa;
+    border-radius: 12px;
+  }
+  .ox-input::placeholder { color: #8a8a93; font-weight: 400; }
+  .ox-input:focus { border-color: rgba(255, 255, 255, 0.30); background: #0f0f11; }
+
+  .ox-chip {
+    @apply inline-flex items-center px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.08em];
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    color: #d4d4d8;
+    border-radius: 999px;
+  }
+  .ox-chip-bright {
+    @apply ox-chip;
+    background: rgba(255, 255, 255, 0.95);
+    border-color: rgba(255, 255, 255, 0.95);
+    color: #09090b;
+  }
+
+  .ox-stat-bar {
+    @apply h-[6px] w-full overflow-hidden relative;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 999px;
+  }
+  .ox-stat-bar-fill {
+    @apply h-full;
+    background: linear-gradient(90deg, #d4d4d8 0%, #fafafa 100%);
+    border-radius: 999px;
+    transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 0 0 12px -2px rgba(255, 255, 255, 0.4);
+  }
+
+  .ox-divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.10), transparent);
+  }
+}
+
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+.scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }

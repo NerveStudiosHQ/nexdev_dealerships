@@ -1,0 +1,56 @@
+import { useEffect, useMemo, useRef } from 'react';
+import { useMenu } from '@/store/MenuContext';
+import VehicleBox from './VehicleBox';
+
+export default function VehicleList() {
+  const { vehicles, activeCategory, activeVehicle, searchTerm } = useMenu();
+
+  const visible = useMemo(() => {
+    const term = searchTerm.trim().toLowerCase();
+    return vehicles
+      .filter((v) => v.category === activeCategory)
+      .filter((v) => !term || (v.name || '').toLowerCase().includes(term))
+      .sort((a, b) => (a.price || 0) - (b.price || 0));
+  }, [vehicles, activeCategory, searchTerm]);
+
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const itemRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+
+  // Scroll the active card into view whenever the selection changes.
+  useEffect(() => {
+    if (!activeVehicle) return;
+    const node = itemRefs.current.get(activeVehicle.model);
+    if (node) {
+      node.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+  }, [activeVehicle]);
+
+  if (!visible.length) {
+    return (
+      <div className="ox-panel h-full flex flex-col items-center justify-center gap-3 text-center px-6">
+        <span className="text-[20px] font-semibold text-ox-text">Nothing here</span>
+        <span className="text-[12px] text-ox-muted max-w-[30ch] leading-snug">
+          Try clearing the search or pick a different category from the row above.
+        </span>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      ref={containerRef}
+      className="h-full overflow-y-auto pr-2 -mr-2 flex flex-col gap-3"
+    >
+      {visible.map((v) => (
+        <VehicleBox
+          key={v.model}
+          vehicle={v}
+          ref={(el) => {
+            if (el) itemRefs.current.set(v.model, el);
+            else itemRefs.current.delete(v.model);
+          }}
+        />
+      ))}
+    </div>
+  );
+}
