@@ -1,0 +1,69 @@
+# nex_dealerships
+
+A multi-framework vehicle dealership for FiveM with a modern React + Tailwind UI.
+Sells cars, bikes, boats, helicopters and planes — the UI adapts its labels
+automatically based on what's in stock.
+
+**By NEX Development | Donk**
+
+---
+
+## Frameworks
+
+Works on **ESX**, **QBCore**, and **Qbox** out of the box. Auto-detects the
+running framework — no flag to flip.
+
+## Dependencies
+
+- [`ox_lib`](https://github.com/overextended/ox_lib)
+- [`oxmysql`](https://github.com/overextended/oxmysql)
+
+## Optional integrations (auto-detected)
+
+| Type | Supported scripts |
+|---|---|
+| Target | `ox_target`, `qb-target`, `qtarget` |
+| TextUI | `ox_lib`, `qb-core`, `esx` |
+| Notify | `ox_lib`, `qb-core`, `esx`, `okok` |
+| Keys | `qb-vehiclekeys`, `wasabi_carlock`, `qs-vehiclekeys`, `mk_vehiclekeys`, `t1ger_keys`, `vehicles_keys` |
+| Fuel | `ox_fuel`, `LegacyFuel`, `cdn-fuel`, `ps-fuel`, `lj-fuel`, `rcore_fuel` |
+| Garages | Any garage that reads from `owned_vehicles` (ESX) or `player_vehicles` (QB / Qbox) |
+
+If yours isn't on the list, every integration has a `Config.*Fn` hook so you
+can plug it in without touching the core.
+
+## Installation
+
+1. Drop the `nex_dealerships` folder into your `resources/` directory.
+2. Add `ensure nex_dealerships` to your `server.cfg`.
+3. Make sure `ox_lib` and `oxmysql` start **before** `nex_dealerships`.
+4. Restart the server.
+
+That's it — the three default dealerships will appear on the map.
+
+## Configuration
+
+Everything you'll want to change lives in two folders. Both stay editable
+even if you escrow the resource.
+
+| File | What it controls |
+|---|---|
+| `shared/config.lua` | Framework selector, target/textui/notify/keys/fuel/garage system, test-drive timing, taxes, discounts, plate prefix, preview camera, Discord webhook |
+| `shared/locations.lua` | Dealership locations, peds, blips, allowed vehicle categories, job restrictions |
+| `shared/vehicles.lua` | The vehicle catalog — name, brand, price, category |
+| `shared/locale.lua` | Translatable strings (English included, add your own language) |
+| `integrations/*.lua` | Adapter files for each external system. Edit one if your script's API differs from the defaults |
+
+## Adding a dealership
+
+Open `shared/locations.lua`, copy one of the existing entries, change the
+coords, ped, blip, and tick the categories you want to sell. Save. Restart.
+
+## Support
+
+Open a ticket in the **NEX Development** Discord. Include your server's
+artifact version, your framework, and a screenshot of the issue.
+
+---
+
+*nex_dealerships © NEX Development | Donk*
