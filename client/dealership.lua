@@ -131,6 +131,33 @@ local function spawnDisplayVehicles(key, data)
 end
 
 -- ---------------------------------------------------------------------------
+-- Live respawn: kill the dealership's existing display vehicles and re-spawn
+-- from the current Config.Dealerships[key].DisplayVehicles list. Called by
+-- client/management.lua when the server broadcasts a DisplayVehicles update,
+-- and by client/displayplacement.lua after a successful placement.
+-- ---------------------------------------------------------------------------
+NexDealership = NexDealership or {}
+
+function NexDealership.RespawnDisplay(key)
+    if not key then return end
+    local handles = Dealership.spawnedDisplays[key]
+    if type(handles) == 'table' then
+        for _, h in ipairs(handles) do
+            if h and DoesEntityExist(h) then
+                SetEntityAsMissionEntity(h, true, true)
+                DeleteVehicle(h)
+            end
+        end
+    end
+    Dealership.spawnedDisplays[key] = nil
+
+    local data = Config.Dealerships and Config.Dealerships[key]
+    if data then spawnDisplayVehicles(key, data) end
+end
+
+NexDealership.SpawnOne = spawnDisplayVehicle
+
+-- ---------------------------------------------------------------------------
 -- Blip
 -- ---------------------------------------------------------------------------
 local function spawnBlip(key, data)

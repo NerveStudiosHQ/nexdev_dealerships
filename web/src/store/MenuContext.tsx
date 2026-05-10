@@ -18,7 +18,7 @@ import {
   type ReactNode,
 } from 'react';
 import { fetchNui } from '@/utils/fetchNui';
-import type { Locales, Vehicle, VehicleStats } from '@/types';
+import type { FinanceConfig, Locales, MgmtBootPayload, Vehicle, VehicleStats } from '@/types';
 
 const DEFAULT_STATS: VehicleStats = {
   speed: 50,
@@ -47,8 +47,23 @@ export interface DealershipInfo {
   name: string;
 }
 
+// Single duration used for every menu's exit fade so the global timing
+// stays consistent. Matches the tailwind 'fade-out' keyframe (180ms).
+export const FADE_OUT_MS = 180;
+
 interface MenuState {
   open: boolean;
+  closing: boolean;
+  financeOpen: boolean;
+  financeClosing: boolean;
+  managementOpen: boolean;
+  managementClosing: boolean;
+  managementBoot: MgmtBootPayload | null;
+  adminOpen: boolean;
+  adminClosing: boolean;
+  sellOpen: boolean;
+  sellClosing: boolean;
+  placementMode: boolean;
   vehicles: Vehicle[];
   categories: string[];
   activeCategory: string;
@@ -57,6 +72,7 @@ interface MenuState {
   locales: Locales;
   searchTerm: string;
   dealership: DealershipInfo | null;
+  financeConfig: FinanceConfig | null;
 }
 
 interface MenuContextValue extends MenuState {
@@ -68,6 +84,16 @@ interface MenuContextValue extends MenuState {
   setSearchTerm: (term: string) => void;
   toggleMenu: (open: boolean) => void;
   close: () => void;
+  openFinance: () => void;
+  closeFinance: () => void;
+  refreshFinanceConfig: () => Promise<void>;
+  openManagement: (boot: MgmtBootPayload) => void;
+  closeManagement: () => void;
+  openAdmin: () => void;
+  closeAdmin: () => void;
+  openSell: () => void;
+  closeSell: () => void;
+  setPlacementMode: (on: boolean) => void;
 }
 
 const MenuContext = createContext<MenuContextValue | null>(null);
@@ -80,6 +106,11 @@ function isStatsObject(x: unknown): x is VehicleStats {
 
 export function MenuProvider({ children }: { children: ReactNode }) {
   const [open, setOpen]                       = useState(false);
+  const [closing, setClosing]                 = useState(false);
+  const [financeOpen, setFinanceOpen]         = useState(false);
+  const [financeClosing, setFinanceClosing]   = useState(false);
+  const [managementClosing, setManagementClosing] = useState(false);
+  const [adminClosing, setAdminClosing]       = useState(false);
   const [vehicles, setVehiclesState]          = useState<Vehicle[]>([]);
   const [categories, setCategories]           = useState<string[]>([]);
   const [activeCategory, setActiveCategory]   = useState<string>('');
@@ -88,6 +119,13 @@ export function MenuProvider({ children }: { children: ReactNode }) {
   const [locales, setLocalesState]            = useState<Locales>({});
   const [searchTerm, setSearchTerm]           = useState<string>('');
   const [dealership, setDealershipState]      = useState<DealershipInfo | null>(null);
+  const [financeConfig, setFinanceConfig]     = useState<FinanceConfig | null>(null);
+  const [managementOpen, setManagementOpen]   = useState(false);
+  const [managementBoot, setManagementBoot]   = useState<MgmtBootPayload | null>(null);
+  const [adminOpen, setAdminOpen]             = useState(false);
+  const [sellOpen, setSellOpen]               = useState(false);
+  const [sellClosing, setSellClosing]         = useState(false);
+  const [placementMode, setPlacementMode]     = useState(false);
 
   // ---------------------------------------------------------------------------
   // Stats fetch effect: whenever the active vehicle changes, ask Lua for its
@@ -125,11 +163,99 @@ export function MenuProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const toggleMenu = useCallback((next: boolean) => {
-    setOpen(next);
-    if (!next) fetchNui('closeMenu');
+    if (next) {
+      setClosing(false);
+      setOpen(true);
+      return;
+    }
+    // Closing: trigger fade-out, fire NUI close immediately so the game can
+    // release focus, then drop the mount once the animation finishes.
+    setClosing(true);
+    fetchNui('closeMenu');
+    window.setTimeout(() => { setOpen(false); setClosing(false); }, FADE_OUT_MS);
   }, []);
 
-  const close = useCallback(() => setOpen(false), []);
+  const close = useCallback(() => {
+    setClosing(true);
+    window.setTimeout(() => { setOpen(false); setClosing(false); }, FADE_OUT_MS);
+  }, []);
+
+  const refreshFinanceConfig = useCallback(async () => {
+    const cfg = await fetchNui<FinanceConfig | null>('finance:config');
+    if (cfg && typeof cfg === 'object') setFinanceConfig(cfg);
+    else setFinanceConfig({ enabled: false });
+  }, []);
+
+  const openFinance = useCallback(() => {
+    setFinanceClosing(false);
+    setFinanceOpen(true);
+    setOpen(false);
+    setAdminOpen(false);
+    setManagementOpen(false);
+    setSellOpen(false);
+  }, []);
+
+  const closeFinance = useCallback(() => {
+    setFinanceClosing(true);
+    fetchNui('closeFinanceMenu');
+    window.setTimeout(() => {
+      setFinanceOpen(false); setFinanceClosing(false);
+    }, FADE_OUT_MS);
+  }, []);
+
+  const openManagement = useCallback((boot: MgmtBootPayload) => {
+    setManagementClosing(false);
+    setManagementBoot(boot);
+    setManagementOpen(true);
+    // Close every other view so the routing precedence in App.tsx
+    // (admin > management > sell > finance > dealership) actually
+    // lands on the management menu.
+    setOpen(false);
+    setFinanceOpen(false);
+    setAdminOpen(false);
+    setSellOpen(false);
+  }, []);
+
+  const closeManagement = useCallback(() => {
+    setManagementClosing(true);
+    fetchNui('closeManagement');
+    window.setTimeout(() => {
+      setManagementOpen(false); setManagementBoot(null); setManagementClosing(false);
+    }, FADE_OUT_MS);
+  }, []);
+
+  const openAdmin = useCallback(() => {
+    setAdminClosing(false);
+    setAdminOpen(true);
+    setOpen(false);
+    setFinanceOpen(false);
+    setManagementOpen(false);
+  }, []);
+
+  const closeAdmin = useCallback(() => {
+    setAdminClosing(true);
+    fetchNui('closeAdmin');
+    window.setTimeout(() => {
+      setAdminOpen(false); setAdminClosing(false);
+    }, FADE_OUT_MS);
+  }, []);
+
+  const openSell = useCallback(() => {
+    setSellClosing(false);
+    setSellOpen(true);
+    setOpen(false);
+    setFinanceOpen(false);
+    setManagementOpen(false);
+    setAdminOpen(false);
+  }, []);
+
+  const closeSell = useCallback(() => {
+    setSellClosing(true);
+    fetchNui('closeSellMenu');
+    window.setTimeout(() => {
+      setSellOpen(false); setSellClosing(false);
+    }, FADE_OUT_MS);
+  }, []);
 
   const setVehicle = useCallback((vehicle: Vehicle) => {
     if (!vehicle) return;
@@ -182,6 +308,17 @@ export function MenuProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<MenuContextValue>(() => ({
     open,
+    closing,
+    financeOpen,
+    financeClosing,
+    managementOpen,
+    managementClosing,
+    managementBoot,
+    adminOpen,
+    adminClosing,
+    sellOpen,
+    sellClosing,
+    placementMode,
     vehicles,
     categories,
     activeCategory,
@@ -190,6 +327,7 @@ export function MenuProvider({ children }: { children: ReactNode }) {
     locales,
     searchTerm,
     dealership,
+    financeConfig,
     setLocales,
     setVehicles,
     setDealership,
@@ -198,10 +336,23 @@ export function MenuProvider({ children }: { children: ReactNode }) {
     setSearchTerm,
     toggleMenu,
     close,
+    openFinance,
+    closeFinance,
+    refreshFinanceConfig,
+    openManagement,
+    closeManagement,
+    openAdmin,
+    closeAdmin,
+    openSell,
+    closeSell,
+    setPlacementMode,
   }), [
-    open, vehicles, categories, activeCategory, activeVehicle,
-    vehicleData, locales, searchTerm, dealership,
+    open, closing, financeOpen, financeClosing, managementOpen, managementClosing, managementBoot,
+    adminOpen, adminClosing, sellOpen, sellClosing, placementMode, vehicles, categories, activeCategory, activeVehicle,
+    vehicleData, locales, searchTerm, dealership, financeConfig,
     setLocales, setVehicles, setDealership, setCategory, setVehicle, toggleMenu, close,
+    openFinance, closeFinance, refreshFinanceConfig, openManagement, closeManagement, openAdmin, closeAdmin,
+    openSell, closeSell,
   ]);
 
   return <MenuContext.Provider value={value}>{children}</MenuContext.Provider>;
