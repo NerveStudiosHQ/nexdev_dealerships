@@ -1,0 +1,96 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useMgmt } from '../ManagementMenu';
+import { fetchNui } from '@/utils/fetchNui';
+import type { MgmtVehicleRow } from '@/types';
+
+const fmt = (n: number) => n.toLocaleString('en-US');
+
+export default function Vehicles() {
+  const { dealershipKey } = useMgmt();
+  const [rows, setRows]     = useState<MgmtVehicleRow[]>([]);
+  const [search, setSearch] = useState('');
+  const [showHidden, setShowHidden] = useState(true);
+  const [busy, setBusy] = useState<string | null>(null);
+
+  const reload = async () => {
+    const resp = await fetchNui<MgmtVehicleRow[]>('mgmt:vehicles', { key: dealershipKey });
+    setRows(resp || []);
+  };
+
+  useEffect(() => { if (dealershipKey) reload(); }, [dealershipKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const filtered = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    return rows
+      .filter((r) => showHidden || !r.hidden)
+      .filter((r) => !term
+        || (r.name || '').toLowerCase().includes(term)
+        || r.model.toLowerCase().includes(term)
+        || (r.brand || '').toLowerCase().includes(term));
+  }, [rows, search, showHidden]);
+
+  const onToggle = async (row: MgmtVehicleRow) => {
+    setBusy(row.model);
+    const ok = await fetchNui<boolean>('mgmt:setVehicleHidden', {
+      key: dealershipKey, model: row.model, hidden: !row.hidden,
+    });
+    if (ok) setRows((rs) => rs.map((r) => r.model === row.model ? { ...r, hidden: !r.hidden } : r));
+    setBusy(null);
+  };
+
+  return (
+    <div className="flex flex-col gap-4 pt-2">
+      <div className="flex items-center gap-3 flex-wrap">
+        <input
+          type="text"
+          placeholder="Search by name / brand / model"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="flex-1 min-w-[240px] bg-black border border-white/15 rounded-md px-3 py-2 text-[14px] font-semibold text-ox-bright placeholder:text-ox-subtle outline-none focus:border-white/40"
+        />
+        <label className="flex items-center gap-2 text-[12px] font-bold text-ox-subtle cursor-pointer">
+          <input type="checkbox" checked={showHidden} onChange={(e) => setShowHidden(e.target.checked)} />
+          Show hidden
+        </label>
+        <span className="text-[12px] font-mono font-semibold text-ox-text">
+          {filtered.length} / {rows.length}
+        </span>
+      </div>
+
+      <div className="grid grid-cols-[2fr_1fr_1fr_auto_auto] gap-2 text-[11px] font-bold text-ox-subtle px-2">
+        <span>Vehicle</span>
+        <span>Brand</span>
+        <span>Category</span>
+        <span className="text-right">Price</span>
+        <span className="text-right">Visible</span>
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        {filtered.map((r) => (
+          <div key={r.model}
+               className={`ox-card grid grid-cols-[2fr_1fr_1fr_auto_auto] gap-2 items-center px-3 py-2.5 text-[13px] ${r.hidden ? 'opacity-60' : ''}`}>
+            <div className="flex flex-col min-w-0">
+              <span className="font-bold text-ox-bright truncate">{r.name || r.model}</span>
+              <span className="text-[10px] font-mono text-ox-subtle truncate">{r.model}</span>
+            </div>
+            <span className="text-ox-text font-semibold truncate">{r.brand || '-'}</span>
+            <span className="text-ox-subtle font-medium truncate">{r.category}</span>
+            <span className="font-mono font-bold text-ox-bright text-right">${fmt(r.price)}</span>
+            <button
+              type="button"
+              disabled={busy === r.model}
+              onClick={() => onToggle(r)}
+              className={`px-3 py-1 rounded-[8px] text-[11px] font-bold border transition-colors ${
+                r.hidden
+                  ? 'bg-transparent text-ox-subtle border-white/15 hover:border-white/40'
+                  : 'bg-ox-bright text-ox-bg border-white'
+              }`}
+            >
+              {busy === r.model ? '...' : (r.hidden ? 'Hidden' : 'Visible')}
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
