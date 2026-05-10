@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(rm -f build/assets/*)",
+      "Bash(npm run *)",
+      "Read(//c/Users/unico/OneDrive/Documents/GitHub/QBXTest/resources/[nex]/**)"
+    ]
+  }
+}
