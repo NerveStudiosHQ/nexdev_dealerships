@@ -53,15 +53,23 @@ RegisterNUICallback('purchaseVehicle', function(data, cb)
         return reply(cb, false)
     end
 
+    local kind = (data.kind == 'finance') and 'finance' or 'full'
+    local term = tonumber(data.term)
+
     local success = lib.callback.await(
         'nex_dealerships:purchase', false,
-        Dealership.current, data.model, data.type
+        Dealership.current, data.model, data.type, kind, term
     )
 
     if success then
         CloseDealership()
     end
     reply(cb, success and true or false)
+end)
+
+RegisterNUICallback('finance:config', function(_, cb)
+    local resp = lib.callback.await('nex_dealerships:financeConfig', false)
+    reply(cb, resp or { enabled = false })
 end)
 
 RegisterNUICallback('testDrive', function(_, cb)

@@ -46,7 +46,7 @@ export default function CategoryList() {
                 }`}
               />
               <span
-                className={`text-[11px] font-mono font-semibold tracking-wider transition-colors ${
+                className={`text-[13px] font-mono font-bold tracking-wider transition-colors ${
                   active ? 'text-ox-bright' : 'text-ox-subtle'
                 }`}
               >

@@ -91,20 +91,45 @@ end
 -- ---------------------------------------------------------------------------
 -- Dealership filtering
 -- ---------------------------------------------------------------------------
+-- Accept Categories as either an array { 'sedans', 'boats' } or the legacy
+-- map { sedans = true, boats = false }. Returns a fast-lookup set.
+local function categorySet(cats)
+    local out = {}
+    if type(cats) ~= 'table' then return out end
+    if cats[1] ~= nil then
+        for _, c in ipairs(cats) do out[c] = true end
+    else
+        for c, on in pairs(cats) do if on then out[c] = true end end
+    end
+    return out
+end
+
 function GetDealershipVehicles(dealershipKey)
     local data = Config.Dealerships[dealershipKey]
     if not data then return {} end
 
-    local list = {}
-    for _, v in pairs(Vehicles) do
-        if v.category and data.Categories[v.category] == true then
-            list[#list + 1] = v
-        end
+    local cats   = categorySet(data.Categories)
+    local hidden = {}
+    if type(data.HiddenModels) == 'table' then
+        for _, m in ipairs(data.HiddenModels) do hidden[m] = true end
     end
 
-    table.sort(list, function(a, b)
-        return (a.price or 0) < (b.price or 0)
-    end)
+    local list = {}
+    for _, v in pairs(Vehicles) do
+        if v.category and cats[v.category] and not hidden[v.model] then
+            -- Optional per-vehicle dealership allowlist (set via the admin
+            -- panel). If present and non-empty, only the listed lots sell it.
+            local ok = true
+            if type(v.dealerships) == 'table' and #v.dealerships > 0 then
+                ok = false
+                for _, k in ipairs(v.dealerships) do
+                    if k == dealershipKey then ok = true break end
+                end
+            end
+            if ok then list[#list + 1] = v end
+        end
+    end
+    table.sort(list, function(a, b) return (a.price or 0) < (b.price or 0) end)
     return list
 end
 

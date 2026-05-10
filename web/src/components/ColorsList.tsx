@@ -1,55 +1,185 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { COLOR_PALETTE } from '@/store/MenuContext';
 import { fetchNui } from '@/utils/fetchNui';
+
+const clamp = (n: number) => Math.max(0, Math.min(255, n | 0));
 
 const hexToRgb = (hex: string) => {
   const v = parseInt(hex.replace('#', ''), 16);
   return { r: (v >> 16) & 255, g: (v >> 8) & 255, b: v & 255 };
 };
 
-export default function ColorsList() {
-  const [picked, setPicked] = useState<string | null>(null);
-  const [hover, setHover] = useState<string | null>(null);
+const rgbToHex = (r: number, g: number, b: number) =>
+  '#' + [r, g, b].map((n) => clamp(n).toString(16).padStart(2, '0')).join('').toUpperCase();
 
-  const onPick = (hex: string) => {
-    setPicked(hex);
-    fetchNui('setColor', hexToRgb(hex));
+type Channel = 'r' | 'g' | 'b';
+
+const CHANNELS: { key: Channel; tint: string }[] = [
+  { key: 'r', tint: '#ff5b5b' },
+  { key: 'g', tint: '#4ade80' },
+  { key: 'b', tint: '#60a5fa' },
+];
+
+export default function ColorsList() {
+  const [r, setR] = useState(255);
+  const [g, setG] = useState(255);
+  const [b, setB] = useState(255);
+  const [hexDraft, setHexDraft] = useState('FFFFFF');
+
+  // Skip the very first effect so we don't fire setColor on mount.
+  const initial = useRef(true);
+  // Debounce slider/hex input so we don't blast NUI calls every pixel of drag.
+  const debounce = useRef<number | undefined>(undefined);
+
+  const hex = rgbToHex(r, g, b);
+
+  useEffect(() => {
+    setHexDraft(hex.replace('#', ''));
+  }, [hex]);
+
+  useEffect(() => {
+    if (initial.current) {
+      initial.current = false;
+      return;
+    }
+    if (debounce.current) window.clearTimeout(debounce.current);
+    debounce.current = window.setTimeout(() => {
+      fetchNui('setColor', { r, g, b });
+    }, 80);
+    return () => { if (debounce.current) window.clearTimeout(debounce.current); };
+  }, [r, g, b]);
+
+  const channelValue = (k: Channel) => (k === 'r' ? r : k === 'g' ? g : b);
+  const setChannel = (k: Channel, v: number) => {
+    const n = clamp(v);
+    if (k === 'r') setR(n);
+    else if (k === 'g') setG(n);
+    else setB(n);
   };
 
-  const display = hover || picked;
+  const applyHex = (raw: string) => {
+    const cleaned = raw.replace(/[^0-9a-fA-F]/g, '').slice(0, 6);
+    setHexDraft(cleaned.toUpperCase());
+    if (cleaned.length === 6) {
+      const rgb = hexToRgb('#' + cleaned);
+      setR(rgb.r); setG(rgb.g); setB(rgb.b);
+    }
+  };
+
+  const onPickPreset = (presetHex: string) => {
+    const rgb = hexToRgb(presetHex);
+    setR(rgb.r); setG(rgb.g); setB(rgb.b);
+  };
 
   return (
-    <div className="ox-panel p-4 flex flex-col gap-3">
-      <div className="flex items-center justify-between">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ox-subtle">
-          {display ? 'Hex' : `${COLOR_PALETTE.length} colours`}
-        </span>
-        {display && (
-          <span className="text-[13px] font-mono font-semibold text-ox-bright">
-            {display.toUpperCase()}
+    <div className="flex flex-col gap-3">
+      {/* Preview + hex + native picker */}
+      <div className="flex items-center gap-3">
+        <label
+          className="relative w-12 h-12 rounded-[10px] border border-white/10 shrink-0 cursor-pointer overflow-hidden"
+          style={{ background: hex }}
+          title="Open colour picker"
+        >
+          <input
+            type="color"
+            value={hex}
+            onChange={(e) => applyHex(e.target.value)}
+            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+            aria-label="Pick a custom colour"
+          />
+        </label>
+
+        <div className="flex-1 min-w-0 flex flex-col gap-0.5">
+          <span className="text-[13px] font-bold tracking-normal text-ox-bright">
+            Hex
           </span>
-        )}
+          <div className="flex items-center gap-1">
+            <span className="text-[16px] font-mono font-bold text-ox-subtle">#</span>
+            <input
+              type="text"
+              value={hexDraft}
+              onChange={(e) => applyHex(e.target.value)}
+              className="bg-transparent outline-none text-[16px] font-mono font-bold text-ox-bright tracking-wider w-full min-w-0"
+              maxLength={6}
+              spellCheck={false}
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-col items-end gap-0.5">
+          <span className="text-[13px] font-bold tracking-normal text-ox-bright">Rgb</span>
+          <span className="text-[14px] font-mono font-semibold text-ox-text tabular-nums whitespace-nowrap">
+            {r}, {g}, {b}
+          </span>
+        </div>
       </div>
 
-      <div className="grid grid-cols-7 gap-2.5">
-        {COLOR_PALETTE.map((hex, i) => {
-          const isPicked = picked === hex;
+      {/* RGB sliders */}
+      <div className="flex flex-col gap-2">
+        {CHANNELS.map(({ key, tint }) => {
+          const v = channelValue(key);
           return (
-            <button
-              key={`${hex}-${i}`}
-              type="button"
-              onClick={() => onPick(hex)}
-              onMouseEnter={() => setHover(hex)}
-              onMouseLeave={() => setHover(null)}
-              className={`aspect-square rounded-[10px] border-2 transition-all duration-150 hover:scale-110 ${
-                isPicked ? 'border-white scale-110 shadow-[0_0_0_3px_rgba(255,255,255,0.18)]'
-                         : 'border-white/10 hover:border-white/40'
-              }`}
-              style={{ background: hex }}
-              aria-label={`Set colour ${hex}`}
-            />
+            <div key={key} className="flex items-center gap-3">
+              <span
+                className="text-[14px] font-mono font-bold w-4 text-center"
+                style={{ color: tint }}
+              >
+                {key.toUpperCase()}
+              </span>
+              <input
+                type="range"
+                min={0}
+                max={255}
+                value={v}
+                onChange={(e) => setChannel(key, parseInt(e.target.value, 10))}
+                className="flex-1 h-4 cursor-pointer appearance-none"
+                style={{
+                  // Paint a 6px gradient bar vertically centered in a 16px-tall
+                  // input so the thumb (also 16px) sits perfectly on the line.
+                  background: `linear-gradient(90deg, ${tint}33 0%, ${tint} ${(v / 255) * 100}%, rgba(255,255,255,0.08) ${(v / 255) * 100}%, rgba(255,255,255,0.08) 100%) center / 100% 6px no-repeat`,
+                  backgroundColor: 'transparent',
+                  accentColor: tint,
+                }}
+              />
+              <input
+                type="number"
+                min={0}
+                max={255}
+                value={v}
+                onChange={(e) => setChannel(key, parseInt(e.target.value, 10) || 0)}
+                className="w-12 bg-transparent border border-white/15 rounded-md px-1.5 py-0.5 text-[13px] font-mono font-bold text-ox-bright tabular-nums text-right outline-none focus:border-white/40"
+              />
+            </div>
           );
         })}
+      </div>
+
+      <div className="ox-divider" />
+
+      {/* Presets grid */}
+      <div className="flex flex-col gap-2">
+        <span className="text-[13px] font-bold tracking-normal text-ox-bright">
+          Presets
+        </span>
+        <div className="grid grid-cols-7 gap-2">
+          {COLOR_PALETTE.map((presetHex, i) => {
+            const isPicked = hex === presetHex.toUpperCase();
+            return (
+              <button
+                key={`${presetHex}-${i}`}
+                type="button"
+                onClick={() => onPickPreset(presetHex)}
+                className={`aspect-square rounded-[8px] border-2 transition-all duration-150 hover:scale-110 ${
+                  isPicked
+                    ? 'border-white scale-110 shadow-[0_0_0_3px_rgba(255,255,255,0.18)]'
+                    : 'border-white/10 hover:border-white/40'
+                }`}
+                style={{ background: presetHex }}
+                aria-label={`Set colour ${presetHex}`}
+              />
+            );
+          })}
+        </div>
       </div>
     </div>
   );

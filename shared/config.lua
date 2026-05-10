@@ -18,18 +18,28 @@ Config.Locale    = 'en'     -- key into shared/locale.lua
 Config.Debug     = false    -- prints framework detection + key actions
 
 -- ───────────────────────────────────────────────────────────────────────────
--- Target system - how the player interacts with the dealership ped
+-- Interaction mode - top-level switch between target and textui prompts.
+--   'auto'   : use a target script if one is running, else fall back to textui
+--   'target' : force target wiring (prints a warning and falls back to textui
+--              if no supported target script is available)
+--   'textui' : force the proximity textui prompt (no target wiring at all)
+-- ───────────────────────────────────────────────────────────────────────────
+Config.Interaction = 'auto'   -- 'auto' | 'target' | 'textui'
+
+-- ───────────────────────────────────────────────────────────────────────────
+-- Target system - which target script to use when Config.Interaction
+-- resolves to target mode (auto-detected when set to 'auto').
 -- ───────────────────────────────────────────────────────────────────────────
 Config.Target = {
-    System   = 'auto',      -- 'auto' | 'ox_target' | 'qb-target' | 'qtarget' | 'textui'
+    System   = 'auto',      -- 'auto' | 'ox_target' | 'qb-target' | 'qtarget'
     Distance = 2.5,         -- max distance to interact
     Icon     = 'fa-solid fa-car',
     Label    = 'Browse Vehicles',
 }
 
 -- ───────────────────────────────────────────────────────────────────────────
--- TextUI - hint shown when no target system is available, or when
--- Config.Target.System is set to 'textui'
+-- TextUI - which textui adapter to use when Config.Interaction resolves
+-- to textui mode (auto-detected when set to 'auto').
 -- ───────────────────────────────────────────────────────────────────────────
 Config.TextUI = {
     System   = 'auto',      -- 'auto' | 'ox_lib' | 'qb' | 'esx' | 'native'
@@ -141,11 +151,167 @@ Config.Purchase = {
 }
 
 -- ───────────────────────────────────────────────────────────────────────────
+-- Vehicle financing
+--
+-- When enabled, the purchase UI lets the player pick "Pay in Full" or
+-- "Finance". A financed deal collects DownPaymentPercent up-front, hands
+-- the keys over immediately, and then debits the configured payment from
+-- the player's bank/cash on every interval until the loan is paid off.
+--
+-- Players run /financemenu to see active loans and pay early. Disable
+-- the whole feature by setting Enabled = false (existing pay-in-full flow
+-- stays unchanged).
+--
+-- NOTE: Financing requires a real player identifier, so it is auto-disabled
+-- under Bridge.Framework == 'standalone'.
+-- ───────────────────────────────────────────────────────────────────────────
+Config.Financing = {
+    Enabled            = true,
+    AllowFullPay       = true,                  -- show "Pay in Full" button
+    AllowFinance       = true,                  -- show "Finance" button
+    DownPaymentPercent = 20,                    -- 0-100, taken upfront when financing
+    InterestPercent    = 10,                    -- flat % added to the financed remainder
+    Terms              = { 7, 14, 30, 60 },     -- payment-count options offered to the player
+    DefaultTerm        = 14,
+    MinDownPayment     = 0,                     -- floor in $; ignore percent if it produces a smaller number
+    PayMethods         = { 'bank', 'cash' },    -- accounts the player can use to pay installments
+    DefaultPayMethod   = 'bank',
+    Interval = {
+        Unit  = 'real_minutes',                 -- 'real_minutes' | 'real_hours' | 'real_days' | 'ingame_days'
+        Value = 60,                             -- one payment every (Value Unit)s
+    },
+    GraceMinutes       = 15,                    -- buffer past Interval before a missed payment counts
+    LatePolicy         = 'fee',                 -- 'accumulate' | 'fee' | 'repossess'
+    LateFeePercent     = 5,                     -- if LatePolicy = 'fee', added to the missed installment
+    RepoAfterMissed    = 3,                     -- if LatePolicy = 'repossess'
+    RepoAction         = 'delete',              -- 'delete' (wipe from owned_vehicles) | 'relist' (delete + add back to dealership pool, if room)
+    NotifyOnDue        = true,                  -- ping the player on the client when a payment fires
+    NotifyOnSuccess    = true,
+    NotifyOnInsufficient = true,                -- ping player when an auto-debit failed
+    Command            = 'financemenu',         -- /financemenu (set to '' to disable command)
+}
+
+-- ───────────────────────────────────────────────────────────────────────────
+-- Management dashboard (/dealershipmgmt)
+--
+-- Only dealerships that set `Owner = 'jobname'` in shared/locations.lua
+-- show up here. Public lots are skipped automatically.
+-- ───────────────────────────────────────────────────────────────────────────
+Config.Management = {
+    Enabled       = true,
+    Command       = 'dealershipmgmt',
+    AcePermission = 'nex_dealerships.manage',  -- admins always have access
+    PageSize      = 25,
+}
+
+-- ───────────────────────────────────────────────────────────────────────────
+-- Admin panel (/dealershipadmin) - server-wide vehicle catalog editor
+--
+-- Lets admins add / edit / delete vehicles in the catalog and import in
+-- bulk from qb-core, qbox, or esx. Locked to the ace permission below.
+--
+-- Grant access in your server.cfg with:
+--   add_ace identifier.steam:STEAMHEX nex_dealerships.admin allow
+--   add_ace group.admin nex_dealerships.admin allow
+-- ───────────────────────────────────────────────────────────────────────────
+Config.AdminPanel = {
+    Enabled       = true,
+    Command       = 'dealershipadmin',
+    AcePermission = 'nex_dealerships.admin',
+    -- Defaults applied to imported vehicles that don't ship with the field
+    Import = {
+        DefaultPrice    = 25000,
+        DefaultCategory = 'sedans',
+    },
+}
+
+-- ───────────────────────────────────────────────────────────────────────────
+-- Employees & commission
+--
+-- Per-dealership staff list (table: nex_dealership_employees). Owners and
+-- managers can hire / fire / change roles via the management dashboard;
+-- a configurable per-employee commission percentage is paid out of every
+-- direct sale they handle.
+--
+-- The owner role is implicit (whoever holds the dealership's owner_id in
+-- nex_dealership_settings is treated as 'owner' even without a row here).
+-- ───────────────────────────────────────────────────────────────────────────
+Config.Employees = {
+    Enabled            = true,
+    Roles              = { 'manager', 'employee' },     -- besides 'owner'
+    DefaultCommission  = 5,                             -- % of sale, applied to new hires
+    MaxCommission      = 50,
+    -- Which roles can: HirEmployees / SetCommission / SeeBalance
+    Permissions = {
+        manager  = { hire = true,  setCommission = true,  seeBalance = true,  withdraw = false },
+        employee = { hire = false, setCommission = false, seeBalance = false, withdraw = false },
+    },
+}
+
+-- ───────────────────────────────────────────────────────────────────────────
+-- Stock & restock orders
+--
+-- Owned dealerships sell from a stocked SKU pool (table:
+-- nex_dealership_stock). Each model has on-hand quantity + an optional
+-- per-dealership price override. Owners place restock orders that take
+-- a configurable real-time delay before the stock lands (table:
+-- nex_dealership_orders); cost is debited from the dealership's balance.
+--
+-- Self-service dealerships ignore stock entirely (unlimited inventory).
+-- ───────────────────────────────────────────────────────────────────────────
+Config.Stock = {
+    Enabled         = true,
+    EnforceOnOwned  = true,                 -- owned lots can't sell at zero stock
+    EnforceOnPublic = false,                -- self-service lots ignore stock
+    StartingStock   = 0,                    -- initial qty for a fresh model
+    LowStockWarn    = 3,                    -- show a "low stock" badge under this
+    Restock = {
+        CostPercent      = 60,              -- restock cost = listed price × this %
+        MinDeliverySecs  = 300,             -- 5 min minimum
+        MaxDeliverySecs  = 3600,            -- 1 hour cap
+        SecsPerUnit      = 30,              -- delivery time = base + (qty × this)
+        PaidFromBalance  = true,            -- debit dealership.bank_balance
+    },
+}
+
+-- ───────────────────────────────────────────────────────────────────────────
+-- Direct sales (employee-mediated purchases)
+--
+-- An employee selects a vehicle in the showroom UI, picks a customer
+-- (online player nearby) and the customer is prompted to accept. On
+-- acceptance the employee earns commission and the dealership balance
+-- receives the rest. Lets owned dealerships function as roleplay
+-- businesses without forcing customers through the self-service ped.
+-- ───────────────────────────────────────────────────────────────────────────
+Config.DirectSales = {
+    Enabled             = true,
+    PromptTimeoutSecs   = 30,               -- how long the customer has to accept
+    MaxNearbyDistance   = 5.0,              -- metres; customer must be within this
+    AllowFinancePath    = true,             -- direct sale can also be financed
+}
+
+-- ───────────────────────────────────────────────────────────────────────────
+-- Sell vehicle (player → dealership)
+--
+-- Players can sell an owned vehicle back to a dealership for a percentage
+-- of its current catalog price. The vehicle is removed from the player's
+-- garage and the cash is paid into their account; the dealership's stock
+-- of that model goes up by 1 (if Stock is enabled).
+-- ───────────────────────────────────────────────────────────────────────────
+Config.SellVehicle = {
+    Enabled             = true,
+    BuybackPercent      = 40,               -- player gets this % of catalog price
+    BuybackAccount      = 'bank',           -- 'bank' | 'cash'
+    OnlyOwnedDealership = false,            -- if true, only owned lots accept buybacks
+    AddToStock          = true,             -- bump stock when buyback completes
+}
+
+-- ───────────────────────────────────────────────────────────────────────────
 -- Showroom preview camera
 -- ───────────────────────────────────────────────────────────────────────────
 Config.Preview = {
-    CameraDistance = 5.5,     -- metres from the vehicle
-    CameraHeight   = 1.5,     -- metres above the ground
+    CameraDistance = 9.0,     -- metres from the vehicle
+    CameraHeight   = 2.5,     -- metres above the ground
     FOV            = 50.0,
     AutoRotate     = true,    -- orbit the camera around the vehicle
     RotateSpeed    = 0.15,    -- degrees per frame

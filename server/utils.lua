@@ -96,6 +96,59 @@ function ServerBridge.AddMoney(player, account, amount, reason)
 end
 
 -- ---------------------------------------------------------------------------
+-- Society / business bank balance lookup
+--
+-- ESX  : esx_addonaccount  exports['esx_addonaccount']:GetAccount('society_'..name).money
+-- QB   : qb-management     exports['qb-management']:GetAccount(name)            (returns number)
+--        qb-banking        exports['qb-banking']:GetAccountBalance(name)        (newer alt)
+-- QBox : qbx_management    exports['qbx_management']:GetAccount(name)
+--        falls back to qb-management
+--
+-- Each branch is wrapped in pcall + a "resource started" check so a missing
+-- integration just returns 0 rather than throwing.
+-- ---------------------------------------------------------------------------
+-- Returns the society account balance as a number, or nil when no
+-- integration could be reached (so callers can distinguish "really $0"
+-- from "no data" and fall back accordingly).
+function ServerBridge.GetSocietyBalance(societyName)
+    if not societyName or societyName == '' then return nil end
+
+    if Bridge.Framework == 'esx' then
+        if GetResourceState('esx_addonaccount') ~= 'started' then return nil end
+        local acct
+        pcall(function()
+            acct = exports['esx_addonaccount']:GetAccount('society_'..societyName)
+        end)
+        if acct and acct.money ~= nil then return tonumber(acct.money) or 0 end
+        return nil
+    end
+
+    if Bridge.Framework == 'qbox' then
+        if GetResourceState('qbx_management') == 'started' then
+            local v
+            pcall(function() v = exports['qbx_management']:GetAccount(societyName) end)
+            if v ~= nil then return tonumber(v) or 0 end
+        end
+        -- fall through to qb-management/qb-banking
+    end
+
+    if Bridge.Framework == 'qb' or Bridge.Framework == 'qbox' then
+        if GetResourceState('qb-management') == 'started' then
+            local v
+            pcall(function() v = exports['qb-management']:GetAccount(societyName) end)
+            if v ~= nil then return tonumber(v) or 0 end
+        end
+        if GetResourceState('qb-banking') == 'started' then
+            local v
+            pcall(function() v = exports['qb-banking']:GetAccountBalance(societyName) end)
+            if v ~= nil then return tonumber(v) or 0 end
+        end
+    end
+
+    return nil
+end
+
+-- ---------------------------------------------------------------------------
 -- Plate generation
 -- ---------------------------------------------------------------------------
 local function generatePlate()

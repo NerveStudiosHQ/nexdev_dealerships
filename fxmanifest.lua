@@ -30,13 +30,29 @@ client_scripts {
     'client/func.lua',
     'client/nui.lua',
     'client/testdrive.lua',
+    'client/financing.lua',
+    'client/management.lua',
+    'client/displayplacement.lua',
+    'client/admin.lua',
+    'client/employees.lua',
+    'client/stock.lua',
+    'client/sellvehicle.lua',
+    'client/directsales.lua',
 }
 
 server_scripts {
     '@oxmysql/lib/MySQL.lua',
     'integrations/garage.lua',
     'server/utils.lua',
+    'server/financing.lua',
+    'server/management.lua',
+    'server/admin.lua',
+    'server/employees.lua',
+    'server/stock.lua',
+    'server/sellvehicle.lua',
+    'server/directsales.lua',
     'server/server.lua',
+    'server/schema.lua',
 }
 
 files {
@@ -55,9 +71,4 @@ escrow_ignore {
     'integrations/keys.lua',
     'integrations/fuel.lua',
     'integrations/garage.lua',
-}
-
-dependencies {
-    'ox_lib',
-    'oxmysql'
 }

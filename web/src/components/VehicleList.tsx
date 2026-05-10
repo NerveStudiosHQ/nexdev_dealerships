@@ -15,10 +15,17 @@ export default function VehicleList() {
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const itemRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  // Skip the first activeVehicle effect so opening the menu doesn't yank the
+  // list down to whatever the default selection happens to be.
+  const skipInitialScroll = useRef(true);
 
-  // Scroll the active card into view whenever the selection changes.
+  // Scroll the active card into view whenever the user picks a new one.
   useEffect(() => {
     if (!activeVehicle) return;
+    if (skipInitialScroll.current) {
+      skipInitialScroll.current = false;
+      return;
+    }
     const node = itemRefs.current.get(activeVehicle.model);
     if (node) {
       node.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -28,8 +35,8 @@ export default function VehicleList() {
   if (!visible.length) {
     return (
       <div className="ox-panel h-full flex flex-col items-center justify-center gap-3 text-center px-6">
-        <span className="text-[20px] font-semibold text-ox-text">Nothing here</span>
-        <span className="text-[12px] text-ox-muted max-w-[30ch] leading-snug">
+        <span className="text-[22px] font-bold text-ox-bright">Nothing here</span>
+        <span className="text-[15px] font-medium text-ox-subtle max-w-[30ch] leading-snug">
           Try clearing the search or pick a different category from the row above.
         </span>
       </div>

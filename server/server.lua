@@ -17,7 +17,22 @@ local function lookupVehicle(model)
     return nil
 end
 
-local function purchase(src, dealershipKey, model, account)
+-- Accept Categories as either an array form or the legacy map form.
+local function dealershipAllowsCategory(dealership, category)
+    local cats = dealership and dealership.Categories
+    if type(cats) ~= 'table' or not category then return false end
+    if cats[1] ~= nil then
+        for _, c in ipairs(cats) do if c == category then return true end end
+        return false
+    end
+    return cats[category] == true
+end
+
+-- account: 'cash' | 'bank'
+-- kind:    'full' (default) | 'finance'
+-- term:    only used when kind = 'finance'
+local function purchase(src, dealershipKey, model, account, kind, term)
+    kind = kind or 'full'
     local dealership = Config.Dealerships[dealershipKey]
     if not dealership then return false, 'unknown dealership' end
 
@@ -28,7 +43,17 @@ local function purchase(src, dealershipKey, model, account)
 
     local vehicle = lookupVehicle(model)
     if not vehicle then return false, 'unknown vehicle' end
-    if not dealership.Categories[vehicle.category] then return false, 'vehicle not sold here' end
+    if not dealershipAllowsCategory(dealership, vehicle.category) then return false, 'vehicle not sold here' end
+
+    -- Per-vehicle dealership allowlist (set via /dealershipadmin). If
+    -- present and non-empty, the buying lot must appear in it.
+    if type(vehicle.dealerships) == 'table' and #vehicle.dealerships > 0 then
+        local allowed = false
+        for _, k in ipairs(vehicle.dealerships) do
+            if k == dealershipKey then allowed = true break end
+        end
+        if not allowed then return false, 'vehicle restricted to other dealerships' end
+    end
 
     local player = ServerBridge.GetPlayer(src)
     if not player then return false, 'player not found' end
@@ -46,9 +71,39 @@ local function purchase(src, dealershipKey, model, account)
         if ok == false then return false, reason or 'denied' end
     end
 
-    -- Pricing: tax + per-job discount
-    local price, breakdown = ServerBridge.ApplyPricing(math.floor(vehicle.price or 0), pjob.name)
+    -- Stock gate (owned dealerships, configurable). Returns infinity when
+    -- stock isn't enforced for this lot, so a normal sale is unaffected.
+    if NexStock and NexStock.Available(dealershipKey, vehicle.model) <= 0 then
+        Bridge.NotifyServer(src, _L('error') or 'Error', 'Out of stock at this dealership.', 'error')
+        return false, 'out of stock'
+    end
 
+    -- Per-dealership price override (Stock.price_override). Falls back to
+    -- catalog price when no override is set.
+    local effectivePrice = vehicle.price or 0
+    if NexStock and NexStock.PriceFor then
+        effectivePrice = NexStock.PriceFor(dealershipKey, vehicle.model, effectivePrice)
+    end
+
+    -- Pricing: tax + per-job discount on top of the effective price.
+    local price, breakdown = ServerBridge.ApplyPricing(math.floor(effectivePrice or 0), pjob.name)
+
+    -- ── Financed purchase branch ───────────────────────────────────────────
+    if kind == 'finance' then
+        if not (Config.Financing and Config.Financing.Enabled and Config.Financing.AllowFinance) then
+            return false, _L('finance_disabled')
+        end
+        if Bridge.Framework == 'standalone' then
+            return false, _L('finance_unavailable')
+        end
+        return NexFinance.CreateLoan({
+            src = src, player = player, vehicle = vehicle,
+            dealershipKey = dealershipKey, account = account,
+            term = term, price = price,
+        })
+    end
+
+    -- ── Pay-in-full branch (original flow) ─────────────────────────────────
     if ServerBridge.GetMoney(player, account) < price then
         Bridge.NotifyServer(src, _L('error'), _L('not_enough_money'), 'error')
         return false, 'broke'
@@ -78,6 +133,11 @@ local function purchase(src, dealershipKey, model, account)
         return false, 'database error'
     end
 
+    -- Decrement stock on the lot (no-op when stock isn't enforced).
+    if NexStock and NexStock.Decrement then
+        NexStock.Decrement(dealershipKey, vehicle.model, 1)
+    end
+
     Bridge.NotifyServer(src, _L('success'),
         ('Purchased %s for $%s'):format(vehicle.name or vehicle.model, price), 'success')
 
@@ -85,11 +145,27 @@ local function purchase(src, dealershipKey, model, account)
 
     -- Discord log (best-effort)
     pcall(ServerBridge.LogPurchase, src, player, dealershipKey, vehicle, breakdown, plate)
+
+    -- nex_dealership_sales log (best-effort; same table the management dashboard reads)
+    if NexFinance and NexFinance.LogSale then
+        pcall(NexFinance.LogSale, {
+            identifier    = ServerBridge.GetIdentifier(player) or 'unknown',
+            playerName    = GetPlayerName(src),
+            dealershipKey = dealershipKey,
+            model         = vehicle.model,
+            vehicleName   = vehicle.name,
+            plate         = plate,
+            basePrice     = breakdown.base,
+            finalPrice    = price,
+            paymentKind   = 'full',
+            account       = account,
+        })
+    end
     return true
 end
 
-lib.callback.register('nex_dealerships:purchase', function(src, dealershipKey, model, account)
-    return purchase(src, dealershipKey, model, account)
+lib.callback.register('nex_dealerships:purchase', function(src, dealershipKey, model, account, kind, term)
+    return purchase(src, dealershipKey, model, account, kind, term)
 end)
 
 -- wasabi_carlock's GiveKey is a SERVER export (takes the source as the first

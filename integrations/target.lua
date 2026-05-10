@@ -12,13 +12,30 @@
 
 NexTarget = NexTarget or {}
 
+-- Resolves which interaction backend to use. Honors the top-level
+-- Config.Interaction toggle, then falls back to Config.Target.System.
 local function pickSystem()
+    local mode = (Config and Config.Interaction) or 'auto'
+
+    -- 'textui' mode skips all target wiring outright.
+    if mode == 'textui' then return 'textui' end
+
+    -- Per-adapter override still honored ('textui' kept for back-compat).
     local sel = (Config and Config.Target and Config.Target.System) or 'auto'
-    if sel ~= 'auto' then return sel end
+    if sel == 'textui' then return 'textui' end
+    if sel ~= 'auto'   then return sel end
+
+    -- Auto-detect a running target script.
     if GetResourceState('ox_target') == 'started' then return 'ox_target' end
     if GetResourceState('qb-target') == 'started' then return 'qb-target' end
     if GetResourceState('qtarget')   == 'started' then return 'qtarget'   end
-    return 'textui'  -- fall through to NexTextUI proximity prompt
+
+    -- Nothing detected. If the user insisted on target mode, warn and still
+    -- fall through to textui so the dealership stays usable.
+    if mode == 'target' then
+        print('^3[nex_dealerships]^7 Config.Interaction = "target" but no supported target script is running; falling back to textui.')
+    end
+    return 'textui'
 end
 
 -- Returns true if the proximity-prompt fallback should be used.

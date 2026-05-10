@@ -42,3 +42,232 @@ export interface Locales {
 }
 
 export type PaymentType = 'cash' | 'bank';
+
+export type PurchaseKind = 'full' | 'finance';
+
+export interface FinanceConfig {
+  enabled: boolean;
+  allowFullPay?: boolean;
+  allowFinance?: boolean;
+  downPaymentPercent?: number;
+  interestPercent?: number;
+  terms?: number[];
+  defaultTerm?: number;
+  payMethods?: PaymentType[];
+  defaultPayMethod?: PaymentType;
+  intervalLabel?: string;
+}
+
+export interface Loan {
+  id: number;
+  identifier: string;
+  dealership_key: string;
+  vehicle_model: string;
+  vehicle_name: string;
+  plate: string;
+  total_price: number;
+  down_payment: number;
+  financed_amount: number;
+  interest_percent: number;
+  total_with_interest: number;
+  term: number;
+  payments_made: number;
+  payment_amount: number;
+  remaining: number;
+  interval_seconds: number;
+  next_due_at: number;
+  late_count: number;
+  status: 'active' | 'paid' | 'repossessed';
+  created_at: number;
+  updated_at: number;
+}
+
+export interface FinanceListResponse {
+  enabled: boolean;
+  loans: Loan[];
+  defaultPayMethod?: PaymentType;
+  payMethods?: PaymentType[];
+  serverNow?: number;
+}
+
+// ─────────────────────────── Management dashboard ─────────────────────────
+export interface MgmtTabsConfig {
+  Dashboard?: boolean;
+  Vehicles?: boolean;
+  DisplayVehicles?: boolean;
+  Orders?: boolean;
+  Sales?: boolean;
+  Settings?: boolean;
+}
+
+export interface MgmtDealershipListItem {
+  key: string;
+  name: string;
+  ownerJob?: string;
+}
+
+export interface MgmtOwnership {
+  type: 'self_service' | 'owned';
+  ownerJob: string;
+  ownerGrade: number;
+  ownerIdentifier?: string;   // DB-assigned specific player
+  ownerName?: string;
+}
+
+export interface MgmtBootPayload {
+  keys: string[];
+  tabs: MgmtTabsConfig;
+  selectedKey?: string;
+  items?: MgmtDealershipListItem[];   // pre-supplied picker items (admin Manage flow)
+}
+
+export interface MgmtDealershipSnapshot {
+  key: string;
+  name: string;
+  job: string | string[];
+  grade: number;
+  society: string;
+  requiredItem: string;
+  coordinates?: { x: number; y: number; z: number };
+  categories: string[];
+  hiddenModels: string[];
+  displayVehicles: MgmtDisplayEntry[];
+  ownership: MgmtOwnership;
+}
+
+export interface MgmtDisplayEntry {
+  model: string;
+  coords: { x: number; y: number; z: number; w: number };
+  colour?: [number, number];
+  rgb?: [number, number, number];
+}
+
+export interface MgmtVehicleRow {
+  model: string;
+  name: string;
+  brand: string;
+  price: number;
+  category: string;
+  hidden: boolean;
+}
+
+export interface MgmtDashboardMetrics {
+  totalSales: number;
+  totalRevenue: number;
+  salesToday: number;
+  revenueToday: number;
+  activeLoans: number;
+  outstandingDebt: number;
+  repossessed: number;
+  recentSales: MgmtRecentSale[];
+}
+
+export interface MgmtRecentSale {
+  id: number;
+  player_name: string;
+  vehicle_name: string;
+  vehicle_model: string;
+  plate: string;
+  final_price: number;
+  payment_kind: string;
+  created_at: number;
+}
+
+export interface MgmtOrder {
+  id: number;
+  identifier: string;
+  vehicle_name: string;
+  vehicle_model: string;
+  plate: string;
+  total_with_interest: number;
+  remaining: number;
+  payments_made: number;
+  term: number;
+  payment_amount: number;
+  next_due_at: number;
+  late_count: number;
+  created_at: number;
+  status: string;
+}
+
+// ─────────────────────────────── Admin panel ──────────────────────────────
+export interface AdminDealershipRow {
+  key: string;
+  type: 'self-service' | 'owned';
+  name: string;
+  ownerIdentifier: string;
+  ownerName: string;
+  bankBalance: number;
+  society?: string;
+  status: 'active' | 'removed';
+}
+
+export interface AdminOnlinePlayer {
+  identifier: string;
+  name: string;
+  source: number;
+}
+
+export interface AdminDealershipsResponse {
+  rows: AdminDealershipRow[];
+  online: AdminOnlinePlayer[];
+  framework: string;
+}
+
+export interface AdminVehicleRow {
+  model: string;
+  name: string;
+  brand: string;
+  price: number;
+  category: string;
+  /** Computed: lots that actually sell this vehicle (category match,
+   *  minus per-lot hidden models, intersected with allowlist if any). */
+  dealerships: string[];
+  /** Raw per-vehicle allowlist persisted in the catalog (only set when
+   *  the admin restricted this model to a subset of lots). Empty array
+   *  means "any lot whose Categories include this vehicle's category". */
+  allowlist?: string[];
+  origin: 'static' | 'override';
+}
+
+export interface AdminListResponse {
+  rows: AdminVehicleRow[];
+  categories: string[];
+  dealerships: string[];
+  framework: string;
+}
+
+export interface AdminImportPreview {
+  available: boolean;
+  source?: string;
+  framework?: string;
+  reason?: string;
+  total?: number;
+  existing?: number;
+  newCount?: number;
+  sample?: Array<{
+    model: string;
+    name: string;
+    brand: string;
+    price: number;
+    category: string;
+  }>;
+}
+
+export interface MgmtSalesPage {
+  rows: Array<{
+    id: number;
+    player_name: string;
+    identifier: string;
+    vehicle_name: string;
+    vehicle_model: string;
+    plate: string;
+    final_price: number;
+    payment_kind: string;
+    account: string;
+    created_at: number;
+  }>;
+  total: number;
+  page: number;
+  pageSize: number;
+}
