@@ -34,10 +34,6 @@ export default function Stock() {
 
   if (!data) return null;
 
-  const onSetQty = async (r: StockRow, qty: number) => {
-    const ok = await fetchNui<boolean>('mgmt:stock:setQty', { key: dealershipKey, model: r.model, qty });
-    if (ok) reload();
-  };
   const onSetPrice = async (r: StockRow, price: number | null) => {
     const ok = await fetchNui<boolean>('mgmt:stock:setPriceOverride', { key: dealershipKey, model: r.model, price });
     if (ok) reload();
@@ -48,9 +44,12 @@ export default function Stock() {
       {!data.applies && (
         <div className="text-[12px] font-medium text-blue-200 bg-blue-500/10 border border-blue-400/30 rounded-md px-3 py-2">
           Stock isn't enforced for this dealership (config: <code>EnforceOnPublic</code> off, or this lot is self-service).
-          You can still seed inventory here; it'll only matter once stock enforcement is enabled.
         </div>
       )}
+
+      <div className="text-[12px] font-medium text-amber-200 bg-amber-500/10 border border-amber-400/30 rounded-md px-3 py-2">
+        Place a <b>Restock</b> order to add inventory — the cost is debited from your society account.
+      </div>
 
       <div className="grid grid-cols-[2fr_1fr_1fr_1fr] gap-2 text-[11px] font-bold text-ox-subtle px-2">
         <span>Vehicle</span>
@@ -61,7 +60,7 @@ export default function Stock() {
 
       {data.rows.length === 0 && (
         <div className="text-[13px] text-ox-subtle font-medium px-3 py-6 text-center">
-          No stock entries yet. They'll appear here as you place restock orders or use the Set Qty inputs below.
+          No stock entries yet. They'll appear here as you place restock orders.
         </div>
       )}
 
@@ -76,13 +75,11 @@ export default function Stock() {
                 <span className="text-[10px] font-mono text-ox-subtle truncate">{r.model} · {r.category || '-'}</span>
               </div>
               <div className="flex items-center gap-2">
-                <input type="number" min={0} defaultValue={r.stock}
-                       onBlur={(e) => onSetQty(r, parseInt(e.target.value, 10) || 0)}
-                       className={`w-16 bg-black border rounded-md px-2 py-1 text-[12px] font-mono font-bold tabular-nums outline-none focus:border-white/40 ${
-                         out ? 'border-red-400/40 text-red-200'
-                         : low ? 'border-amber-400/40 text-amber-200'
-                         : 'border-white/15 text-ox-bright'
-                       }`} />
+                <span className={`w-12 inline-block text-right font-mono font-bold tabular-nums text-[13px] ${
+                  out ? 'text-red-200'
+                  : low ? 'text-amber-200'
+                  : 'text-ox-bright'
+                }`}>{fmt(r.stock)}</span>
                 {out && <span className="text-[10px] font-bold text-red-300">OUT</span>}
                 {low && <span className="text-[10px] font-bold text-amber-300">LOW</span>}
               </div>

@@ -23,9 +23,15 @@ end
 
 -- ---------------------------------------------------------------------------
 -- Auth: who can manage employees at this dealership?
---   * Server admin (NexAdmin.HasAccess)
---   * Dealership owner (nex_dealership_settings.owner_identifier match)
+--   * Server admin (NexAdmin.HasAccess / group.admin)
+--   * Anyone NexManagement.CanManage authorises (the mgmt ace permission,
+--     the DB owner_identifier, or the configured OwnerJob)
 --   * Manager (Config.Employees.Permissions.manager.hire == true)
+--
+-- The mgmt-side check is reused here so the Employees tab matches the rest
+-- of the dashboard's authorisation. Previously this file rolled its own,
+-- narrower check, which left ace-permission holders unable to edit roles
+-- or commission despite being able to OPEN the dashboard.
 -- ---------------------------------------------------------------------------
 local function isAdmin(src)
     if NexAdmin and NexAdmin.HasAccess then return NexAdmin.HasAccess(src) end
@@ -38,25 +44,12 @@ local function callerIdentifier(src)
     return ServerBridge.GetIdentifier(p)
 end
 
-local function isDBOwnerOf(src, key)
-    if NexManagement and NexManagement.OwnershipFor then
-        local d = Config.Dealerships and Config.Dealerships[key]
-        local own = NexManagement.OwnershipFor(key, d)
-        local id  = callerIdentifier(src)
-        return own.OwnerIdentifier and own.OwnerIdentifier == id
+local function isOwnerLevel(src, key)
+    if isAdmin(src) then return true end
+    if NexManagement and NexManagement.CanManage then
+        return NexManagement.CanManage(src, key)
     end
     return false
-end
-
-local function isJobOwnerOf(src, key)
-    if not NexManagement or not NexManagement.OwnershipFor then return false end
-    local d = Config.Dealerships and Config.Dealerships[key]
-    local own = NexManagement.OwnershipFor(key, d)
-    if not own.OwnerJob or own.OwnerJob == '' then return false end
-    local player = ServerBridge.GetPlayer(src)
-    if not player then return false end
-    local pjob = ServerBridge.GetJobData(player)
-    return Bridge.JobAllowed(own.OwnerJob, pjob.name, pjob.grade, own.OwnerGrade or 0)
 end
 
 local function fetchEmployee(key, identifier)
@@ -72,15 +65,11 @@ local function fetchEmployee(key, identifier)
 end
 
 -- Role resolution (highest first):
---   admin (ace)                    -> owner
---   DB owner_identifier match      -> owner
---   matches OwnerJob (config)      -> owner   (e.g. anyone on 'cardealer')
---   row in nex_dealership_employees -> that row's role
---   none of the above              -> nil  (no access)
+--   admin / dashboard-authorised user -> owner
+--   row in nex_dealership_employees   -> that row's role
+--   none of the above                 -> nil  (no access)
 local function callerRole(src, key)
-    if isAdmin(src) then return 'owner' end
-    if isDBOwnerOf(src, key) then return 'owner' end
-    if isJobOwnerOf(src, key) then return 'owner' end
+    if isOwnerLevel(src, key) then return 'owner' end
     local id = callerIdentifier(src)
     if not id then return nil end
     local row = fetchEmployee(key, id)
@@ -212,26 +201,50 @@ end)
 
 lib.callback.register('mgmt:employees:setRole', function(src, key, identifier, role)
     if not isEnabled() then return false end
-    if not NexEmployees.CanManageRoster(src, key) then return false end
+    if not NexEmployees.CanManageRoster(src, key) then
+        Bridge.NotifyServer(src, 'Error',
+            'You do not have permission to change employee roles here.', 'error')
+        return false
+    end
     if not _G.MySQL then return false end
-    return pcall(function()
-        MySQL.query.await(
+    local affected
+    local ok = pcall(function()
+        affected = MySQL.update.await(
             'UPDATE nex_dealership_employees SET role = ? WHERE dealership_key = ? AND identifier = ?',
             { role or 'employee', key, identifier }
         )
     end)
+    if not ok then return false end
+    if (tonumber(affected) or 0) == 0 then
+        Bridge.NotifyServer(src, 'Error',
+            'No employee row found for that identifier — hire them first.', 'error')
+        return false
+    end
+    return true
 end)
 
 lib.callback.register('mgmt:employees:setCommission', function(src, key, identifier, pct)
     if not isEnabled() then return false end
-    if not NexEmployees.CanSetCommission(src, key) then return false end
+    if not NexEmployees.CanSetCommission(src, key) then
+        Bridge.NotifyServer(src, 'Error',
+            'You do not have permission to change commission here.', 'error')
+        return false
+    end
     if not _G.MySQL then return false end
     local cap = tonumber(ec().MaxCommission) or 50
     pct = math.max(0, math.min(cap, tonumber(pct) or 0))
-    return pcall(function()
-        MySQL.query.await(
+    local affected
+    local ok = pcall(function()
+        affected = MySQL.update.await(
             'UPDATE nex_dealership_employees SET commission_pct = ? WHERE dealership_key = ? AND identifier = ?',
             { pct, key, identifier }
         )
     end)
+    if not ok then return false end
+    if (tonumber(affected) or 0) == 0 then
+        Bridge.NotifyServer(src, 'Error',
+            'No employee row found for that identifier — hire them first.', 'error')
+        return false
+    end
+    return true
 end)

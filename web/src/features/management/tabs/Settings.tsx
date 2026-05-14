@@ -48,20 +48,16 @@ export default function Settings() {
 
         {snapshot.ownership.type === 'owned' && (
           <>
-            {snapshot.ownership.ownerJob ? (
+            {snapshot.ownership.ownerJob && (
               <Row label="Owner job" value={
                 <span className="font-bold text-ox-bright capitalize">
                   {snapshot.ownership.ownerJob}
                   {snapshot.ownership.ownerGrade > 0 ? ` · grade ${snapshot.ownership.ownerGrade}+` : ''}
                 </span>
               } />
-            ) : (
-              <Row label="Owner job" value={
-                <span className="font-medium text-ox-subtle/60 italic">(none — set in shared/locations.lua)</span>
-              } />
             )}
 
-            {snapshot.ownership.ownerIdentifier ? (
+            {snapshot.ownership.ownerIdentifier && (
               <Row label="Owner player" value={
                 <span className="font-bold text-ox-bright text-right">
                   {snapshot.ownership.ownerName || snapshot.ownership.ownerIdentifier}
@@ -72,10 +68,6 @@ export default function Settings() {
                   )}
                 </span>
               } />
-            ) : (
-              <Row label="Owner player" value={
-                <span className="font-medium text-ox-subtle/60 italic">(none — assign via /dealershipadmin)</span>
-              } />
             )}
           </>
         )}
@@ -85,10 +77,7 @@ export default function Settings() {
         } />
 
         <span className="text-[10px] font-medium text-ox-subtle leading-snug pt-1">
-          Job, grade, society, categories, and required item are configured in
-          shared/locations.lua. Owner player is assigned through the admin
-          panel's Set Owner button. Manage the catalog via the Vehicles tab
-          and showroom spawns via the Display Vehicles tab.
+          Manage your catalog from the Vehicles tab and your showroom spawns from the Display Vehicles tab.
         </span>
       </div>
 
@@ -104,9 +93,8 @@ export default function Settings() {
           className="bg-black border border-white/15 rounded-md px-3 py-2 text-[14px] font-bold text-ox-bright outline-none focus:border-white/40"
         />
         <span className="text-[10px] font-medium text-ox-subtle leading-snug">
-          Shown on the map blip, the buy menu header, and across the admin
-          panel. Saved to the dealership's database row, so it survives a
-          resource restart without editing the config file.
+          Shown on the map blip and the buy menu header. The change is saved
+          immediately and persists across resource restarts.
         </span>
       </div>
 

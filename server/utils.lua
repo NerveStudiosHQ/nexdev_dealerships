@@ -149,6 +149,118 @@ function ServerBridge.GetSocietyBalance(societyName)
 end
 
 -- ---------------------------------------------------------------------------
+-- Society / business bank money mutation
+--
+-- Counterparts to GetSocietyBalance for the restock-order flow. Both return
+-- a boolean: true when at least one integration accepted the call. Callers
+-- should check GetSocietyBalance first so they don't try to overdraw an
+-- account into the negative.
+-- ---------------------------------------------------------------------------
+function ServerBridge.RemoveSocietyMoney(societyName, amount, reason)
+    if not societyName or societyName == '' then return false end
+    amount = tonumber(amount) or 0
+    if amount <= 0 then return true end
+    reason = reason or 'nex_dealerships'
+
+    if Bridge.Framework == 'esx' then
+        if GetResourceState('esx_addonaccount') ~= 'started' then return false end
+        local ok = false
+        pcall(function()
+            local acct = exports['esx_addonaccount']:GetAccount('society_'..societyName)
+            if acct and (acct.money or 0) >= amount then
+                acct.removeMoney(amount)
+                ok = true
+            end
+        end)
+        return ok
+    end
+
+    if Bridge.Framework == 'qbox' then
+        if GetResourceState('qbx_management') == 'started' then
+            local ok = false
+            pcall(function()
+                local bal = exports['qbx_management']:GetAccount(societyName)
+                if (tonumber(bal) or 0) >= amount then
+                    exports['qbx_management']:RemoveMoney(societyName, amount, reason)
+                    ok = true
+                end
+            end)
+            if ok then return true end
+        end
+    end
+
+    if Bridge.Framework == 'qb' or Bridge.Framework == 'qbox' then
+        if GetResourceState('qb-management') == 'started' then
+            local ok = false
+            pcall(function()
+                local bal = exports['qb-management']:GetAccount(societyName)
+                if (tonumber(bal) or 0) >= amount then
+                    exports['qb-management']:RemoveMoney(societyName, amount, reason)
+                    ok = true
+                end
+            end)
+            if ok then return true end
+        end
+        if GetResourceState('qb-banking') == 'started' then
+            local ok = false
+            pcall(function()
+                local bal = exports['qb-banking']:GetAccountBalance(societyName)
+                if (tonumber(bal) or 0) >= amount then
+                    exports['qb-banking']:RemoveMoney(societyName, amount, reason)
+                    ok = true
+                end
+            end)
+            if ok then return true end
+        end
+    end
+
+    return false
+end
+
+function ServerBridge.AddSocietyMoney(societyName, amount, reason)
+    if not societyName or societyName == '' then return false end
+    amount = tonumber(amount) or 0
+    if amount <= 0 then return true end
+    reason = reason or 'nex_dealerships'
+
+    if Bridge.Framework == 'esx' then
+        if GetResourceState('esx_addonaccount') ~= 'started' then return false end
+        local ok = false
+        pcall(function()
+            local acct = exports['esx_addonaccount']:GetAccount('society_'..societyName)
+            if acct then acct.addMoney(amount); ok = true end
+        end)
+        return ok
+    end
+
+    if Bridge.Framework == 'qbox' then
+        if GetResourceState('qbx_management') == 'started' then
+            local ok = pcall(function()
+                exports['qbx_management']:AddMoney(societyName, amount, reason)
+            end)
+            if ok then return true end
+        end
+    end
+
+    if Bridge.Framework == 'qb' or Bridge.Framework == 'qbox' then
+        if GetResourceState('qb-management') == 'started' then
+            local ok = pcall(function()
+                exports['qb-management']:AddMoney(societyName, amount, reason)
+            end)
+            if ok then return true end
+        end
+        if GetResourceState('qb-banking') == 'started' then
+            local ok = pcall(function()
+                exports['qb-banking']:AddMoney(societyName, amount, reason)
+            end)
+            if ok then return true end
+        end
+    end
+
+    return false
+end
+
+-- ---------------------------------------------------------------------------
 -- Plate generation
 -- ---------------------------------------------------------------------------
 local function generatePlate()

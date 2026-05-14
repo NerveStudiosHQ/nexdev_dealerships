@@ -6,12 +6,13 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import {
-  FaArrowLeft, FaCheck, FaKey, FaMagnifyingGlass, FaTrash, FaWrench, FaXmark,
+  FaArrowLeft, FaBoxesStacked, FaCheck, FaKey, FaMagnifyingGlass, FaTrash, FaWrench, FaXmark,
 } from 'react-icons/fa6';
 import { useMenu } from '@/store/MenuContext';
 import { fetchNui } from '@/utils/fetchNui';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import SetOwnerModal from './SetOwnerModal';
+import StockManagerModal from './StockManagerModal';
 import type { AdminDealershipRow, AdminDealershipsResponse } from '@/types';
 
 const fmt = (n: number) => n.toLocaleString('en-US');
@@ -27,6 +28,7 @@ export default function DealershipsView({ onBack }: Props) {
   const [page, setPage]         = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [setting, setSetting]   = useState<AdminDealershipRow | null>(null);
+  const [stocking, setStocking] = useState<AdminDealershipRow | null>(null);
   const [erasing, setErasing]   = useState<AdminDealershipRow | null>(null);
   const [busy, setBusy]         = useState(false);
 
@@ -93,13 +95,14 @@ export default function DealershipsView({ onBack }: Props) {
       <div className="flex-1 min-h-0 overflow-y-auto pr-1 -mr-1">
         <table className="w-full table-fixed border-collapse">
           <colgroup>
-            <col style={{ width: '12%' }} />   {/* ID */}
-            <col style={{ width: '13%' }} />   {/* Type */}
-            <col style={{ width: '24%' }} />   {/* Name */}
-            <col style={{ width: '17%' }} />   {/* Owner */}
-            <col style={{ width: '13%' }} />   {/* Bank Balance */}
-            <col style={{ width: '11%' }} />   {/* Status */}
+            <col style={{ width: '10%' }} />   {/* ID */}
+            <col style={{ width: '11%' }} />   {/* Type */}
+            <col style={{ width: '20%' }} />   {/* Name */}
+            <col style={{ width: '15%' }} />   {/* Owner */}
+            <col style={{ width: '11%' }} />   {/* Bank Balance */}
+            <col style={{ width: '9%' }}  />   {/* Status */}
             <col style={{ width: '120px' }} /> {/* Set Owner */}
+            <col style={{ width: '100px' }} /> {/* Stock */}
             <col style={{ width: '110px' }} /> {/* Manage / Erase */}
           </colgroup>
           <thead>
@@ -112,11 +115,12 @@ export default function DealershipsView({ onBack }: Props) {
               <th className="text-left px-3 py-2">Status</th>
               <th />
               <th />
+              <th />
             </tr>
           </thead>
           <tbody>
             {pageRows.length === 0 && (
-              <tr><td colSpan={8} className="text-[13px] text-ox-subtle font-medium px-3 py-6 text-center">
+              <tr><td colSpan={9} className="text-[13px] text-ox-subtle font-medium px-3 py-6 text-center">
                 No dealerships found.
               </td></tr>
             )}
@@ -158,6 +162,14 @@ export default function DealershipsView({ onBack }: Props) {
                       <FaKey size={10} /> Set Owner
                     </button>
                   ) : null}
+                </td>
+                <td className="px-1 py-2.5 text-center">
+                  {r.status === 'active' && (
+                    <button type="button" onClick={() => setStocking(r)}
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold bg-white/10 text-ox-bright border border-white/15 hover:border-white/40 transition-colors whitespace-nowrap">
+                      <FaBoxesStacked size={10} /> Stock
+                    </button>
+                  )}
                 </td>
                 <td className="px-1 py-2.5 text-center">
                   {r.status === 'active' && (
@@ -205,6 +217,13 @@ export default function DealershipsView({ onBack }: Props) {
           online={data.online || []}
           onClose={() => setSetting(null)}
           onSaved={async () => { await reload(); setSetting(null); }}
+        />
+      )}
+
+      {stocking && (
+        <StockManagerModal
+          dealership={stocking}
+          onClose={() => setStocking(null)}
         />
       )}
 

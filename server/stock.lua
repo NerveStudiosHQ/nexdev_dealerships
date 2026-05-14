@@ -4,11 +4,15 @@
 
     Per-dealership inventory + restock order queue.
 
-      * Stock rows live in `nex_dealership_stock` (PK = dealership_key + model)
+      * Stock rows live in `nex_dealership_stock` (PK = dealership_key + model).
+        Manual stock edits are gated to server admins; owners cannot fabricate
+        inventory — they have to place a restock order.
       * Restock orders live in `nex_dealership_orders`. Owners place an order;
-        a background scheduler thread fulfills orders whose delivery time
-        has elapsed (incrementing stock + marking order fulfilled + debiting
-        the dealership balance if not already debited).
+        cost is debited from the dealership's society/job account (esx_addonaccount,
+        qb-management, qbx_management, qb-banking) with a fall-back to the
+        internal nex_dealership_settings.bank_balance counter when no society
+        integration is reachable. A background scheduler thread fulfills orders
+        whose delivery time has elapsed (incrementing stock + marking fulfilled).
       * NexStock.Available(key, model)            -> n
       * NexStock.Decrement(key, model, by)        -> bool
       * NexStock.PriceFor(key, model, basePrice)  -> overridden price
@@ -139,16 +143,21 @@ end
 -- ---------------------------------------------------------------------------
 -- ox_lib callbacks (Stock tab)
 -- ---------------------------------------------------------------------------
+local function isAdmin(src)
+    if NexAdmin and NexAdmin.HasAccess then return NexAdmin.HasAccess(src) end
+    return IsPlayerAceAllowed(tostring(src), 'group.admin')
+end
+
 local function canManage(src, key)
-    if NexAdmin and NexAdmin.HasAccess and NexAdmin.HasAccess(src) then return true end
+    if isAdmin(src) then return true end
     if NexManagement and NexManagement.CanManage and NexManagement.CanManage(src, key) then return true end
     return false
 end
 
-lib.callback.register('mgmt:stock:list', function(src, key)
-    if not canManage(src, key) then return { rows = {}, applies = applies(key) } end
-    if not _G.MySQL then return { rows = {}, applies = applies(key) } end
-
+-- Shared list query — used by both the management dashboard (read-only)
+-- and the admin panel (with edit controls).
+local function listStockRows(key)
+    if not _G.MySQL then return {} end
     local rows = {}
     pcall(function()
         rows = MySQL.query.await(
@@ -156,9 +165,6 @@ lib.callback.register('mgmt:stock:list', function(src, key)
             { key }
         ) or {}
     end)
-
-    -- Augment with catalog info (name, brand, base price) so the UI can
-    -- show readable rows without a second fetch.
     for _, r in ipairs(rows) do
         local v = Vehicles and Vehicles[r.model]
         if v then
@@ -168,29 +174,21 @@ lib.callback.register('mgmt:stock:list', function(src, key)
             r.category  = v.category
         end
     end
+    return rows
+end
 
+lib.callback.register('mgmt:stock:list', function(src, key)
+    if not canManage(src, key) then return { rows = {}, applies = applies(key) } end
     return {
-        rows           = rows,
+        rows           = listStockRows(key),
         applies        = applies(key),
         lowStockWarn   = tonumber(sc().LowStockWarn) or 3,
     }
 end)
 
-lib.callback.register('mgmt:stock:setQty', function(src, key, model, qty)
-    if not canManage(src, key) then return false end
-    if not _G.MySQL then return false end
-    qty = math.max(0, math.floor(tonumber(qty) or 0))
-    return pcall(function()
-        MySQL.query.await([[
-            INSERT INTO nex_dealership_stock (dealership_key, model, stock, updated_at)
-            VALUES (?, ?, ?, ?)
-            ON DUPLICATE KEY UPDATE
-                stock = VALUES(stock),
-                updated_at = VALUES(updated_at)
-        ]], { key, model, qty, os.time() })
-    end)
-end)
-
+-- Dealership owners can still set the per-model selling price (that's a
+-- business decision, not stock manipulation), so this stays in the mgmt
+-- namespace.
 lib.callback.register('mgmt:stock:setPriceOverride', function(src, key, model, price)
     if not canManage(src, key) then return false end
     if not _G.MySQL then return false end
@@ -205,6 +203,72 @@ lib.callback.register('mgmt:stock:setPriceOverride', function(src, key, model, p
                 updated_at = VALUES(updated_at)
         ]], { key, model, override, os.time() })
     end)
+end)
+
+-- ---------------------------------------------------------------------------
+-- Admin-only stock controls — used by /dealershipadmin's Stock manager
+-- modal. Manual qty edits + per-dealership SKU seeding live here so they
+-- never appear in /dealershipmgmt for the dealership owner.
+-- ---------------------------------------------------------------------------
+lib.callback.register('admin:stock:list', function(src, key)
+    if not isAdmin(src) then return { rows = {}, applies = false } end
+    return {
+        rows         = listStockRows(key),
+        applies      = applies(key),
+        lowStockWarn = tonumber(sc().LowStockWarn) or 3,
+    }
+end)
+
+lib.callback.register('admin:stock:setQty', function(src, key, model, qty)
+    if not isAdmin(src) then return false end
+    if not _G.MySQL then return false end
+    if type(model) ~= 'string' or model == '' then return false end
+    qty = math.max(0, math.floor(tonumber(qty) or 0))
+    return pcall(function()
+        MySQL.query.await([[
+            INSERT INTO nex_dealership_stock (dealership_key, model, stock, updated_at)
+            VALUES (?, ?, ?, ?)
+            ON DUPLICATE KEY UPDATE
+                stock = VALUES(stock),
+                updated_at = VALUES(updated_at)
+        ]], { key, model, qty, os.time() })
+    end)
+end)
+
+-- Seeds stock rows for every model in `models` (or every model whose
+-- catalog category matches the dealership's Categories list when `models`
+-- is nil). Idempotent: existing rows keep their current quantity.
+lib.callback.register('admin:stock:seed', function(src, key)
+    if not isAdmin(src) then return 0 end
+    if not _G.MySQL then return 0 end
+    local d = Config.Dealerships and Config.Dealerships[key]
+    if not d then return 0 end
+
+    local cats = {}
+    if type(d.Categories) == 'table' then
+        if d.Categories[1] ~= nil then
+            for _, c in ipairs(d.Categories) do cats[c] = true end
+        else
+            for c, on in pairs(d.Categories) do if on then cats[c] = true end end
+        end
+    end
+
+    local starting = tonumber(sc().StartingStock) or 0
+    local now      = os.time()
+    local seeded   = 0
+    for model, v in pairs(Vehicles or {}) do
+        if v and v.category and cats[v.category] then
+            local ok = pcall(function()
+                MySQL.query.await([[
+                    INSERT IGNORE INTO nex_dealership_stock
+                        (dealership_key, model, stock, updated_at)
+                    VALUES (?, ?, ?, ?)
+                ]], { key, model, starting, now })
+            end)
+            if ok then seeded = seeded + 1 end
+        end
+    end
+    return seeded
 end)
 
 -- ---------------------------------------------------------------------------
@@ -229,10 +293,21 @@ local function restockCostFor(model, qty)
     return math.floor(base * (pct / 100) * qty)
 end
 
-local function debitDealershipBalance(key, amount)
-    if amount <= 0 then return true end
-    if not NexManagement or not NexManagement.SetOwner then return false end
-    -- Use existing settings cache if available
+-- Figure out which society/job account this dealership's money lives in.
+-- Mirrors the resolution used by server/admin.lua's listDealerships handler.
+local function resolveSociety(d)
+    if not d then return nil end
+    if type(d.Society) == 'string' and d.Society ~= '' then return d.Society end
+    if type(d.Owner) == 'string' and d.Owner ~= '' then return d.Owner end
+    if type(d.Owner) == 'table' and d.Owner[1] then return tostring(d.Owner[1]) end
+    if type(d.Ownership) == 'table' and d.Ownership.OwnerJob then return d.Ownership.OwnerJob end
+    return nil
+end
+
+-- Internal counter on nex_dealership_settings.bank_balance. Used as a fall
+-- back when no real society account is reachable so single-player / testing
+-- setups still work.
+local function debitInternalBalance(key, amount)
     if not _G.MySQL then return false end
     local row
     pcall(function()
@@ -242,12 +317,52 @@ local function debitDealershipBalance(key, amount)
     end)
     local bal = (row and tonumber(row.bank_balance)) or 0
     if bal < amount then return false end
-    return pcall(function()
+    local ok = pcall(function()
         MySQL.query.await(
             'UPDATE nex_dealership_settings SET bank_balance = bank_balance - ? WHERE dealership_key = ?',
             { amount, key }
         )
     end)
+    return ok
+end
+
+local function creditInternalBalance(key, amount)
+    if not _G.MySQL or amount <= 0 then return false end
+    return pcall(function()
+        MySQL.query.await(
+            'UPDATE nex_dealership_settings SET bank_balance = bank_balance + ? WHERE dealership_key = ?',
+            { amount, key }
+        )
+    end)
+end
+
+-- Pay a restock order: try the configured society account first, fall back
+-- to the internal counter so the feature still works on standalone / esx
+-- setups without esx_addonaccount. Returns (ok, source) where source is
+-- 'society' or 'internal' on success and lets the cancel flow refund the
+-- right pot.
+local function debitDealership(key, d, amount)
+    if amount <= 0 then return true, 'society' end
+    local society = resolveSociety(d)
+    if society and ServerBridge.RemoveSocietyMoney
+       and ServerBridge.RemoveSocietyMoney(society, amount, 'dealership-restock') then
+        return true, 'society'
+    end
+    -- Fall back to the internal counter (legacy behaviour).
+    if debitInternalBalance(key, amount) then return true, 'internal' end
+    return false, nil
+end
+
+local function refundDealership(key, d, amount, source)
+    if amount <= 0 then return true end
+    if source == 'society' or source == nil then
+        local society = resolveSociety(d)
+        if society and ServerBridge.AddSocietyMoney
+           and ServerBridge.AddSocietyMoney(society, amount, 'dealership-restock-refund') then
+            return true
+        end
+    end
+    return creditInternalBalance(key, amount)
 end
 
 lib.callback.register('mgmt:orders:list', function(src, key)
@@ -265,36 +380,68 @@ end)
 
 lib.callback.register('mgmt:orders:place', function(src, key, model, quantity)
     if not canManage(src, key) then return false end
-    if type(model) ~= 'string' or model == '' then return false end
+    if type(model) ~= 'string' or model == '' then
+        Bridge.NotifyServer(src, 'Error', 'Pick a valid model.', 'error')
+        return false
+    end
     quantity = math.max(1, math.floor(tonumber(quantity) or 1))
     local v = Vehicles and Vehicles[model]
-    if not v then return false end
+    if not v then
+        Bridge.NotifyServer(src, 'Error',
+            ('Unknown model "%s" — check the spelling.'):format(model), 'error')
+        return false
+    end
 
+    local d    = Config.Dealerships and Config.Dealerships[key]
     local cost = restockCostFor(model, quantity)
+
+    local source = 'society'
     if (restockCfg().PaidFromBalance ~= false) and cost > 0 then
-        local ok = debitDealershipBalance(key, cost)
+        local ok, src_used = debitDealership(key, d, cost)
         if not ok then
-            Bridge.NotifyServer(src, 'Error', 'Dealership balance is insufficient to place this order.', 'error')
+            local society = resolveSociety(d)
+            local where = society and ('the %s society account'):format(society) or 'the dealership balance'
+            Bridge.NotifyServer(src, 'Error',
+                ('Not enough money in %s to cover $%d.'):format(where, cost), 'error')
             return false
         end
+        source = src_used or 'society'
     end
 
     local placedBy = callerIdentifierForKey(src, key)
     local secs     = deliverySecsFor(quantity)
-    return pcall(function()
+    local inserted = false
+    pcall(function()
         MySQL.insert.await([[
             INSERT INTO nex_dealership_orders
                 (dealership_key, model, quantity, cost_total, placed_by, placed_at,
                  delivery_seconds, status)
             VALUES (?, ?, ?, ?, ?, ?, ?, 'pending')
         ]], { key, model, quantity, cost, placedBy, os.time(), secs })
+        inserted = true
     end)
+
+    if not inserted then
+        -- Couldn't write the order row — refund so the operator isn't out
+        -- of pocket for an order that never made it onto the queue.
+        refundDealership(key, d, cost, source)
+        Bridge.NotifyServer(src, 'Error',
+            'Order could not be saved. Money has been refunded.', 'error')
+        return false
+    end
+
+    local society = resolveSociety(d)
+    Bridge.NotifyServer(src, 'Success',
+        ('Order placed: %dx %s for $%d (from %s).'):format(
+            quantity, v.name or model, cost,
+            source == 'internal' and 'dealership balance' or (society or 'society')),
+        'success')
+    return true
 end)
 
 lib.callback.register('mgmt:orders:cancel', function(src, key, id)
     if not canManage(src, key) then return false end
     if not _G.MySQL then return false end
-    -- Refund the cost back to the dealership balance.
     local row
     pcall(function()
         row = MySQL.single.await(
@@ -303,11 +450,14 @@ lib.callback.register('mgmt:orders:cancel', function(src, key, id)
         )
     end)
     if not row then return false end
+
+    local d    = Config.Dealerships and Config.Dealerships[key]
+    local cost = tonumber(row.cost_total) or 0
+    -- Refund the society account that paid; falls back to the internal
+    -- counter if society isn't reachable (mirrors the debit path).
+    refundDealership(key, d, cost, 'society')
+
     pcall(function()
-        MySQL.query.await(
-            'UPDATE nex_dealership_settings SET bank_balance = bank_balance + ? WHERE dealership_key = ?',
-            { tonumber(row.cost_total) or 0, key }
-        )
         MySQL.query.await(
             "UPDATE nex_dealership_orders SET status = 'cancelled' WHERE id = ?",
             { row.id }
