@@ -28,11 +28,27 @@ local function dealershipAllowsCategory(dealership, category)
     return cats[category] == true
 end
 
+-- Sanitise a player-supplied colour blob to a {r,g,b} table of bytes, or nil.
+-- We never trust the client past this point.
+local function sanitiseRGB(rgb)
+    if type(rgb) ~= 'table' then return nil end
+    local r = tonumber(rgb[1] or rgb.r)
+    local g = tonumber(rgb[2] or rgb.g)
+    local b = tonumber(rgb[3] or rgb.b)
+    if not r or not g or not b then return nil end
+    r = math.max(0, math.min(255, math.floor(r)))
+    g = math.max(0, math.min(255, math.floor(g)))
+    b = math.max(0, math.min(255, math.floor(b)))
+    return { r, g, b }
+end
+
 -- account: 'cash' | 'bank'
 -- kind:    'full' (default) | 'finance'
 -- term:    only used when kind = 'finance'
-local function purchase(src, dealershipKey, model, account, kind, term)
+-- rgb:     { r, g, b } picked in the UI, or nil
+local function purchase(src, dealershipKey, model, account, kind, term, rgb)
     kind = kind or 'full'
+    rgb  = sanitiseRGB(rgb)
     local dealership = Config.Dealerships[dealershipKey]
     if not dealership then return false, 'unknown dealership' end
 
@@ -99,7 +115,7 @@ local function purchase(src, dealershipKey, model, account, kind, term)
         return NexFinance.CreateLoan({
             src = src, player = player, vehicle = vehicle,
             dealershipKey = dealershipKey, account = account,
-            term = term, price = price,
+            term = term, price = price, rgb = rgb,
         })
     end
 
@@ -127,7 +143,7 @@ local function purchase(src, dealershipKey, model, account, kind, term)
     end
 
     local plate = ServerBridge.GeneratePlate()
-    local ok = NexGarage.Give(src, player, vehicle.model, plate, dealership)
+    local ok = NexGarage.Give(src, player, vehicle.model, plate, dealership, { rgb = rgb })
     if not ok then
         ServerBridge.AddMoney(player, account, price, 'dealership-refund')
         return false, 'database error'
@@ -141,7 +157,7 @@ local function purchase(src, dealershipKey, model, account, kind, term)
     Bridge.NotifyServer(src, _L('success'),
         ('Purchased %s for $%s'):format(vehicle.name or vehicle.model, price), 'success')
 
-    TriggerClientEvent('nex_dealerships:spawnPurchased', src, vehicle.model, plate, dealershipKey)
+    TriggerClientEvent('nex_dealerships:spawnPurchased', src, vehicle.model, plate, dealershipKey, rgb)
 
     -- Discord log (best-effort)
     pcall(ServerBridge.LogPurchase, src, player, dealershipKey, vehicle, breakdown, plate)
@@ -164,8 +180,8 @@ local function purchase(src, dealershipKey, model, account, kind, term)
     return true
 end
 
-lib.callback.register('nex_dealerships:purchase', function(src, dealershipKey, model, account, kind, term)
-    return purchase(src, dealershipKey, model, account, kind, term)
+lib.callback.register('nex_dealerships:purchase', function(src, dealershipKey, model, account, kind, term, rgb)
+    return purchase(src, dealershipKey, model, account, kind, term, rgb)
 end)
 
 -- wasabi_carlock's GiveKey is a SERVER export (takes the source as the first

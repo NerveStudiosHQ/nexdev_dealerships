@@ -7,7 +7,7 @@
 
 -- Spawns a freshly purchased vehicle for the buyer, hands them the keys,
 -- starts the engine, fills the tank, and drops them in the driver seat.
-RegisterNetEvent('nex_dealerships:spawnPurchased', function(model, plate, dealershipKey)
+RegisterNetEvent('nex_dealerships:spawnPurchased', function(model, plate, dealershipKey, rgb)
     local data    = dealershipKey and Config.Dealerships[dealershipKey] or nil
     local pcoords = data and data.PurchaseCoords
                   or vector4(GetEntityCoords(PlayerPedId()), GetEntityHeading(PlayerPedId()))
@@ -39,6 +39,15 @@ RegisterNetEvent('nex_dealerships:spawnPurchased', function(model, plate, dealer
     SetVehicleDoorsLocked(veh, 1)               -- unlocked
     SetVehicleDirtLevel(veh, 0.0)               -- showroom clean
     SetVehicleFixed(veh)                        -- no scratches
+
+    -- Apply the colour the player picked at the dealership menu.
+    if type(rgb) == 'table' and rgb[1] and rgb[2] and rgb[3] then
+        local r, g, b = math.floor(rgb[1]), math.floor(rgb[2]), math.floor(rgb[3])
+        SetVehicleModKit(veh, 0)
+        SetVehicleCustomPrimaryColour(veh, r, g, b)
+        SetVehicleCustomSecondaryColour(veh, r, g, b)
+    end
+
     SetModelAsNoLongerNeeded(joaat(model))
 
     -- Drop the player in the driver seat

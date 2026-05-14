@@ -48,7 +48,20 @@ function NexKeys.Apply(vehicle, plate, model)
         TriggerServerEvent('qs-vehiclekeys:server:GiveKeys', plate, model)
 
     elseif sys == 'mk_vehiclekeys' then
-        TriggerServerEvent('mk_vehiclekeys:server:RegisterKey', plate)
+        -- mk_vehiclekeys's documented client export is AddKey(vehicleEntity).
+        -- Pass the actual vehicle handle when we have it; fall back to the
+        -- legacy qb-vehiclekeys compat event (which mk_vehiclekeys also
+        -- listens for and resolves to a vehicle by plate).
+        if vehicle and vehicle ~= 0 and DoesEntityExist(vehicle) then
+            local ok = pcall(function()
+                exports['mk_vehiclekeys']:AddKey(vehicle)
+            end)
+            if not ok then
+                TriggerEvent('vehiclekeys:client:SetOwner', plate)
+            end
+        else
+            TriggerEvent('vehiclekeys:client:SetOwner', plate)
+        end
 
     elseif sys == 't1ger_keys' then
         TriggerServerEvent('t1ger_keys:addNew', plate)

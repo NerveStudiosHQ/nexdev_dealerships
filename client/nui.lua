@@ -55,10 +55,11 @@ RegisterNUICallback('purchaseVehicle', function(data, cb)
 
     local kind = (data.kind == 'finance') and 'finance' or 'full'
     local term = tonumber(data.term)
+    local rgb  = Dealership.previewRGB
 
     local success = lib.callback.await(
         'nex_dealerships:purchase', false,
-        Dealership.current, data.model, data.type, kind, term
+        Dealership.current, data.model, data.type, kind, term, rgb
     )
 
     if success then

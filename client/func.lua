@@ -14,6 +14,7 @@ local function destroyPreviewEntity()
     end
     Dealership.previewVeh   = 0
     Dealership.previewModel = nil
+    Dealership.previewRGB   = nil
 end
 
 local function destroyPreviewCam()
@@ -114,10 +115,19 @@ function SwapPreviewVehicle(model)
 
     Dealership.previewVeh   = veh
     Dealership.previewModel = model
+
+    -- Re-apply the chosen colour to the new preview so it stays visible
+    -- across vehicle swaps (the player picked it for THIS purchase flow).
+    local rgb = Dealership.previewRGB
+    if rgb then
+        SetVehicleCustomPrimaryColour(veh, rgb[1], rgb[2], rgb[3])
+        SetVehicleCustomSecondaryColour(veh, rgb[1], rgb[2], rgb[3])
+    end
     return true
 end
 
 function SetPreviewColor(r, g, b)
+    Dealership.previewRGB = { r, g, b }
     if Dealership.previewVeh == 0 or not DoesEntityExist(Dealership.previewVeh) then return end
     SetVehicleCustomPrimaryColour(Dealership.previewVeh, r, g, b)
     SetVehicleCustomSecondaryColour(Dealership.previewVeh, r, g, b)

@@ -251,7 +251,7 @@ function NexFinance.CreateLoan(opts)
     end
 
     local plate = ServerBridge.GeneratePlate()
-    local ok = NexGarage.Give(src, player, vehicle.model, plate, Config.Dealerships[dealershipKey])
+    local ok = NexGarage.Give(src, player, vehicle.model, plate, Config.Dealerships[dealershipKey], { rgb = opts.rgb })
     if not ok then
         if plan.downPayment > 0 then
             ServerBridge.AddMoney(player, account, plan.downPayment, 'dealership-finance-refund')
@@ -312,7 +312,7 @@ function NexFinance.CreateLoan(opts)
         ('Financed %s for $%s + $%s/installment'):format(
             vehicle.name or vehicle.model, plan.downPayment, plan.paymentAmount), 'success')
 
-    TriggerClientEvent('nex_dealerships:spawnPurchased', src, vehicle.model, plate, dealershipKey)
+    TriggerClientEvent('nex_dealerships:spawnPurchased', src, vehicle.model, plate, dealershipKey, opts.rgb)
     pcall(ServerBridge.LogPurchase, src, player, dealershipKey, vehicle, {
         base = price, discount = 0, taxPercent = 0, final = plan.totalWithInterest,
     }, plate)

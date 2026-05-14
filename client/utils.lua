@@ -16,6 +16,7 @@ Dealership = {
     previewVeh      = 0,
     previewCam      = 0,
     previewModel    = nil,
+    previewRGB      = nil, -- { r, g, b } of the player-picked colour, or nil
     spawnedPeds     = {},
     spawnedBlips    = {},
     spawnedDisplays = {}, -- key -> { vehHandle, vehHandle, ... }
