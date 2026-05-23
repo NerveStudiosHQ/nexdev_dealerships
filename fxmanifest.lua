@@ -13,9 +13,9 @@ shared_scripts {
     'shared/locale.lua',
     'shared/bridge.lua',
     'shared/config.lua',
-    'shared/locations.lua',     -- dealership coordinates (must load AFTER config.lua)
+    'shared/locations.lua',
     'shared/vehicles.lua',
-    'integrations/notify.lua',  -- shared so server can dispatch via NexNotify too
+    'integrations/notify.lua',
 }
 
 client_scripts {
