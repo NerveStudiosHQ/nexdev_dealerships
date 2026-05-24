@@ -140,6 +140,11 @@ Config.Purchase = {
     AllowBank      = true,
     TaxPercent     = 0.0,        -- e.g. 5.5 means 5.5% added on top of the listed price
     SocietyPayout  = false,      -- if true, job-locked dealerships pay the price into the job's society account
+    -- % of every sale paid directly to the dealership's DB-assigned owner
+    -- (set via /dealershipadmin -> Set Owner). The remaining cut is what
+    -- actually reaches the society / dealership-balance flow below. Set to
+    -- 0 to disable the split entirely and send 100% to the business.
+    OwnerSplitPercent = 30,
     DiscountByJob  = {           -- flat % off, applied if the player's current job is a key here
         -- mechanic = 10,
         -- police   = 5,

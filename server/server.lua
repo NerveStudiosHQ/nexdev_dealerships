@@ -129,17 +129,12 @@ local function purchase(src, dealershipKey, model, account, kind, term, rgb)
         return false, 'transaction failed'
     end
 
-    -- Pay into society if configured
-    if pCfg.SocietyPayout and dealership.Society and dealership.Society ~= '' then
-        if Bridge.Framework == 'esx' and exports['esx_addonaccount'] then
-            local acct = exports['esx_addonaccount']:GetAccount('society_'..dealership.Society)
-            if acct then acct.addMoney(price) end
-        elseif Bridge.Framework == 'qb' or Bridge.Framework == 'qbox' then
-            -- qb-management style (best-effort)
-            pcall(function()
-                exports['qb-management']:AddMoney(dealership.Society, price)
-            end)
-        end
+    -- Settle the sale: pay the owner Config.Purchase.OwnerSplitPercent of the
+    -- gross (default 30%) and deposit the remainder into the dealership's
+    -- society account, falling back to the internal bank_balance counter so
+    -- it stays visible in the management dashboard.
+    if ServerBridge.SettleDealershipRevenue then
+        ServerBridge.SettleDealershipRevenue(dealershipKey, price, 'dealership-sale')
     end
 
     local plate = ServerBridge.GeneratePlate()

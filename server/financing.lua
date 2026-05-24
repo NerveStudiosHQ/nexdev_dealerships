@@ -248,6 +248,9 @@ function NexFinance.CreateLoan(opts)
         if not ServerBridge.RemoveMoney(player, account, plan.downPayment, 'dealership-finance-down') then
             return false, 'transaction failed'
         end
+        if ServerBridge.SettleDealershipRevenue then
+            ServerBridge.SettleDealershipRevenue(dealershipKey, plan.downPayment, 'dealership-finance-down')
+        end
     end
 
     local plate = ServerBridge.GeneratePlate()
@@ -356,6 +359,13 @@ local function applyPayment(loan, amount, kind, account)
             { loan.id, amount, kind, account, nowTs }
         )
     end)
+
+    -- Owner cut on each installment / payoff. The down payment is settled
+    -- separately in CreateLoan, so it doesn't reach this function — 'down'
+    -- rows are inserted inline above.
+    if ServerBridge.SettleDealershipRevenue and loan.dealership_key then
+        ServerBridge.SettleDealershipRevenue(loan.dealership_key, amount, 'dealership-finance-'..(kind or 'payment'))
+    end
     return true, status == 'paid'
 end
 

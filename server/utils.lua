@@ -114,13 +114,16 @@ function ServerBridge.GetSocietyBalance(societyName)
     if not societyName or societyName == '' then return nil end
 
     if Bridge.Framework == 'esx' then
-        if GetResourceState('esx_addonaccount') ~= 'started' then return nil end
-        local acct
+        if not _G.MySQL then return nil end
+        local money
         pcall(function()
-            acct = exports['esx_addonaccount']:GetAccount('society_'..societyName)
+            money = MySQL.scalar.await(
+                'SELECT money FROM addon_account_data WHERE account_name = ?',
+                { 'society_'..societyName }
+            )
         end)
-        if acct and acct.money ~= nil then return tonumber(acct.money) or 0 end
-        return nil
+        if money == nil then return nil end
+        return tonumber(money) or 0
     end
 
     if Bridge.Framework == 'qbox' then
@@ -163,14 +166,16 @@ function ServerBridge.RemoveSocietyMoney(societyName, amount, reason)
     reason = reason or 'nex_dealerships'
 
     if Bridge.Framework == 'esx' then
-        if GetResourceState('esx_addonaccount') ~= 'started' then return false end
+        if not _G.MySQL then return false end
         local ok = false
         pcall(function()
-            local acct = exports['esx_addonaccount']:GetAccount('society_'..societyName)
-            if acct and (acct.money or 0) >= amount then
-                acct.removeMoney(amount)
-                ok = true
-            end
+            -- Conditional UPDATE: only subtracts when funds are sufficient,
+            -- so we never overdraw into the negative.
+            local affected = MySQL.update.await(
+                'UPDATE addon_account_data SET money = money - ? WHERE account_name = ? AND money >= ?',
+                { amount, 'society_'..societyName, amount }
+            )
+            ok = (tonumber(affected) or 0) > 0
         end)
         return ok
     end
@@ -224,11 +229,12 @@ function ServerBridge.AddSocietyMoney(societyName, amount, reason)
     reason = reason or 'nex_dealerships'
 
     if Bridge.Framework == 'esx' then
-        if GetResourceState('esx_addonaccount') ~= 'started' then return false end
-        local ok = false
-        pcall(function()
-            local acct = exports['esx_addonaccount']:GetAccount('society_'..societyName)
-            if acct then acct.addMoney(amount); ok = true end
+        if not _G.MySQL then return false end
+        local ok = pcall(function()
+            MySQL.update.await(
+                'UPDATE addon_account_data SET money = money + ? WHERE account_name = ?',
+                { amount, 'society_'..societyName }
+            )
         end)
         return ok
     end
@@ -258,6 +264,145 @@ function ServerBridge.AddSocietyMoney(societyName, amount, reason)
     end
 
     return false
+end
+
+-- ---------------------------------------------------------------------------
+-- Owner revenue split
+--
+-- When a sale completes, pay Config.Purchase.OwnerSplitPercent of the gross
+-- to the dealership's DB-assigned owner (set via /dealershipadmin -> Set
+-- Owner) and return the remainder so the caller can deposit it into the
+-- society / dealership-balance account as before.
+--
+--   * Owner is resolved from NexManagement.OwnershipFor(key).OwnerIdentifier
+--     (the job/grade ownership shorthand is intentionally ignored here — only
+--     a specific assigned player gets the personal cut).
+--   * If the owner is online we credit their bank via ServerBridge.AddMoney.
+--   * If offline we write straight to the framework's player-money column
+--     (ESX users.accounts.bank / QB players.money.bank) so the money is
+--     waiting on next login.
+--   * No assigned owner -> 100% returned to the caller untouched.
+-- ---------------------------------------------------------------------------
+local function payOwnerOffline(identifier, amount)
+    if not _G.MySQL then return false end
+    if not identifier or identifier == '' or amount <= 0 then return false end
+    if Bridge.Framework == 'esx' then
+        local ok = pcall(function()
+            MySQL.update.await(
+                [[UPDATE users
+                  SET accounts = JSON_SET(
+                      accounts,
+                      '$.bank',
+                      CAST(JSON_UNQUOTE(JSON_EXTRACT(accounts, '$.bank')) AS SIGNED) + ?
+                  )
+                  WHERE identifier = ?]],
+                { amount, identifier }
+            )
+        end)
+        return ok
+    elseif Bridge.Framework == 'qb' or Bridge.Framework == 'qbox' then
+        local ok = pcall(function()
+            MySQL.update.await(
+                [[UPDATE players
+                  SET money = JSON_SET(
+                      money,
+                      '$.bank',
+                      CAST(JSON_UNQUOTE(JSON_EXTRACT(money, '$.bank')) AS SIGNED) + ?
+                  )
+                  WHERE citizenid = ?]],
+                { amount, identifier }
+            )
+        end)
+        return ok
+    end
+    return false
+end
+
+local function payOwnerShare(ownerIdentifier, share, reason)
+    if share <= 0 or not ownerIdentifier or ownerIdentifier == '' then return false end
+    local onlineSrc
+    if NexFinance and NexFinance.OnlineSourceFor then
+        onlineSrc = NexFinance.OnlineSourceFor(ownerIdentifier)
+    end
+    if onlineSrc then
+        local player = ServerBridge.GetPlayer(onlineSrc)
+        if player and ServerBridge.AddMoney(player, 'bank', share, reason) == true then
+            pcall(function()
+                Bridge.NotifyServer(onlineSrc,
+                    (_L and _L('success')) or 'Success',
+                    ('Dealership owner share: $%s'):format(share), 'success')
+            end)
+            return true
+        end
+    end
+    return payOwnerOffline(ownerIdentifier, share)
+end
+
+local function resolveDealershipSociety(d)
+    if not d then return nil end
+    if type(d.Society) == 'string' and d.Society ~= '' then return d.Society end
+    if type(d.Owner)   == 'string' and d.Owner   ~= '' then return d.Owner end
+    if type(d.Owner)   == 'table'  and d.Owner[1]      then return tostring(d.Owner[1]) end
+    if type(d.Ownership) == 'table' and d.Ownership.OwnerJob then return d.Ownership.OwnerJob end
+    return nil
+end
+
+-- Internal counter on nex_dealership_settings.bank_balance. Fallback so the
+-- business share stays visible in the management dashboard when no society
+-- account is reachable.
+local function creditInternalBalance(key, amount)
+    if not _G.MySQL or not key or amount <= 0 then return false end
+    return pcall(function()
+        MySQL.query.await(
+            'INSERT INTO nex_dealership_settings (dealership_key, bank_balance, updated_at) VALUES (?, ?, ?) '
+            ..'ON DUPLICATE KEY UPDATE bank_balance = bank_balance + VALUES(bank_balance), updated_at = VALUES(updated_at)',
+            { key, amount, os.time() }
+        )
+    end)
+end
+
+local function depositBusinessShare(dealershipKey, dealership, amount, reason)
+    if amount <= 0 then return true end
+    local society = resolveDealershipSociety(dealership)
+    if society and ServerBridge.AddSocietyMoney
+       and ServerBridge.AddSocietyMoney(society, amount, reason or 'dealership-sale') then
+        return true
+    end
+    return creditInternalBalance(dealershipKey, amount)
+end
+
+function ServerBridge.SettleDealershipRevenue(dealershipKey, gross, reason)
+    gross = math.floor(tonumber(gross) or 0)
+    if gross <= 0 then return 0 end
+
+    local pCfg = (Config and Config.Purchase) or {}
+    local pct  = tonumber(pCfg.OwnerSplitPercent)
+    if pct == nil then pct = 30 end
+    if pct < 0   then pct = 0   end
+    if pct > 100 then pct = 100 end
+
+    local d = Config.Dealerships and Config.Dealerships[dealershipKey]
+
+    local ownerIdentifier
+    if NexManagement and NexManagement.OwnershipFor then
+        local own = NexManagement.OwnershipFor(dealershipKey, d)
+        if own and own.Type == 'owned' and own.OwnerIdentifier and own.OwnerIdentifier ~= '' then
+            ownerIdentifier = own.OwnerIdentifier
+        end
+    end
+
+    local ownerShare = (ownerIdentifier and pct > 0) and math.floor(gross * (pct / 100)) or 0
+    local businessShare = gross - ownerShare
+
+    if ownerShare > 0 then
+        if not payOwnerShare(ownerIdentifier, ownerShare, reason or 'dealership-owner-share') then
+            -- Couldn't reach the owner: fold their share back into business.
+            businessShare = gross
+        end
+    end
+
+    depositBusinessShare(dealershipKey, d, businessShare, reason or 'dealership-sale')
+    return businessShare
 end
 
 -- ---------------------------------------------------------------------------

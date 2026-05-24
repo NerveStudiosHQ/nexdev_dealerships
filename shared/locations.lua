@@ -27,39 +27,51 @@ Config = Config or {}
 
 Config.Dealerships = {
 
-    -- A public lot. Anyone can buy from any of these categories.
-    ['dealership'] = {
-        Coordinates     = vector3(-1001.838, -1504.094, 5.7873735),
-        PedCoordinates  = vector4(-1000.568, -1503.582, 4.7873749, 123.02299),
-        PreviewCoords   = vector4(-986.2765, -1500.699, 5.5867872, 0.2016265),
-        PurchaseCoords  = vector4(-1029.968, -1516.695, 5.179665,  214.04962),
-        TestCoordinates = vector4(-976.4021, -1477.364, 4.604206,   34.876091),
+    -- Premium Deluxe Motorsport (default GTA location). Public, self-service.
+    ['pdm'] = {
+        Coordinates     = vector3(-33.0972, -1097.5510, 27.2744),
+        PedCoordinates  = vector4(-33.0972, -1097.5510, 26.2744, 0.0),
+        PreviewCoords   = vector4(-146.6166, -596.6301, 166.0, 270.0),
+        PurchaseCoords  = vector4(-13.68, -1092.31, 26.67, 159.82),
+        TestCoordinates = vector4(-46.7695, -1076.0365, 27.0419, 67.3260),
         Ped             = 's_m_m_autoshop_01',
-        Blip            = { Name = 'Dealership' },
-        Categories      = { 'sedans', 'suvs', 'coupes', 'muscle', 'motorcycles', 'offroad', 'vans', 'cycles' },
+        Blip            = { Name = 'PDM Dealership', Sprite = 326, Colour = 2, Scale = 0.6 },
+        Categories      = { 'sedans', 'compacts', 'sports', 'motorcycles', 'offroad', 'coupes', 'muscle', 'suvs', 'sportsclassics', 'super' },
     },
 
-    -- A player-owned marina. Anyone can buy a boat, but only the
-    -- 'boatdealer' job can run /dealershipmgmt to manage it.
-    ['boatshop'] = {
-        Owner = { 'ambulance', 2 },    -- grade >= 2
-        Coordinates     = vector3(-930.7667, -1489.8695, 1.5954),
-        PedCoordinates  = vector4(-931.2570, -1488.5648, 0.5954, 203.7110),
-        PreviewCoords   = vector4(-930.7531, -1460.4102, -0.4746, 291.0212),
+    -- Boat dealership (Puerto del Sol marina). Public, self-service.
+    ['boats'] = {
+        Coordinates     = vector3(-739.55, -1333.75, 1.6),
+        PedCoordinates  = vector4(-739.55, -1333.75, 0.6, 0.0),
+        PreviewCoords   = vector4(-808.28, -1491.19, -0.47, 113.53),
+        PurchaseCoords  = vector4(-714.42, -1340.01, -0.18, 139.38),
+        TestCoordinates = vector4(-714.42, -1340.01, -0.18, 139.38),
         Ped             = 's_m_m_autoshop_01',
-        Blip            = { Name = 'Boat Dealership', Sprite = 455 },
+        Blip            = { Name = 'Boat Dealership', Sprite = 410, Colour = 2, Scale = 0.6 },
         Categories      = { 'boats' },
     },
 
-    -- A high-end shop, blip hidden from the map.
-    ['autodealership'] = {
-        Coordinates     = vector3(-2235.3694, -388.1751, 13.5154),
-        PedCoordinates  = vector4(-2236.4766, -389.6043, 12.6153, 315.1613),
-        PreviewCoords   = vector4(13.4320, -1075.4951, 38.1520, 340.6046),
-        PurchaseCoords  = vector4(-2156.9617, -401.5812, 13.3793, 52.2061),
-        TestCoordinates = vector4(-936.5190, -3274.7407, 13.9444, 58.1156),
+    -- Air dealership (LSIA hangars). Public, self-service.
+    ['air'] = {
+        Coordinates     = vector3(-1623.0, -3151.56, 13.99),
+        PedCoordinates  = vector4(-1623.0, -3151.56, 12.99, 0.0),
+        PreviewCoords   = vector4(-1267.0, -3013.14, -48.5, 310.96),
+        PurchaseCoords  = vector4(-1654.9, -3147.58, 13.99, 324.78),
+        TestCoordinates = vector4(-1654.9, -3147.58, 13.99, 324.78),
         Ped             = 's_m_m_autoshop_01',
-        Blip            = { Name = 'Premium Dealership', Active = false },
-        Categories      = { 'sportsclassics', 'sports', 'super', 'cycles' },
+        Blip            = { Name = 'Air Dealership', Sprite = 423, Colour = 2, Scale = 0.6 },
+        Categories      = { 'planes', 'helicopters' },
+    },
+
+    -- Truck dealership (Murrieta Heights). Public, self-service.
+    ['truck'] = {
+        Coordinates     = vector3(1214.37, -3204.53, 6.03),
+        PedCoordinates  = vector4(1214.37, -3204.53, 5.03, 0.0),
+        PreviewCoords   = vector4(-1267.0, -3013.14, -48.5, 310.96),
+        PurchaseCoords  = vector4(1196.75, -3205.31, 6.0, 91.12),
+        TestCoordinates = vector4(1196.75, -3205.31, 6.0, 91.12),
+        Ped             = 's_m_m_autoshop_01',
+        Blip            = { Name = 'Truck Dealership', Sprite = 477, Colour = 2, Scale = 0.6 },
+        Categories      = { 'vans', 'commercial', 'industrial' },
     },
 }
