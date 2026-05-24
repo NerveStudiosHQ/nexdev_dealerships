@@ -1,6 +1,5 @@
 --[[
     nex_dealerships - integrations/target.lua
-    NEX Development | DONK
 
     User-editable target adapter. The escrowed core calls
     NexTarget.Attach(key, data, ped) and expects the player to be able

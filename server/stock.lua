@@ -1,6 +1,5 @@
 --[[
     nex_dealerships - server/stock.lua
-    NEX Development | DONK
 
     Per-dealership inventory + restock order queue.
 

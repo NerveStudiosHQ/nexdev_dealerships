@@ -1,6 +1,5 @@
 --[[
     nex_dealerships - client/displayplacement.lua
-    NEX Development | DONK
 
     Holographic display vehicle placement.
 

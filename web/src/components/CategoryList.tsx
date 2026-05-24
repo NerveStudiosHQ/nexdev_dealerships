@@ -1,11 +1,6 @@
 import { useMemo } from 'react';
 import { useMenu } from '@/store/MenuContext';
 
-const iconFor = (cat: string) => {
-  if (!cat) return 'sedans.png';
-  return cat.replace(/ /g, '_').toLowerCase() + '.png';
-};
-
 const titleFor = (cat: string) =>
   cat ? cat.charAt(0).toUpperCase() + cat.slice(1) : '';
 
@@ -21,8 +16,8 @@ export default function CategoryList() {
   if (!categories.length) return null;
 
   return (
-    <div className="overflow-x-auto scrollbar-hide -mx-1 px-1">
-      <div className="flex gap-2.5 w-max pb-1">
+    <div className="overflow-x-auto -mx-1 px-1">
+      <div className="flex gap-1.5 w-max pb-2">
         {categories.map((category) => {
           const active = category === activeCategory;
           const count = counts.get(category) || 0;
@@ -32,22 +27,16 @@ export default function CategoryList() {
               type="button"
               onClick={() => setCategory(category)}
               title={titleFor(category)}
-              className={`group shrink-0 w-[68px] h-[78px] rounded-[14px] border flex flex-col items-center justify-center gap-1.5 transition-all duration-200 ${
+              className={`shrink-0 px-3 py-1.5 rounded-md border whitespace-nowrap text-[12px] font-bold tracking-tight transition-colors duration-150 flex items-center gap-2 ${
                 active
-                  ? 'bg-ox-elevated border-white/30 shadow-[0_8px_24px_-12px_rgba(255,255,255,0.18)]'
-                  : 'bg-ox-card border-ox-border hover:bg-ox-elevated hover:border-ox-border-light'
+                  ? 'bg-ox-bright text-ox-bg border-white'
+                  : 'bg-transparent text-ox-text border-white/15 hover:border-white/40 hover:text-ox-bright'
               }`}
             >
-              <img
-                src={iconFor(category)}
-                alt={category}
-                className={`w-7 h-7 object-contain transition-all duration-200 ${
-                  active ? 'opacity-100 scale-110' : 'opacity-60 group-hover:opacity-90'
-                }`}
-              />
+              <span>{titleFor(category)}</span>
               <span
-                className={`text-[13px] font-mono font-bold tracking-wider transition-colors ${
-                  active ? 'text-ox-bright' : 'text-ox-subtle'
+                className={`text-[10px] font-mono font-semibold tabular-nums ${
+                  active ? 'text-ox-bg/70' : 'text-ox-subtle'
                 }`}
               >
                 {count}

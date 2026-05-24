@@ -1,6 +1,5 @@
 --[[
     nex_dealerships
-    NEX Development | DONK
 
     Server side. Validates vehicle purchases against the shared catalog and
     the dealership's allowed categories, charges the player, inserts the

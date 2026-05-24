@@ -1,6 +1,5 @@
 --[[
     nex_dealerships - server/utils.lua
-    NEX Development | DONK
 
     Server bridge - hides the differences between ESX, QBCore and Qbox
     so server.lua can stay framework-agnostic.

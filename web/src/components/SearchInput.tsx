@@ -26,11 +26,11 @@ export default function SearchInput({ placeholder }: Props) {
         value={searchTerm}
         onChange={(e) => setSearchTerm(e.target.value)}
       />
-      <FaMagnifyingGlass size={14}
-        className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none text-ox-subtle" />
+      <FaMagnifyingGlass size={12}
+        className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-ox-subtle" />
 
       {matches !== null && (
-        <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[14px] font-mono font-semibold text-ox-bright pointer-events-none">
+        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] font-mono font-semibold text-ox-bright pointer-events-none">
           {matches} hit{matches === 1 ? '' : 's'}
         </span>
       )}

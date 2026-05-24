@@ -12,23 +12,23 @@ export default function HeaderText({ title, subtitle }: Props) {
     : 0;
 
   return (
-    <header className="flex flex-col gap-3">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-[42px] leading-[1] font-bold tracking-tight text-ox-bright">
+    <header className="flex flex-col gap-2.5">
+      <div className="flex flex-col gap-1.5">
+        <h1 className="text-[30px] leading-[1] font-bold tracking-tight text-ox-bright">
           {title}
         </h1>
-        <p className="text-[17px] font-medium text-ox-text leading-snug max-w-[34ch]">
+        <p className="text-[13px] font-medium text-ox-text leading-snug max-w-[38ch]">
           {subtitle}
         </p>
       </div>
 
       {activeCategory && (
-        <div className="flex items-center gap-2 pt-1">
-          <span className="inline-block w-2 h-2 rounded-full bg-ox-bright" />
-          <span className="text-[15px] font-semibold tracking-normal text-ox-bright">
+        <div className="flex items-center gap-2 pt-0.5">
+          <span className="inline-block w-1.5 h-1.5 rounded-full bg-ox-bright" />
+          <span className="text-[12px] font-semibold tracking-normal text-ox-bright">
             {activeCategory.charAt(0).toUpperCase() + activeCategory.slice(1)}
           </span>
-          <span className="text-[14px] font-mono font-medium text-ox-subtle">
+          <span className="text-[11px] font-mono font-medium text-ox-subtle">
             · {inCategory} model{inCategory === 1 ? '' : 's'}
           </span>
         </div>

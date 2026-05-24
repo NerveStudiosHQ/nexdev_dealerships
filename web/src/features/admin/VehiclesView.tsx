@@ -81,8 +81,9 @@ export default function VehiclesView({ onBack }: Props) {
     [filtered, page, pageSize],
   );
 
-  const cats = data?.categories ?? [];
-  const lots = data?.dealerships ?? [];
+  const cats          = data?.categories ?? [];
+  const lots          = data?.dealerships ?? [];
+  const lotCategories = data?.dealershipCategories ?? {};
 
   return (
     <Ctx.Provider value={{ data, reload }}>
@@ -212,7 +213,7 @@ export default function VehiclesView({ onBack }: Props) {
       </div>
 
       {addOpen && (
-        <AddVehicleModal categories={cats} dealerships={lots}
+        <AddVehicleModal categories={cats} dealerships={lots} lotCategories={lotCategories}
                          onClose={() => setAddOpen(false)}
                          onSaved={async () => { await reload(); setAddOpen(false); }} />
       )}
@@ -222,7 +223,7 @@ export default function VehiclesView({ onBack }: Props) {
                      onImported={async () => { await reload(); setImportOpen(false); }} />
       )}
       {editing && (
-        <EditVehicleModal row={editing} categories={cats} dealerships={lots}
+        <EditVehicleModal row={editing} categories={cats} dealerships={lots} lotCategories={lotCategories}
                           onClose={() => setEditing(null)}
                           onSaved={async () => { await reload(); setEditing(null); }} />
       )}

@@ -223,6 +223,10 @@ export interface AdminVehicleRow {
   /** Computed: lots that actually sell this vehicle (category match,
    *  minus per-lot hidden models, intersected with allowlist if any). */
   dealerships: string[];
+  /** Lots whose Categories include this vehicle's category. The Edit
+   *  modal uses this to decide which chips can be toggled vs. greyed out
+   *  (only category-matching lots can ever sell the model). */
+  eligible?: string[];
   /** Raw per-vehicle allowlist persisted in the catalog (only set when
    *  the admin restricted this model to a subset of lots). Empty array
    *  means "any lot whose Categories include this vehicle's category". */
@@ -234,6 +238,9 @@ export interface AdminListResponse {
   rows: AdminVehicleRow[];
   categories: string[];
   dealerships: string[];
+  /** key -> categories the lot is configured to sell. Add modal uses
+   *  this to compute eligibility live as the user picks a category. */
+  dealershipCategories?: Record<string, string[]>;
   framework: string;
 }
 

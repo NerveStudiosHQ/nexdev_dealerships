@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { fetchNui } from '@/utils/fetchNui';
 import type { AdminVehicleRow } from '@/types';
 
 interface Props {
   categories: string[];
   dealerships: string[];
+  lotCategories: Record<string, string[]>;     // lot key -> categories it sells
   onClose: () => void;
   onSaved: () => Promise<void> | void;
 }
@@ -14,26 +15,61 @@ const blank = (cat: string): AdminVehicleRow => ({
   price: 25000, category: cat, dealerships: [], origin: 'override',
 });
 
-export default function AddVehicleModal({ categories, dealerships, onClose, onSaved }: Props) {
+const computeEligible = (
+  category: string,
+  lotCategories: Record<string, string[]>,
+  allLots: string[],
+): string[] => {
+  if (lotCategories && Object.keys(lotCategories).length > 0) {
+    return allLots.filter((k) => (lotCategories[k] || []).includes(category)).sort();
+  }
+  return [...allLots].sort();
+};
+
+const setEqual = (a: string[], b: string[]) => {
+  if (a.length !== b.length) return false;
+  const sa = new Set(a);
+  for (const x of b) if (!sa.has(x)) return false;
+  return true;
+};
+
+export default function AddVehicleModal({ categories, dealerships, lotCategories, onClose, onSaved }: Props) {
   const [r, setR]       = useState<AdminVehicleRow>(blank(categories[0] || 'sedans'));
   const [busy, setBusy] = useState(false);
   const [err, setErr]   = useState<string>('');
 
+  const eligible = useMemo(
+    () => computeEligible(r.category, lotCategories, dealerships),
+    [r.category, lotCategories, dealerships],
+  );
+
+  // Default to "every eligible lot selected" so a fresh vehicle is sold
+  // everywhere its category goes — this matches what the table will
+  // display the moment the row is saved with an empty allowlist.
+  const [selected, setSelected] = useState<string[]>(() => [...eligible]);
+
+  const onCategoryChange = (next: string) => {
+    const nextEligible = computeEligible(next, lotCategories, dealerships);
+    setR({ ...r, category: next });
+    setSelected(nextEligible);
+  };
+
   const toggleLot = (k: string) => {
-    setR((cur) => ({
-      ...cur,
-      dealerships: cur.dealerships.includes(k)
-        ? cur.dealerships.filter((x) => x !== k)
-        : [...cur.dealerships, k],
-    }));
+    if (!eligible.includes(k)) return;
+    setSelected((cur) =>
+      cur.includes(k) ? cur.filter((x) => x !== k) : [...cur, k].sort(),
+    );
   };
 
   const onSave = async () => {
     setErr('');
     if (!r.model.trim()) { setErr('Spawn code is required.'); return; }
     setBusy(true);
+    const allowlist = setEqual(selected, eligible) ? [] : selected;
     const ok = await fetchNui<boolean>('admin:save', {
-      ...r, model: r.model.trim().toLowerCase(),
+      ...r,
+      model: r.model.trim().toLowerCase(),
+      dealerships: allowlist,
     });
     setBusy(false);
     if (ok) await onSaved(); else setErr('Save failed.');
@@ -54,7 +90,7 @@ export default function AddVehicleModal({ categories, dealerships, onClose, onSa
           <Text value={r.brand} onChange={(v) => setR({ ...r, brand: v })} placeholder="Truffade" />
         </Field>
         <Field label="Category">
-          <select value={r.category} onChange={(e) => setR({ ...r, category: e.target.value })}
+          <select value={r.category} onChange={(e) => onCategoryChange(e.target.value)}
                   className="bg-black border border-white/15 rounded-md px-2 py-2 text-[13px] font-semibold text-ox-bright capitalize outline-none focus:border-white/40">
             {categories.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
@@ -65,14 +101,19 @@ export default function AddVehicleModal({ categories, dealerships, onClose, onSa
       </div>
 
       <Field label="Sold at"
-             hint="Leave empty to sell at any lot whose Categories include this vehicle's category.">
+             hint="Toggle off any lots that shouldn't sell this vehicle. Greyed-out chips don't carry this category.">
         <div className="flex flex-wrap gap-1.5">
           {dealerships.length === 0 && (
             <span className="text-[12px] text-ox-subtle">No dealerships configured.</span>
           )}
-          {dealerships.map((k) => (
-            <Chip key={k} label={k} active={r.dealerships.includes(k)} onClick={() => toggleLot(k)} />
-          ))}
+          {dealerships.map((k) => {
+            const isEligible = eligible.includes(k);
+            const isActive   = selected.includes(k);
+            return (
+              <ChipTri key={k} label={k} active={isActive} disabled={!isEligible}
+                       onClick={() => toggleLot(k)} />
+            );
+          })}
         </div>
       </Field>
 
@@ -89,6 +130,26 @@ export default function AddVehicleModal({ categories, dealerships, onClose, onSa
         </button>
       </div>
     </Modal>
+  );
+}
+
+// Tri-state chip: active / inactive / disabled. The disabled state means the
+// lot's Categories don't include the vehicle's category — clicking won't add
+// it to the sell-list and the chip is muted to make that obvious.
+function ChipTri({ label, active, disabled, onClick }:
+  { label: string; active: boolean; disabled: boolean; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} disabled={disabled}
+            title={disabled ? "This lot's Categories don't include this vehicle's category." : undefined}
+            className={`px-2.5 py-1 rounded-md text-[11px] font-bold border transition-colors ${
+              disabled
+                ? 'bg-transparent text-ox-subtle/40 border-white/5 cursor-not-allowed line-through'
+                : active
+                  ? 'bg-ox-bright text-ox-bg border-white'
+                  : 'bg-transparent text-ox-text border-white/15 hover:border-white/40'
+            }`}>
+      {label}
+    </button>
   );
 }
 

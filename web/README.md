@@ -1,8 +1,6 @@
 # nex_dealerships
 
-UI for **nex_dealerships** — built with Vue 3 + Vite.
-
-**NEX Development | DONK**
+UI for **nex_dealerships** — built with React 18 + Vite.
 
 ## Project Setup
 

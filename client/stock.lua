@@ -1,6 +1,5 @@
 --[[
     nex_dealerships - client/stock.lua
-    NEX Development | DONK
 
     NUI bridges for the Stock + Restock-orders tabs.
 ]]

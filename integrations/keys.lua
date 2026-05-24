@@ -1,6 +1,5 @@
 --[[
     nex_dealerships - integrations/keys.lua
-    NEX Development | DONK
 
     User-editable vehicle-keys adapter. Hands the new vehicle's keys to
     the player using the configured keys script. To add a new keys

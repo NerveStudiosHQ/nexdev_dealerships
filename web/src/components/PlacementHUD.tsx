@@ -1,6 +1,5 @@
 /**
  * nex_dealerships - PlacementHUD
- * NEX Development | DONK
  *
  * Bottom-of-screen overlay shown while client/displayplacement.lua has
  * the player placing a holographic display vehicle. NUI focus is OFF

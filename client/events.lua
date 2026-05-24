@@ -1,6 +1,5 @@
 --[[
     nex_dealerships - client/events.lua
-    NEX Development | DONK
 
     Net events from the server.
 ]]

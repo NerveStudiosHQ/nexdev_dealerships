@@ -1,6 +1,5 @@
 --[[
     nex_dealerships - client/client.lua
-    NEX Development | DONK
 
     Bootstrap. Spawns / tears down dealerships when the resource starts /
     stops or the player loads in. The actual ped + open / close logic

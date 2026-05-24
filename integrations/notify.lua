@@ -1,6 +1,5 @@
 --[[
     nex_dealerships - integrations/notify.lua
-    NEX Development | DONK
 
     User-editable notification adapter. The escrowed core calls
     NexNotify.Send(...) - this file decides which library actually

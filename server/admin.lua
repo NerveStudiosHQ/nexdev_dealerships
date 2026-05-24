@@ -1,6 +1,5 @@
 --[[
     nex_dealerships - server/admin.lua
-    NEX Development | DONK
 
     Server-wide vehicle catalog editor (/dealershipadmin).
 
@@ -226,6 +225,29 @@ local function dealershipKeys()
     return out
 end
 
+-- key -> sorted list of category strings the lot is configured to sell.
+-- The UI consumes this to compute "which lots are eligible to sell this
+-- vehicle?" (= lots whose Categories include the vehicle's category) so
+-- the Add/Edit modal chips can grey out non-matching lots and treat the
+-- toggle as a direct on/off rather than confusing allowlist semantics.
+local function dealershipCategoriesMap()
+    local out = {}
+    for key, d in pairs(Config.Dealerships or {}) do
+        local cats = d.Categories
+        local list = {}
+        if type(cats) == 'table' then
+            if cats[1] ~= nil then
+                for _, c in ipairs(cats) do list[#list + 1] = c end
+            else
+                for c, on in pairs(cats) do if on then list[#list + 1] = c end end
+            end
+        end
+        table.sort(list)
+        out[key] = list
+    end
+    return out
+end
+
 -- Pre-compute a category -> [{ key, hiddenSet }] map so each vehicle row
 -- only does an O(matching-lots) walk, not O(all-lots).
 local function buildCategoryIndex()
@@ -279,12 +301,27 @@ lib.callback.register('admin:list', function(src)
     -- Always return a usable shape so the UI can render without nullchecks
     -- everywhere. An empty rows[] just means "no access" or "no vehicles".
     local empty = {
-        rows = {}, categories = categoryList(), dealerships = dealershipKeys(),
-        framework = (Bridge and Bridge.Framework) or 'standalone',
+        rows                  = {},
+        categories            = categoryList(),
+        dealerships           = dealershipKeys(),
+        dealershipCategories  = dealershipCategoriesMap(),
+        framework             = (Bridge and Bridge.Framework) or 'standalone',
     }
     if not hasAccess(src) then return empty end
 
     local idx = buildCategoryIndex()
+
+    -- Per-category "eligible" lookup, derived from the same idx the
+    -- selling-list walk uses, so the UI and the server agree on what
+    -- counts as eligible.
+    local function eligibleFor(category)
+        local out = {}
+        for _, info in ipairs(idx[category] or {}) do
+            out[#out + 1] = info.key
+        end
+        table.sort(out)
+        return out
+    end
 
     local rows = {}
     for k, v in pairs(Vehicles or {}) do
@@ -295,6 +332,11 @@ lib.callback.register('admin:list', function(src)
             price       = v.price or 0,
             category    = v.category,
             dealerships = computeSellingDealerships(v, idx),
+            -- Lots whose Categories include this vehicle's category. The
+            -- Edit modal's chips light up the rows that overlap with
+            -- `dealerships`, and disable chips outside `eligible` since
+            -- they can never sell this model without a config change.
+            eligible    = eligibleFor(v.category),
             -- The per-vehicle allowlist that's actually in the DB (so the
             -- Edit modal can display + edit it without merging in the
             -- category-derived set).

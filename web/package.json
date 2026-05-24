@@ -1,8 +1,7 @@
 {
   "name": "nex_dealerships",
   "version": "1.0.0",
-  "description": "nex_dealerships UI - NEX Development | DONK",
-  "author": "NEX Development | DONK",
+  "description": "nex_dealerships UI",
   "private": true,
   "type": "module",
   "scripts": {

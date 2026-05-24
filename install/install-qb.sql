@@ -1,6 +1,5 @@
 -- ─────────────────────────────────────────────────────────────────────────
 -- nex_dealerships — manual schema install (QBCore / Qbox)
--- NEX Development | DONK
 --
 -- The resource auto-creates these tables on start, so running this is
 -- optional. Use it if you want to inspect the schema before booting,

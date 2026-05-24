@@ -1,6 +1,5 @@
 --[[
     nex_dealerships - integrations/garage.lua
-    NEX Development | DONK
 
     User-editable garage / persistence adapter. Writes the new vehicle to
     whichever table the active framework expects.

@@ -1,6 +1,5 @@
 --[[
     nex_dealerships - client/directsales.lua
-    NEX Development | DONK
 
     Customer-side prompt for an incoming direct sale offer (employee
     selected the player as a buyer). Currently uses ox_lib's alert dialog

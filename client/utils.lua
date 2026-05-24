@@ -1,6 +1,5 @@
 --[[
     nex_dealerships - client/utils.lua
-    NEX Development | DONK
 
     Core client helpers. Loaded first via fxmanifest. Owns model loading,
     the runtime dealership state, the inventory check, and the vehicle
@@ -20,6 +19,7 @@ Dealership = {
     spawnedPeds     = {},
     spawnedBlips    = {},
     spawnedDisplays = {}, -- key -> { vehHandle, vehHandle, ... }
+    spawnedMarkers  = {}, -- key -> true (the render thread reads this as its keep-alive flag)
 }
 
 -- ---------------------------------------------------------------------------

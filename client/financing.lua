@@ -1,6 +1,5 @@
 --[[
     nex_dealerships - client/financing.lua
-    NEX Development | DONK
 
     Client glue for the financing subsystem.
 

@@ -1,6 +1,5 @@
 --[[
     nex_dealerships
-    NEX Development | DONK
 
     Master configuration. Each section is independent - override anything you
     don't want with `nil` or change `System` to `'none'`/`'custom'` and
@@ -335,6 +334,28 @@ Config.Logs = {
     Avatar        = '',
     LogPurchases  = true,
     LogTestDrives = false,
+}
+
+-- ───────────────────────────────────────────────────────────────────────────
+-- Ground marker styling (used by lots that set `Interaction = 'marker'` in
+-- shared/locations.lua instead of spawning a ped). The marker is drawn at
+-- PedCoordinates and the player presses E within InteractDistance to open
+-- the dealership.
+--
+-- Marker `Type` values are GTA marker IDs. Defaults to 2 (ThickChevronUp,
+-- the iconic upward-pointing arrow). Other common picks: 0 = UpsideDownCone,
+-- 1 = VerticalCylinder, 6 = VerticalCircle, 27 = HorizontalCircleSkinny.
+-- ───────────────────────────────────────────────────────────────────────────
+Config.Marker = {
+    Type             = 2,                                       -- ThickChevronUp
+    Scale            = { x = 0.6, y = 0.6, z = 0.8 },
+    Colour           = { r = 255, g = 255, b = 255, a = 200 },
+    BobUpAndDown     = true,
+    Rotate           = true,
+    FaceCamera       = false,
+    Offset           = { x = 0.0, y = 0.0, z = 1.0 },           -- relative to PedCoordinates
+    DrawDistance     = 25.0,                                    -- skip the DrawMarker call past this range
+    InteractDistance = 2.0,                                     -- proximity at which the textui hint appears
 }
 
 -- ───────────────────────────────────────────────────────────────────────────

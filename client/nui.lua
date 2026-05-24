@@ -1,6 +1,5 @@
 --[[
     nex_dealerships
-    NEX Development | DONK
 
     NUI callbacks. Mirrors the contract used by web/src (App.vue,
     stores/data.js, components/ButtonsList.vue and components/ColorsList.vue).

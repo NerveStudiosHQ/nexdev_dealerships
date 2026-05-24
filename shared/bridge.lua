@@ -1,6 +1,5 @@
 --[[
     nex_dealerships - shared/bridge.lua
-    NEX Development | DONK
 
     Framework detection. Sets Bridge.Framework to one of:
         'esx' | 'qb' | 'qbox' | 'standalone'

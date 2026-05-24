@@ -1,6 +1,5 @@
 --[[
     nex_dealerships - server/schema.lua
-    NEX Development | DONK
 
     Bootstrap for the additional `nex_dealership_*` tables that back the
     employees / stock / restock-orders / display-vehicles features.

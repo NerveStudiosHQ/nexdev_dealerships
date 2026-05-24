@@ -34,9 +34,9 @@ export default function VehicleList() {
 
   if (!visible.length) {
     return (
-      <div className="ox-panel h-full flex flex-col items-center justify-center gap-3 text-center px-6">
-        <span className="text-[22px] font-bold text-ox-bright">Nothing here</span>
-        <span className="text-[15px] font-medium text-ox-subtle max-w-[30ch] leading-snug">
+      <div className="ox-panel h-full flex flex-col items-center justify-center gap-2 text-center px-6">
+        <span className="text-[16px] font-bold text-ox-bright">Nothing here</span>
+        <span className="text-[12px] font-medium text-ox-subtle max-w-[30ch] leading-snug">
           Try clearing the search or pick a different category from the row above.
         </span>
       </div>

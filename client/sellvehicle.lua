@@ -1,6 +1,5 @@
 --[[
     nex_dealerships - client/sellvehicle.lua
-    NEX Development | DONK
 ]]
 
 local sellOpen = false

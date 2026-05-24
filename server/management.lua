@@ -1,6 +1,5 @@
 --[[
     nex_dealerships - server/management.lua
-    NEX Development | DONK
 
     Server side of the Phase-2 management dashboard.
 

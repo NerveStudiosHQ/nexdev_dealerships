@@ -8,7 +8,7 @@ const req = (n) => { if (!env[n]) throw new Error(`Missing env: ${n}`); return e
 
 const TOKEN        = req('DISCORD_BOT_TOKEN');
 const CHANNEL_ID   = req('DISCORD_CHANNEL_ID');
-const BRAND_NAME   = env.BRAND_NAME?.trim() || 'NEX Development';
+const BRAND_NAME   = env.BRAND_NAME?.trim() || 'release';
 const COLOR_HEX    = (env.EMBED_COLOR?.trim() || '#FF3B3B').replace(/^#/, '');
 const REPO_OWNER   = req('REPO_OWNER');
 const REPO_NAME    = req('REPO_NAME');

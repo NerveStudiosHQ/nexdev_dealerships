@@ -1,6 +1,5 @@
 --[[
     nex_dealerships - integrations/fuel.lua
-    NEX Development | DONK
 
     User-editable fuel adapter. Sets the spawn fuel level on a freshly
     purchased vehicle using whichever fuel script is configured.

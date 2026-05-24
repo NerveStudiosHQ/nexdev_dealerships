@@ -1,6 +1,5 @@
 --[[
     nex_dealerships - client/admin.lua
-    NEX Development | DONK
 
     Client-side glue for /dealershipadmin (server-wide vehicle catalog
     editor). Mirrors the server-side broadcast of the merged catalog so

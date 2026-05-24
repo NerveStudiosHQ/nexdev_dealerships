@@ -1,6 +1,5 @@
 /**
  * nex_dealerships - root view
- * NEX Development | DONK
  *
  * Wires the NUI contract identical to the original Vue UI:
  *   inbound  : setLocales, openMenu, open
@@ -148,8 +147,8 @@ export default function App() {
       />
 
       {/* LEFT — vehicle list, unified panel from top to bottom */}
-      <section className="absolute left-[2.5vw] top-[6vh] bottom-[6vh] w-[22vw]">
-        <div className="ox-panel h-full flex flex-col gap-6 px-8 py-8">
+      <section className="absolute left-[2.5vw] top-[6vh] bottom-[6vh] w-[26vw]">
+        <div className="ox-panel h-full flex flex-col gap-5 px-6 py-6">
           <HeaderText
             title={menu.dealership?.name || locales.main_title || 'Vehicle Dealership'}
             subtitle={locales.main_subtitle || DEFAULT_SUBTITLE[dominantDomain]}
@@ -163,8 +162,8 @@ export default function App() {
       </section>
 
       {/* RIGHT — selection details + purchase actions, unified panel */}
-      <section className="absolute right-[2.5vw] top-[6vh] w-[22vw] max-h-[88vh]">
-        <div className="ox-panel flex flex-col gap-6 px-8 py-8 overflow-y-auto">
+      <section className="absolute right-[2.5vw] top-[6vh] w-[26vw] max-h-[88vh]">
+        <div className="ox-panel flex flex-col gap-5 px-6 py-6 overflow-y-auto">
           <VehicleSummary />
 
           <SectionTitle

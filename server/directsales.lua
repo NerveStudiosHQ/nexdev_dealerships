@@ -1,6 +1,5 @@
 --[[
     nex_dealerships - server/directsales.lua
-    NEX Development | DONK
 
     Employee-mediated sale flow:
       1. Employee picks a model + customer (nearby player) via the NUI

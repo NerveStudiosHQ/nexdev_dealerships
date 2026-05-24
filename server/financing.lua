@@ -1,6 +1,5 @@
 --[[
     nex_dealerships - server/financing.lua
-    NEX Development | DONK
 
     Vehicle financing subsystem.
 

@@ -1,6 +1,5 @@
 --[[
     nex_dealerships - client/dealership.lua
-    NEX Development | DONK
 
     Dealership lifecycle: spawning peds + blips, registering interactions
     via NexTarget (with NexTextUI fallback), opening / closing the menu.
@@ -67,6 +66,84 @@ local function spawnPed(key, data)
             elseif visible then
                 NexTextUI.Hide(); visible = false
             end
+            Wait(sleep)
+        end
+        if visible then NexTextUI.Hide() end
+    end)
+end
+
+-- ---------------------------------------------------------------------------
+-- Marker interaction (no ped). Draws a ground marker at PedCoordinates and
+-- shows a textui prompt when the player walks up to it; pressing E opens
+-- the dealership. Styling lives in Config.Marker.
+-- ---------------------------------------------------------------------------
+local function spawnMarker(key, data)
+    Dealership.spawnedMarkers[key] = true
+
+    local m        = Config.Marker or {}
+    local mType    = m.Type   or 2
+    local mScale   = m.Scale  or { x = 0.6, y = 0.6, z = 0.8 }
+    local mColour  = m.Colour or { r = 255, g = 255, b = 255, a = 200 }
+    local mOffset  = m.Offset or { x = 0.0, y = 0.0, z = 1.0 }
+    local bob      = m.BobUpAndDown ~= false
+    local rotate   = m.Rotate       ~= false
+    local face     = m.FaceCamera   == true
+    local drawDist = m.DrawDistance or 25.0
+    local intDist  = m.InteractDistance or 2.0
+
+    local c  = data.PedCoordinates
+    local mx = c.x + mOffset.x
+    local my = c.y + mOffset.y
+    local mz = c.z + mOffset.z
+
+    local function canInteract()
+        if Dealership.current ~= nil then return false end
+        if data.RequiredItem and not HasInventoryItem(data.RequiredItem) then
+            return false
+        end
+        return true
+    end
+
+    local label   = ('Browse %s'):format((data.Blip and data.Blip.Name) or 'Vehicles')
+    local hintKey = (Config.TextUI and Config.TextUI.KeyLabel) or '[E]'
+    local control = (Config.TextUI and Config.TextUI.Key) or 38
+    local hint    = ('%s %s'):format(hintKey, label)
+
+    CreateThread(function()
+        local visible = false
+        while Dealership.spawnedMarkers[key] do
+            local sleep  = 500
+            local pcoord = GetEntityCoords(PlayerPedId())
+            local dist   = #(pcoord - vector3(mx, my, mz))
+
+            if dist < drawDist then
+                sleep = 0
+                DrawMarker(
+                    mType,
+                    mx, my, mz,
+                    0.0, 0.0, 0.0,
+                    0.0, 0.0, 0.0,
+                    mScale.x, mScale.y, mScale.z,
+                    mColour.r, mColour.g, mColour.b, mColour.a,
+                    bob, face, 2, rotate, nil, nil, false
+                )
+            end
+
+            if dist < intDist then
+                sleep = 0
+                if NexTextUI.IsNative() then
+                    DrawText3D(mx, my, mz + 0.6, hint)
+                elseif not visible then
+                    NexTextUI.Show(hint); visible = true
+                end
+                if IsControlJustReleased(0, control) and canInteract() then
+                    if visible then NexTextUI.Hide(); visible = false end
+                    OpenDealership(key)
+                end
+            elseif visible then
+                NexTextUI.Hide(); visible = false
+            end
+
             Wait(sleep)
         end
         if visible then NexTextUI.Hide() end
@@ -189,7 +266,11 @@ function InitDealerships()
     local pdata = GetPlayerJobData()
     for key, data in pairs(Config.Dealerships) do
         if Bridge.JobAllowed(data.Job, pdata.name, pdata.grade, data.Grade or 0) then
-            spawnPed(key, data)
+            if (data.Interaction or 'ped') == 'marker' then
+                spawnMarker(key, data)
+            else
+                spawnPed(key, data)
+            end
             spawnBlip(key, data)
             spawnDisplayVehicles(key, data)
         end
@@ -197,6 +278,10 @@ function InitDealerships()
 end
 
 function CleanupDealerships()
+    -- Reassigning the table breaks the per-key keep-alive flag the marker
+    -- render threads loop on; they exit on their next tick.
+    Dealership.spawnedMarkers = {}
+
     for _, ped in pairs(Dealership.spawnedPeds) do
         if DoesEntityExist(ped) then DeleteEntity(ped) end
     end

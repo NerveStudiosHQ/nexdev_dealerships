@@ -76,7 +76,7 @@ export default function ColorsList() {
       {/* Preview + hex + native picker */}
       <div className="flex items-center gap-3">
         <label
-          className="relative w-12 h-12 rounded-[10px] border border-white/10 shrink-0 cursor-pointer overflow-hidden"
+          className="relative w-9 h-9 rounded-[8px] border border-white/10 shrink-0 cursor-pointer overflow-hidden"
           style={{ background: hex }}
           title="Open colour picker"
         >
@@ -90,16 +90,16 @@ export default function ColorsList() {
         </label>
 
         <div className="flex-1 min-w-0 flex flex-col gap-0.5">
-          <span className="text-[13px] font-bold tracking-normal text-ox-bright">
+          <span className="text-[11px] font-bold tracking-normal text-ox-bright">
             Hex
           </span>
           <div className="flex items-center gap-1">
-            <span className="text-[16px] font-mono font-bold text-ox-subtle">#</span>
+            <span className="text-[13px] font-mono font-bold text-ox-subtle">#</span>
             <input
               type="text"
               value={hexDraft}
               onChange={(e) => applyHex(e.target.value)}
-              className="bg-transparent outline-none text-[16px] font-mono font-bold text-ox-bright tracking-wider w-full min-w-0"
+              className="bg-transparent outline-none text-[13px] font-mono font-bold text-ox-bright tracking-wider w-full min-w-0"
               maxLength={6}
               spellCheck={false}
             />
@@ -107,8 +107,8 @@ export default function ColorsList() {
         </div>
 
         <div className="flex flex-col items-end gap-0.5">
-          <span className="text-[13px] font-bold tracking-normal text-ox-bright">Rgb</span>
-          <span className="text-[14px] font-mono font-semibold text-ox-text tabular-nums whitespace-nowrap">
+          <span className="text-[11px] font-bold tracking-normal text-ox-bright">Rgb</span>
+          <span className="text-[12px] font-mono font-semibold text-ox-text tabular-nums whitespace-nowrap">
             {r}, {g}, {b}
           </span>
         </div>
@@ -119,9 +119,9 @@ export default function ColorsList() {
         {CHANNELS.map(({ key, tint }) => {
           const v = channelValue(key);
           return (
-            <div key={key} className="flex items-center gap-3">
+            <div key={key} className="flex items-center gap-2.5">
               <span
-                className="text-[14px] font-mono font-bold w-4 text-center"
+                className="text-[12px] font-mono font-bold w-3.5 text-center"
                 style={{ color: tint }}
               >
                 {key.toUpperCase()}
@@ -147,7 +147,7 @@ export default function ColorsList() {
                 max={255}
                 value={v}
                 onChange={(e) => setChannel(key, parseInt(e.target.value, 10) || 0)}
-                className="w-12 bg-transparent border border-white/15 rounded-md px-1.5 py-0.5 text-[13px] font-mono font-bold text-ox-bright tabular-nums text-right outline-none focus:border-white/40"
+                className="w-11 bg-transparent border border-white/15 rounded-md px-1.5 py-0.5 text-[11px] font-mono font-bold text-ox-bright tabular-nums text-right outline-none focus:border-white/40"
               />
             </div>
           );
@@ -158,7 +158,7 @@ export default function ColorsList() {
 
       {/* Presets grid */}
       <div className="flex flex-col gap-2">
-        <span className="text-[13px] font-bold tracking-normal text-ox-bright">
+        <span className="text-[11px] font-bold tracking-normal text-ox-bright">
           Presets
         </span>
         <div className="grid grid-cols-7 gap-2">

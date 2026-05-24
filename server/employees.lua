@@ -1,6 +1,5 @@
 --[[
     nex_dealerships - server/employees.lua
-    NEX Development | DONK
 
     Per-dealership employee roster. Owners (the player whose identifier
     matches nex_dealership_settings.owner_identifier) and managers can

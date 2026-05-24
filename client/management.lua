@@ -1,6 +1,5 @@
 --[[
     nex_dealerships - client/management.lua
-    NEX Development | DONK
 
     Client glue for the Phase-2 management dashboard.
 

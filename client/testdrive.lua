@@ -1,6 +1,5 @@
 --[[
     nex_dealerships
-    NEX Development | DONK
 
     Test drive. Spawns a temporary vehicle the player can drive for
     Config.TestDrive.Time seconds. Cooldown enforced via
@@ -60,8 +59,18 @@ function StartTestDrive(dealershipKey, model)
     CreateThread(function()
         local endsAt = GetGameTimer() + ((td.Time or 120) * 1000)
         local pos    = (td.TimerPosition or { x = 0.45, y = 0.02 })
+        local exited = false
         while active and GetGameTimer() < endsAt do
             local seconds = math.ceil((endsAt - GetGameTimer()) / 1000)
+
+            -- End the moment the player leaves the test vehicle. IsPedInVehicle
+            -- with atGetIn=false flips false as soon as the exit animation
+            -- starts, the vehicle is destroyed, or the player is ragdolled
+            -- out — all of which should terminate the test drive.
+            if not IsPedInVehicle(ped, veh, false) then
+                exited = true
+                break
+            end
 
             if td.DisableWantedLevel then
                 SetPlayerWantedLevel(PlayerId(), 0, false)
@@ -79,6 +88,10 @@ function StartTestDrive(dealershipKey, model)
             end
 
             Wait(0)
+        end
+
+        if exited then
+            NexNotify.Send(_L('info'), _L('test_drive_exited'), 'inform')
         end
 
         if DoesEntityExist(veh) and (td.DespawnOnExit ~= false) then

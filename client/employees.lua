@@ -1,6 +1,5 @@
 --[[
     nex_dealerships - client/employees.lua
-    NEX Development | DONK
 
     NUI bridges for the management Employees tab.
 ]]

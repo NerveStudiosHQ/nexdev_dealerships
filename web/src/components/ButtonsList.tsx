@@ -74,51 +74,38 @@ export default function ButtonsList() {
 
   return (
     <div className="flex flex-col gap-3">
-      {/* Total price strip */}
-      <div className="flex items-center justify-between">
-        <div className="flex flex-col gap-1.5">
-          <span className="text-[14px] tracking-normal text-ox-subtle font-bold">
-            {locales.total_price || 'Total price'}
-          </span>
-          <span className="text-[34px] font-mono font-bold text-ox-bright leading-none">
-            ${formatPrice(price)}
-          </span>
-        </div>
-        <div className="flex flex-col items-end gap-1.5">
-          {activeVehicle ? (
-            <>
-              <span className="ox-chip">{activeVehicle.brand || activeVehicle.category}</span>
-              <span className="text-[13px] font-mono font-semibold text-ox-text tracking-normal">
-                {activeVehicle.category.charAt(0).toUpperCase() + activeVehicle.category.slice(1)}
-              </span>
-            </>
-          ) : (
-            <span className="text-[14px] font-semibold text-ox-subtle">No vehicle selected</span>
-          )}
-        </div>
+      {/* Total price strip — brand/category lives in VehicleSummary above,
+          so this row stays focused on the actual number. */}
+      <div className="flex flex-col gap-1">
+        <span className="text-[11px] tracking-normal text-ox-subtle font-bold uppercase">
+          {locales.total_price || 'Total price'}
+        </span>
+        <span className="text-[26px] font-mono font-bold text-ox-bright leading-none">
+          ${formatPrice(price)}
+        </span>
       </div>
 
       {/* Idle: three top-level CTAs */}
       {mode === 'idle' && (
-        <div className="grid grid-cols-3 gap-2.5">
+        <div className="grid grid-cols-3 gap-2">
           {showFull && (
-            <button type="button" className="ox-btn flex-col !py-3 !gap-1.5"
+            <button type="button" className="ox-btn flex-col !py-2.5 !gap-1"
                     disabled={!activeVehicle} onClick={() => setMode('full')}>
-              <FaCreditCard size={18} />
-              <span className="text-[15px] font-bold">{locales.pay_full || 'Pay in Full'}</span>
+              <FaCreditCard size={15} />
+              <span className="text-[12px] font-bold">{locales.pay_full || 'Pay in Full'}</span>
             </button>
           )}
           {showFinance && (
-            <button type="button" className="ox-btn flex-col !py-3 !gap-1.5"
+            <button type="button" className="ox-btn flex-col !py-2.5 !gap-1"
                     disabled={!activeVehicle} onClick={() => setMode('finance')}>
-              <FaMoneyBill1 size={18} />
-              <span className="text-[15px] font-bold">{locales.finance || 'Finance'}</span>
+              <FaMoneyBill1 size={15} />
+              <span className="text-[12px] font-bold">{locales.finance || 'Finance'}</span>
             </button>
           )}
-          <button type="button" className="ox-btn-primary flex-col !py-3 !gap-1.5"
+          <button type="button" className="ox-btn-primary flex-col !py-2.5 !gap-1"
                   disabled={!activeVehicle} onClick={onTestDrive}>
-            <FaKey size={16} />
-            <span className="text-[15px] font-bold">{testLabel}</span>
+            <FaKey size={14} />
+            <span className="text-[12px] font-bold">{testLabel}</span>
           </button>
         </div>
       )}
@@ -212,7 +199,7 @@ function PurchaseModal(p: PurchaseModalProps) {
             <span className="text-[11px] font-bold uppercase tracking-wider text-ox-subtle">
               {p.title}
             </span>
-            <span className="text-[20px] font-bold text-ox-bright leading-tight truncate">
+            <span className="text-[16px] font-bold text-ox-bright leading-tight truncate">
               {p.subtitle}
             </span>
           </div>

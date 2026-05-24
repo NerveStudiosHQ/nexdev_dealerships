@@ -1,12 +1,16 @@
 --[[
     nex_dealerships - shared/locations.lua
-    NEX Development | DONK
 
     Add a dealership by adding an entry below. Only Coordinates,
     PedCoordinates, PreviewCoords, and Categories are required - everything
     else has a sensible default.
 
     Optional fields:
+      Interaction   'ped'    (default) spawn the salesperson at PedCoordinates
+                    'marker' skip the ped and draw a ground marker (upward
+                             chevron) at PedCoordinates with a "[E] Browse"
+                             textui prompt. Style + interact range are set
+                             via Config.Marker in shared/config.lua.
       Job           restrict who can BUY here ('cardealer', { 'pd','sheriff' }).
                     Omit to allow anyone (the usual case).
       Grade         minimum job grade if Job is restricted.
@@ -19,6 +23,7 @@
       Society       society/job account name (used with Config.Purchase.SocietyPayout)
       RequiredItem  inventory item required to interact (e.g. 'dealership_card')
       PurchaseCoords / TestCoordinates / Ped
+      Ped           model spawned when Interaction = 'ped' (ignored otherwise).
       Blip = { Name, Sprite, Colour, Active = false } - any field overrides Config.Blip
       DisplayVehicles = { { model='sultan', coords=vector4(...), colour={27,27} }, ... }
 ]]
@@ -29,9 +34,10 @@ Config.Dealerships = {
 
     -- Premium Deluxe Motorsport (default GTA location). Public, self-service.
     ['pdm'] = {
+        Interaction =  'marker',
         Coordinates     = vector3(-33.0972, -1097.5510, 27.2744),
-        PedCoordinates  = vector4(-33.0972, -1097.5510, 26.2744, 0.0),
-        PreviewCoords   = vector4(-146.6166, -596.6301, 166.0, 270.0),
+        PedCoordinates  = vector4(-33.33413, -1103.742, 25.422317, 71.312294),
+        PreviewCoords   = vector4(14.82224, -1070.967, 37.743404, 340.14855),
         PurchaseCoords  = vector4(-13.68, -1092.31, 26.67, 159.82),
         TestCoordinates = vector4(-46.7695, -1076.0365, 27.0419, 67.3260),
         Ped             = 's_m_m_autoshop_01',

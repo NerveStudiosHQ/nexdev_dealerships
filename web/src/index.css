@@ -113,7 +113,7 @@ input, textarea {
   }
 
   .ox-btn {
-    @apply px-4 py-3 text-[15px] font-bold transition-all duration-150 cursor-pointer flex items-center justify-center gap-2;
+    @apply px-4 py-2.5 text-[13px] font-bold transition-all duration-150 cursor-pointer flex items-center justify-center gap-2;
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.14);
     color: #ffffff;
@@ -144,7 +144,7 @@ input, textarea {
   }
 
   .ox-input {
-    @apply w-full pl-12 pr-4 py-3 text-[17px] font-semibold transition-all duration-150 outline-none;
+    @apply w-full pl-10 pr-4 py-2.5 text-[14px] font-semibold transition-all duration-150 outline-none;
     background: #000000;
     border: 1px solid rgba(255, 255, 255, 0.14);
     color: #ffffff;
@@ -154,7 +154,7 @@ input, textarea {
   .ox-input:focus { border-color: rgba(255, 255, 255, 0.45); background: #0a0a0a; }
 
   .ox-chip {
-    @apply inline-flex items-center px-3 py-1 text-[13px] font-bold tracking-normal;
+    @apply inline-flex items-center px-2.5 py-1 text-[11px] font-bold tracking-normal;
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.10);
     color: #d4d4d8;

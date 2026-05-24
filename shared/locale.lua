@@ -38,6 +38,7 @@ Locales = {
         ["test_drive_cooldown"] = 'You must wait %s seconds before testing another vehicle.',
         ["test_drive_time"]     = 'You have %s seconds to test the vehicle.',
         ["test_drive_time_left"]= 'You have %s seconds remaining.',
+        ["test_drive_exited"]   = 'Test drive ended — you left the vehicle.',
 
         -- Financing
         ["pay_full"]                = 'Pay in Full',

@@ -1,6 +1,5 @@
 --[[
     nex_dealerships - server/sellvehicle.lua
-    NEX Development | DONK
 
     Players can sell an owned vehicle back to a dealership for a percentage
     of its catalog price (Config.SellVehicle.BuybackPercent). The vehicle
