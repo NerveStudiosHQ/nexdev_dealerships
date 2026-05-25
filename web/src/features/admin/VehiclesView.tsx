@@ -6,6 +6,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { FaArrowLeft, FaFilter, FaMagnifyingGlass, FaXmark } from 'react-icons/fa6';
 import { useMenu } from '@/store/MenuContext';
+import { useNuiEvent } from '@/hooks/useNuiEvent';
 import { fetchNui } from '@/utils/fetchNui';
 import type { AdminListResponse, AdminVehicleRow } from '@/types';
 import VehicleTable from './VehicleTable';
@@ -53,6 +54,11 @@ export default function VehiclesView({ onBack }: Props) {
 
   useEffect(() => { reload(); }, [reload]);
   useEffect(() => { setPage(1); }, [q, category, pageSize, originFilter, sortBy]);
+
+  // Live refresh: the server broadcasts the catalog patch on every save
+  // (own + other admins) via syncCatalog. The client forwards that into a
+  // NUI `admin:catalogChanged` event which we use to refetch.
+  useNuiEvent('admin:catalogChanged', () => { reload(); });
 
   const filtered = useMemo(() => {
     const rows = data?.rows || [];
@@ -160,7 +166,7 @@ export default function VehiclesView({ onBack }: Props) {
                   </select>
                 </div>
                 <button type="button" onClick={() => setFilterOpen(false)}
-                        className="px-3 py-1.5 rounded-md text-[12px] font-bold bg-blue-500 hover:bg-blue-400 text-white transition-colors">
+                        className="ox-btn-blue !px-3 !py-1.5 !text-[12px]">
                   Done
                 </button>
               </div>
@@ -176,7 +182,7 @@ export default function VehiclesView({ onBack }: Props) {
             Import vehicles
           </button>
           <button type="button" onClick={() => setAddOpen(true)}
-                  className="px-3 py-2 rounded-md text-[13px] font-bold bg-blue-500 hover:bg-blue-400 text-white transition-colors whitespace-nowrap">
+                  className="ox-btn-blue">
             + Add
           </button>
         </div>

@@ -117,7 +117,10 @@ local function persistOne(entry)
                 updated_at = VALUES(updated_at)
         ]], {
             entry.model, entry.name, entry.brand, entry.price, entry.category,
-            (entry.dealerships and #entry.dealerships > 0) and json.encode(entry.dealerships) or nil,
+            -- Persist '[]' for an explicit empty allowlist so it survives a
+            -- restart as "sells nowhere"; NULL means "no allowlist" (sell at
+            -- any eligible lot).
+            (type(entry.dealerships) == 'table') and json.encode(entry.dealerships) or nil,
             now, now,
         })
     end)
@@ -198,12 +201,18 @@ local function sanitize(entry)
         price    = math.max(0, math.floor(tonumber(entry.price) or 0)),
         category = cat,
     }
+    -- Dealership allowlist semantics:
+    --   field absent      → vehicle sells at every lot whose Categories include
+    --                       this vehicle's category ("no restriction")
+    --   field present     → explicit allowlist; only the named lots sell it.
+    --                       An EMPTY array means "sells at no lot" (the admin
+    --                       toggled every chip off in the Edit modal / row).
     if type(entry.dealerships) == 'table' then
         local list = {}
         for _, k in ipairs(entry.dealerships) do
             if type(k) == 'string' and k ~= '' then list[#list + 1] = k end
         end
-        if #list > 0 then out.dealerships = list end
+        out.dealerships = list
     end
     return out
 end
@@ -275,13 +284,15 @@ local function buildCategoryIndex()
 end
 
 -- Compute the actual list of dealerships that sell this vehicle:
---   1. Per-vehicle `dealerships` allowlist takes precedence when non-empty
---      (admin restricted this model to specific lots).
+--   1. If the per-vehicle `dealerships` allowlist is set (even empty), it is
+--      authoritative: only the named lots sell the model. An empty allowlist
+--      means "sells nowhere", which is how the admin disables a vehicle
+--      from every lot without deleting the catalog row.
 --   2. Otherwise, every lot whose Categories contain the vehicle's category
 --      AND that hasn't hidden the model.
 local function computeSellingDealerships(v, idx)
     local allowlist
-    if type(v.dealerships) == 'table' and #v.dealerships > 0 then
+    if type(v.dealerships) == 'table' then
         allowlist = {}
         for _, k in ipairs(v.dealerships) do allowlist[k] = true end
     end
@@ -686,42 +697,10 @@ end)
 -- DB data entirely (useful for dealerships removed from the config file).
 -- ---------------------------------------------------------------------------
 
--- Cross-framework helper: list every connected player's identifier + name.
+-- ServerBridge.GetOnlinePlayers (server/utils.lua) is the canonical
+-- cross-framework online-list helper; local alias kept for callsite parity.
 local function getOnlinePlayers()
-    local out = {}
-    if not Bridge then return out end
-
-    if Bridge.Framework == 'esx' then
-        local players = Bridge.Core and Bridge.Core.GetExtendedPlayers and Bridge.Core.GetExtendedPlayers() or {}
-        for _, p in pairs(players) do
-            local id   = (p.getIdentifier and p:getIdentifier()) or p.identifier
-            local name = (p.getName and p:getName()) or GetPlayerName(p.source)
-            if id then out[#out + 1] = { identifier = id, name = name, source = p.source } end
-        end
-    elseif Bridge.Framework == 'qb' then
-        local players = Bridge.Core and Bridge.Core.Functions and Bridge.Core.Functions.GetQBPlayers and Bridge.Core.Functions.GetQBPlayers() or {}
-        for src, p in pairs(players) do
-            local pd = p and p.PlayerData
-            if pd and pd.citizenid then
-                local name = (pd.charinfo and (tostring(pd.charinfo.firstname or '') .. ' ' .. tostring(pd.charinfo.lastname or '')))
-                          or GetPlayerName(src) or pd.citizenid
-                out[#out + 1] = { identifier = pd.citizenid, name = name, source = tonumber(src) }
-            end
-        end
-    elseif Bridge.Framework == 'qbox' then
-        for _, srcStr in ipairs(GetPlayers()) do
-            local src = tonumber(srcStr)
-            local p   = exports.qbx_core:GetPlayer(src)
-            local pd  = p and p.PlayerData
-            if pd and pd.citizenid then
-                local name = (pd.charinfo and (tostring(pd.charinfo.firstname or '') .. ' ' .. tostring(pd.charinfo.lastname or '')))
-                          or GetPlayerName(src) or pd.citizenid
-                out[#out + 1] = { identifier = pd.citizenid, name = name, source = src }
-            end
-        end
-    end
-    table.sort(out, function(a, b) return (a.name or '') < (b.name or '') end)
-    return out
+    return ServerBridge.GetOnlinePlayers()
 end
 
 -- Build a key->settings-row map from the management.lua override store.

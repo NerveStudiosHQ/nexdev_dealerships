@@ -25,13 +25,19 @@ RegisterNetEvent('nex_dealerships:admin:syncCatalog', function(payload, replace)
         for k, v in pairs(payload) do
             if type(v) == 'table' then Vehicles[k] = v end
         end
-        return
-    end
-    -- Patch mode
-    for k, v in pairs(payload) do
-        if v == false then Vehicles[k] = nil
-        elseif type(v) == 'table' then Vehicles[k] = v
+    else
+        -- Patch mode
+        for k, v in pairs(payload) do
+            if v == false then Vehicles[k] = nil
+            elseif type(v) == 'table' then Vehicles[k] = v
+            end
         end
+    end
+    -- If the admin panel is open, nudge it to refetch so the table reflects
+    -- whatever just changed — local save, another admin's save, or the
+    -- initial catalog broadcast on join.
+    if adminMenuOpen then
+        SendNUIMessage({ action = 'admin:catalogChanged' })
     end
 end)
 

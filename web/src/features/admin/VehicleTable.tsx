@@ -5,6 +5,13 @@ import { useAdmin } from './VehiclesView';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import type { AdminVehicleRow } from '@/types';
 
+const setEqual = (a: string[], b: string[]) => {
+  if (a.length !== b.length) return false;
+  const sa = new Set(a);
+  for (const x of b) if (!sa.has(x)) return false;
+  return true;
+};
+
 const fmt = (n: number) => n.toLocaleString('en-US');
 
 interface Props {
@@ -16,6 +23,7 @@ export default function VehicleTable({ rows, onEdit }: Props) {
   const { reload } = useAdmin();
   const [pendingDelete, setPendingDelete] = useState<AdminVehicleRow | null>(null);
   const [busy, setBusy] = useState(false);
+  const [toggling, setToggling] = useState<string>('');
 
   const askDelete = (row: AdminVehicleRow) => setPendingDelete(row);
 
@@ -26,6 +34,36 @@ export default function VehicleTable({ rows, onEdit }: Props) {
     setBusy(false);
     setPendingDelete(null);
     if (ok) await reload();
+  };
+
+  // Inline per-row dealership toggle. Sends an explicit allowlist when the
+  // resulting set is a strict subset of `eligible`; omits the field when the
+  // toggle puts the vehicle back at every eligible lot. Empty allowlist is a
+  // valid state and means "sells nowhere".
+  const onToggleLot = async (row: AdminVehicleRow, lot: string) => {
+    const eligible = row.eligible || [];
+    if (!eligible.includes(lot)) return;
+    const current = row.dealerships || [];
+    const next = current.includes(lot)
+      ? current.filter((k) => k !== lot)
+      : [...current, lot].sort();
+
+    setToggling(`${row.model}:${lot}`);
+    const payload: Record<string, unknown> = {
+      model:    row.model,
+      name:     row.name,
+      brand:    row.brand,
+      price:    row.price,
+      category: row.category,
+    };
+    if (setEqual(next, eligible)) {
+      // Don't include the key — server reads "any eligible lot".
+    } else {
+      payload.dealerships = next;
+    }
+    const ok = await fetchNui<boolean>('admin:save', payload);
+    if (ok) await reload();
+    setToggling('');
   };
 
   return (
@@ -46,22 +84,22 @@ export default function VehicleTable({ rows, onEdit }: Props) {
     />
     <table className="w-full table-fixed border-collapse">
       <colgroup>
-        <col style={{ width: '36%' }} />   {/* Vehicle */}
-        <col style={{ width: '14%' }} />   {/* Spawn Code */}
-        <col style={{ width: '18%' }} />   {/* Dealerships */}
-        <col style={{ width: '12%' }} />   {/* Category */}
-        <col style={{ width: '12%' }} />   {/* Price */}
+        <col style={{ width: '28%' }} />   {/* Vehicle */}
+        <col style={{ width: '12%' }} />   {/* Spawn Code */}
+        <col style={{ width: '28%' }} />   {/* Dealerships (now chips) */}
+        <col style={{ width: '11%' }} />   {/* Category */}
+        <col style={{ width: '11%' }} />   {/* Price */}
         <col style={{ width: '60px' }} />  {/* Edit */}
         <col style={{ width: '70px' }} />  {/* Delete */}
       </colgroup>
 
       <thead>
-        <tr className="border-b border-white/10 text-[11px] font-bold text-ox-subtle">
-          <th className="text-left  px-3 py-2 font-bold">Vehicle</th>
-          <th className="text-left  px-3 py-2 font-bold">Spawn Code</th>
-          <th className="text-left  px-3 py-2 font-bold">Dealerships</th>
-          <th className="text-left  px-3 py-2 font-bold">Category</th>
-          <th className="text-right px-3 py-2 font-bold">Price</th>
+        <tr className="border-b border-dashed border-white/10 text-[10px] font-bold uppercase tracking-[0.08em] text-ox-subtle/80">
+          <th className="text-left  px-3 py-2">Vehicle</th>
+          <th className="text-left  px-3 py-2">Spawn code</th>
+          <th className="text-left  px-3 py-2">Sold at <span className="font-normal normal-case tracking-normal text-ox-subtle/60">(click to toggle)</span></th>
+          <th className="text-left  px-3 py-2">Category</th>
+          <th className="text-right px-3 py-2">Price</th>
           <th />
           <th />
         </tr>
@@ -87,10 +125,31 @@ export default function VehicleTable({ rows, onEdit }: Props) {
             <td className="px-3 py-2.5 truncate text-[12px] font-mono text-ox-subtle">
               {r.model}
             </td>
-            <td className="px-3 py-2.5 truncate text-[12px] text-ox-text">
-              {r.dealerships && r.dealerships.length > 0
-                ? r.dealerships.join(', ')
-                : <span className="text-ox-subtle/40">—</span>}
+            <td className="px-3 py-2.5 text-[12px]">
+              {(!r.eligible || r.eligible.length === 0) ? (
+                <span className="text-ox-subtle/40">no eligible lots</span>
+              ) : (
+                <div className="flex flex-wrap gap-1">
+                  {r.eligible.map((k) => {
+                    const active = (r.dealerships || []).includes(k);
+                    const isToggling = toggling === `${r.model}:${k}`;
+                    return (
+                      <button key={k}
+                              type="button"
+                              disabled={isToggling}
+                              onClick={() => onToggleLot(r, k)}
+                              title={active ? `Click to remove ${k}` : `Click to add ${k}`}
+                              className={`px-2 py-0.5 rounded-md text-[10px] font-bold border transition-colors whitespace-nowrap ${
+                                active
+                                  ? 'bg-ox-bright text-ox-bg border-white'
+                                  : 'bg-transparent text-ox-subtle border-white/15 hover:border-white/40 hover:text-ox-text line-through decoration-white/20'
+                              } ${isToggling ? 'opacity-50' : ''}`}>
+                        {k}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </td>
             <td className="px-3 py-2.5 truncate text-ox-subtle font-medium capitalize">
               {r.category}
