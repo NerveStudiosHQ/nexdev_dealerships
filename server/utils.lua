@@ -36,6 +36,46 @@ function ServerBridge.GetIdentifier(player)
     return nil
 end
 
+-- Cross-framework helper: list every connected player as
+-- { identifier, name, source }. Sorted by display name. Used by Set Owner,
+-- Hire Employee, and any other "pick an online player" picker in the UI.
+function ServerBridge.GetOnlinePlayers()
+    local out = {}
+    if not Bridge then return out end
+
+    if Bridge.Framework == 'esx' then
+        local players = Bridge.Core and Bridge.Core.GetExtendedPlayers and Bridge.Core.GetExtendedPlayers() or {}
+        for _, p in pairs(players) do
+            local id   = (p.getIdentifier and p:getIdentifier()) or p.identifier
+            local name = (p.getName and p:getName()) or GetPlayerName(p.source)
+            if id then out[#out + 1] = { identifier = id, name = name, source = p.source } end
+        end
+    elseif Bridge.Framework == 'qb' then
+        local players = Bridge.Core and Bridge.Core.Functions and Bridge.Core.Functions.GetQBPlayers and Bridge.Core.Functions.GetQBPlayers() or {}
+        for src, p in pairs(players) do
+            local pd = p and p.PlayerData
+            if pd and pd.citizenid then
+                local name = (pd.charinfo and (tostring(pd.charinfo.firstname or '') .. ' ' .. tostring(pd.charinfo.lastname or '')))
+                          or GetPlayerName(src) or pd.citizenid
+                out[#out + 1] = { identifier = pd.citizenid, name = name, source = tonumber(src) }
+            end
+        end
+    elseif Bridge.Framework == 'qbox' then
+        for _, srcStr in ipairs(GetPlayers()) do
+            local src = tonumber(srcStr)
+            local p   = exports.qbx_core:GetPlayer(src)
+            local pd  = p and p.PlayerData
+            if pd and pd.citizenid then
+                local name = (pd.charinfo and (tostring(pd.charinfo.firstname or '') .. ' ' .. tostring(pd.charinfo.lastname or '')))
+                          or GetPlayerName(src) or pd.citizenid
+                out[#out + 1] = { identifier = pd.citizenid, name = name, source = src }
+            end
+        end
+    end
+    table.sort(out, function(a, b) return (a.name or '') < (b.name or '') end)
+    return out
+end
+
 function ServerBridge.GetJobData(player)
     if not player then return { name = 'unemployed', grade = 0 } end
     if Bridge.Framework == 'esx' then
@@ -46,6 +86,209 @@ function ServerBridge.GetJobData(player)
         return { name = j and j.name or 'unemployed', grade = (j and j.grade and j.grade.level) or 0 }
     end
     return { name = 'unemployed', grade = 0 }
+end
+
+-- ---------------------------------------------------------------------------
+-- Job mutation
+--
+-- Used by the Employees tab so hiring/firing keeps the framework job in
+-- sync. Handles online + offline by falling back to a direct DB write when
+-- the player isn't logged in. Returns true when the change landed (either
+-- live or persisted to the DB), false when no framework path was reachable.
+--
+-- For online players we use the framework's own setter so jobsync events
+-- fire and other resources (paychecks, vehicle-shop discounts, etc.) react.
+-- ---------------------------------------------------------------------------
+local function onlineSourceFor(identifier)
+    if not identifier or identifier == '' then return nil end
+    if Bridge.Framework == 'esx' then
+        local players = Bridge.Core and Bridge.Core.GetExtendedPlayers and Bridge.Core.GetExtendedPlayers() or {}
+        for _, p in pairs(players) do
+            local id = (p.getIdentifier and p:getIdentifier()) or p.identifier
+            if id == identifier then return p.source end
+        end
+    elseif Bridge.Framework == 'qb' then
+        local players = Bridge.Core and Bridge.Core.Functions and Bridge.Core.Functions.GetQBPlayers and Bridge.Core.Functions.GetQBPlayers() or {}
+        for src, p in pairs(players) do
+            if p.PlayerData and p.PlayerData.citizenid == identifier then return src end
+        end
+    elseif Bridge.Framework == 'qbox' then
+        for _, src in ipairs(GetPlayers()) do
+            local p = exports.qbx_core:GetPlayer(tonumber(src))
+            if p and p.PlayerData and p.PlayerData.citizenid == identifier then
+                return tonumber(src)
+            end
+        end
+    end
+    return nil
+end
+
+-- Read-modify-write the QB/QBX `players.job` JSON column. Stomping it with
+-- a fresh object would lose the other keys QB stores there (label, type,
+-- payment, isboss, onduty), so we hydrate the existing object, splice in
+-- name + grade.level, and persist it back.
+local function setJobOfflineQB(identifier, jobName, grade)
+    if not _G.MySQL then return false, 'oxmysql unavailable' end
+    local raw
+    local ok = pcall(function()
+        raw = MySQL.scalar.await('SELECT job FROM players WHERE citizenid = ?', { identifier })
+    end)
+    if not ok then return false, 'players row lookup failed' end
+    if raw == nil then return false, ('No player row for citizenid %s'):format(identifier) end
+
+    local obj
+    if type(raw) == 'string' and raw ~= '' then
+        local decoded
+        ok, decoded = pcall(json.decode, raw)
+        if ok and type(decoded) == 'table' then obj = decoded end
+    end
+    obj = obj or {}
+    obj.name = jobName
+    obj.grade = (type(obj.grade) == 'table') and obj.grade or {}
+    obj.grade.level = grade
+    obj.onduty = (obj.onduty ~= nil) and obj.onduty or true
+    obj.isboss = false
+
+    local writeOk = pcall(function()
+        MySQL.update.await(
+            'UPDATE players SET job = ? WHERE citizenid = ?',
+            { json.encode(obj), identifier }
+        )
+    end)
+    if not writeOk then return false, 'players row update failed' end
+    return true
+end
+
+local function setJobOfflineESX(identifier, jobName, grade)
+    if not _G.MySQL then return false, 'oxmysql unavailable' end
+    local affected
+    local ok = pcall(function()
+        affected = MySQL.update.await(
+            'UPDATE users SET job = ?, job_grade = ? WHERE identifier = ?',
+            { jobName, grade, identifier }
+        )
+    end)
+    if not ok then return false, 'users row update failed' end
+    if (tonumber(affected) or 0) == 0 then
+        return false, ('No users row for identifier %s'):format(identifier)
+    end
+    return true
+end
+
+-- DB write that any framework branch can call when the live setter refuses
+-- (e.g. the job name isn't in QBCore.Shared.Jobs / QBX shared jobs at runtime).
+-- We still want the change to "stick" so the player picks it up on their next
+-- login — qb-core/qbx_core hydrate PlayerData from this column on load.
+local function writeJobToDB(identifier, jobName, grade)
+    if Bridge.Framework == 'esx' then
+        return setJobOfflineESX(identifier, jobName, grade)
+    elseif Bridge.Framework == 'qb' or Bridge.Framework == 'qbox' then
+        return setJobOfflineQB(identifier, jobName, grade)
+    end
+    return false, 'unsupported framework'
+end
+
+-- Returns { ok, online, reason, viaDB }.
+--   ok    -- true if the change landed (live or persisted)
+--   online -- true if the player was online when we ran
+--   viaDB -- true if we had to fall back to a direct DB write (live setter
+--           refused, usually because the job isn't in the framework's shared
+--           jobs at runtime — common with custom jobs in side configs)
+--   reason -- non-fatal warning string; populated even on success when
+--           viaDB == true so the UI can explain why
+function ServerBridge.SetPlayerJobByIdentifier(identifier, jobName, grade)
+    if not identifier or identifier == '' then return { ok = false, online = false, reason = 'identifier required' } end
+    if type(jobName) ~= 'string' or jobName == '' then return { ok = false, online = false, reason = 'job name required' } end
+    grade = tonumber(grade) or 0
+
+    local src = onlineSourceFor(identifier)
+    if src then
+        local player = ServerBridge.GetPlayer(src)
+        if player then
+            if Bridge.Framework == 'esx' then
+                -- ESX setJob has no return value; we apply it and then read
+                -- back the player's job to see if it actually took. If not,
+                -- DB-write so the job persists across reconnect.
+                local pcOk, err = pcall(function()
+                    if type(player.setJob) == 'function' then
+                        player.setJob(jobName, grade)
+                    elseif player.getJob then
+                        player:setJob(jobName, grade)
+                    else
+                        error('ESX player has no setJob method')
+                    end
+                end)
+                if pcOk then
+                    local now = ServerBridge.GetJobData(player)
+                    if now.name == jobName then return { ok = true, online = true } end
+                    -- setJob silently no-op'd — fall back.
+                    local dbOk, dbErr = writeJobToDB(identifier, jobName, grade)
+                    if dbOk then
+                        return { ok = true, online = true, viaDB = true,
+                                 reason = ('ESX rejected setJob for %q (likely not in es_extended jobs); wrote to users table — active on relog'):format(jobName) }
+                    end
+                    return { ok = false, online = true, reason = dbErr or 'setJob silently failed' }
+                end
+                return { ok = false, online = true, reason = tostring(err or 'setJob failed') }
+            elseif Bridge.Framework == 'qb' then
+                local fn = player.Functions and player.Functions.SetJob
+                if type(fn) ~= 'function' then
+                    return { ok = false, online = true, reason = 'player.Functions.SetJob unavailable' }
+                end
+                local result
+                local pcOk, err = pcall(function() result = fn(jobName, grade) end)
+                if not pcOk then return { ok = false, online = true, reason = tostring(err) } end
+                if result ~= false then return { ok = true, online = true } end
+                -- QBCore.Shared.Jobs doesn't have it at runtime. DB-write
+                -- anyway so the job lands the next time they connect.
+                local dbOk, dbErr = writeJobToDB(identifier, jobName, grade)
+                if dbOk then
+                    return { ok = true, online = true, viaDB = true,
+                             reason = ('Job %q is not in QBCore.Shared.Jobs at runtime — wrote DB row, active on relog'):format(jobName) }
+                end
+                return { ok = false, online = true,
+                         reason = ('Job %q is not registered in QBCore.Shared.Jobs (%s)'):format(jobName, dbErr or 'DB write failed') }
+            elseif Bridge.Framework == 'qbox' then
+                -- QBX flow:
+                --   1. player.Functions.SetJob (live, fires jobsync events)
+                --   2. otherwise AddPlayerToJob(citizenid, jobName, grade)
+                --      then SetPlayerPrimaryJob(citizenid, jobName)
+                --   3. if all framework paths refuse the job, DB-write so it
+                --      lands on relog.
+                local fn = player.Functions and player.Functions.SetJob
+                if type(fn) == 'function' then
+                    local result
+                    local pcOk = pcall(function() result = fn(jobName, grade) end)
+                    if pcOk and result ~= false then return { ok = true, online = true } end
+                end
+
+                local addOk, setOk = false, false
+                pcall(function()
+                    addOk = exports.qbx_core:AddPlayerToJob(identifier, jobName, grade) ~= false
+                end)
+                if addOk then
+                    pcall(function()
+                        setOk = exports.qbx_core:SetPlayerPrimaryJob(identifier, jobName) ~= false
+                    end)
+                end
+                if setOk then return { ok = true, online = true } end
+
+                -- Last resort: write the JSON column. qbx_core re-hydrates
+                -- PlayerData.job from this on next load even when the job
+                -- isn't in its shared jobs table.
+                local dbOk, dbErr = writeJobToDB(identifier, jobName, grade)
+                if dbOk then
+                    return { ok = true, online = true, viaDB = true,
+                             reason = ('Job %q is not in QBX shared jobs at runtime — wrote DB row, active on relog'):format(jobName) }
+                end
+                return { ok = false, online = true,
+                         reason = ('Job %q rejected by QBX (%s)'):format(jobName, dbErr or 'DB write failed') }
+            end
+        end
+    end
+    -- Player offline → persist via DB so the new job is live on next login.
+    local ok, reason = writeJobToDB(identifier, jobName, grade)
+    return { ok = ok == true, online = false, viaDB = true, reason = reason }
 end
 
 -- ---------------------------------------------------------------------------

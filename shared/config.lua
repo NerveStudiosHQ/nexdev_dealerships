@@ -250,6 +250,24 @@ Config.Employees = {
         manager  = { hire = true,  setCommission = true,  seeBalance = true,  withdraw = false },
         employee = { hire = false, setCommission = false, seeBalance = false, withdraw = false },
     },
+    -- When SyncFrameworkJob is true (default), hiring an employee also gives
+    -- them the dealership's job in QB/QBX/ESX so they pass the job-gated
+    -- selling checks. Firing reverts them to FiredJob (typically 'unemployed').
+    -- The job name is resolved from each dealership's `Owner` config field
+    -- (string job name, or {jobName, minGrade}); without an Owner field the
+    -- dealership is treated as not job-gated and this sync is a no-op.
+    --
+    -- RoleGrades maps each role to the grade that gets set on the player.
+    -- 'owner' covers the literal DB owner_identifier and the management ace
+    -- holder, so they keep being the highest grade.
+    SyncFrameworkJob = true,
+    RoleGrades = {
+        owner    = 4,
+        manager  = 3,
+        employee = 1,
+    },
+    FiredJob   = 'unemployed',
+    FiredGrade = 0,
 }
 
 -- ───────────────────────────────────────────────────────────────────────────
