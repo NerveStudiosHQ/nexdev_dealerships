@@ -34,6 +34,7 @@ Config.Dealerships = {
 
     -- Premium Deluxe Motorsport (default GTA location). Public, self-service.
     ['pdm'] = {
+        Owner = {'cardealer', 4},
         Interaction =  'marker',
         Coordinates     = vector3(-33.0972, -1097.5510, 27.2744),
         PedCoordinates  = vector4(-33.33413, -1103.742, 25.422317, 71.312294),
