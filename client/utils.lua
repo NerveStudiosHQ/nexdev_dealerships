@@ -115,19 +115,39 @@ function GetDealershipVehicles(dealershipKey)
         for _, m in ipairs(data.HiddenModels) do hidden[m] = true end
     end
 
+    -- Per-dealership price overrides from nex_dealership_stock.price_override.
+    -- Server-side purchase already uses NexStock.PriceFor; this query is here
+    -- so the browse menu DISPLAYS the same number the player will be charged.
+    -- pcall + best-effort so the menu still opens when oxmysql is down.
+    local priceOverrides = {}
+    pcall(function()
+        local resp = lib.callback.await('nex_dealerships:priceOverrides', false, dealershipKey)
+        if type(resp) == 'table' then priceOverrides = resp end
+    end)
+
     local list = {}
     for _, v in pairs(Vehicles) do
         if v.category and cats[v.category] and not hidden[v.model] then
-            -- Optional per-vehicle dealership allowlist (set via the admin
-            -- panel). If present and non-empty, only the listed lots sell it.
+            -- Per-vehicle dealership allowlist (set via the admin panel).
+            -- An empty allowlist is a valid state and means "sells nowhere",
+            -- so the membership check runs whenever the field is a table.
             local ok = true
-            if type(v.dealerships) == 'table' and #v.dealerships > 0 then
+            if type(v.dealerships) == 'table' then
                 ok = false
                 for _, k in ipairs(v.dealerships) do
                     if k == dealershipKey then ok = true break end
                 end
             end
-            if ok then list[#list + 1] = v end
+            if ok then
+                -- Shallow-copy so we don't mutate the shared Vehicles entry
+                -- with a per-dealership price override.
+                local entry = { model = v.model, name = v.name, brand = v.brand,
+                                category = v.category, price = v.price, hash = v.hash,
+                                dealerships = v.dealerships }
+                local override = priceOverrides[v.model]
+                if override and override > 0 then entry.price = override end
+                list[#list + 1] = entry
+            end
         end
     end
     table.sort(list, function(a, b) return (a.price or 0) < (b.price or 0) end)

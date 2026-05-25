@@ -176,6 +176,26 @@ local function listStockRows(key)
     return rows
 end
 
+-- Per-dealership price-override map, consumed by the in-game browse menu
+-- so the displayed price actually matches what the server charges. Returns
+-- { model = override_price, ... } only for rows whose override > 0.
+lib.callback.register('nex_dealerships:priceOverrides', function(_, key)
+    if type(key) ~= 'string' or key == '' then return {} end
+    if not _G.MySQL then return {} end
+    local out = {}
+    pcall(function()
+        local rows = MySQL.query.await(
+            'SELECT model, price_override FROM nex_dealership_stock WHERE dealership_key = ? AND price_override IS NOT NULL AND price_override > 0',
+            { key }
+        ) or {}
+        for _, r in ipairs(rows) do
+            local n = tonumber(r.price_override)
+            if n and n > 0 then out[r.model] = n end
+        end
+    end)
+    return out
+end)
+
 lib.callback.register('mgmt:stock:list', function(src, key)
     if not canManage(src, key) then return { rows = {}, applies = applies(key) } end
     return {
