@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { FaReceipt, FaChevronLeft, FaChevronRight } from 'react-icons/fa6';
 import { useMgmt } from '../ManagementMenu';
 import { fetchNui } from '@/utils/fetchNui';
 import type { MgmtSalesPage } from '@/types';
@@ -31,23 +32,30 @@ export default function Sales() {
 
   return (
     <div className="flex flex-col gap-3 pt-2">
-      <div className="flex items-center justify-between">
-        <span className="text-[12px] font-bold text-ox-subtle">
-          {fmt(data?.total || 0)} total sales · page {page}/{totalPages}
+      <div className="ox-section-head">
+        <span className="ox-section-icon"><FaReceipt size={12} /></span>
+        Sales ledger
+        <span className="ox-section-sub">
+          {fmt(data?.total || 0)} total · page {page}/{totalPages}
         </span>
-        <div className="flex items-center gap-2">
-          <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)}
-                  className="ox-btn !px-3 !py-1.5 !text-[12px]">← Prev</button>
-          <button type="button" disabled={page >= totalPages} onClick={() => setPage(page + 1)}
-                  className="ox-btn !px-3 !py-1.5 !text-[12px]">Next →</button>
-        </div>
+      </div>
+
+      <div className="flex items-center justify-end gap-2">
+        <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)}
+                className="ox-btn !px-3 !py-1.5 !text-[12px]">
+          <FaChevronLeft size={10} /> Prev
+        </button>
+        <button type="button" disabled={page >= totalPages} onClick={() => setPage(page + 1)}
+                className="ox-btn !px-3 !py-1.5 !text-[12px]">
+          Next <FaChevronRight size={10} />
+        </button>
       </div>
 
       {rows.length === 0 && (
-        <span className="text-[13px] text-ox-subtle font-medium">No sales recorded.</span>
+        <span className="text-[13px] text-ox-subtle font-medium px-3 py-4">No sales recorded.</span>
       )}
 
-      <div className="grid grid-cols-[2fr_1fr_1fr_1fr_auto] gap-2 text-[11px] font-bold text-ox-subtle px-2">
+      <div className="ox-table-head grid grid-cols-[2fr_1fr_1fr_1fr_auto] gap-2">
         <span>Vehicle</span>
         <span>Customer</span>
         <span>Type</span>
@@ -66,11 +74,7 @@ export default function Sales() {
               <span className="text-ox-text font-semibold truncate">{s.player_name || 'unknown'}</span>
               <span className="text-[10px] font-mono text-ox-subtle truncate">{s.identifier}</span>
             </div>
-            <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold border w-fit ${
-              s.payment_kind === 'finance'
-                ? 'bg-blue-500/10 border-blue-400/40 text-blue-200'
-                : 'bg-emerald-500/10 border-emerald-400/40 text-emerald-200'
-            }`}>
+            <span className={`ox-pill ${s.payment_kind === 'finance' ? 'ox-pill-info' : 'ox-pill-success'} w-fit`}>
               {s.payment_kind === 'finance' ? 'Financed' : 'Full'}
             </span>
             <span className="text-[11px] font-mono text-ox-subtle">{dateStr(s.created_at)}</span>

@@ -62,15 +62,17 @@ export default function EditVehicleModal(p: Props) {
   const onSave = async () => {
     setErr('');
     setBusy(true);
-    // Normalize: "selected exactly matches the eligible set" is the natural
-    // expression of "sell at every lot whose Categories include this
-    // vehicle's category", so persist it as an empty allowlist (the DB's
-    // canonical form). Anything else is an explicit subset.
-    const allowlist = setEqual(selected, eligible) ? [] : selected;
-    const ok = await fetchNui<boolean>('admin:save', {
-      ...r,
-      dealerships: allowlist,
-    });
+    // "selected matches every eligible lot" → no restriction, omit the field
+    // so the server treats it as "sell at any eligible lot" (the unrestricted
+    // default). Otherwise send the explicit allowlist — including the empty
+    // [] case, which the server now interprets as "sells nowhere".
+    const payload: Record<string, unknown> = { ...r };
+    if (setEqual(selected, eligible)) {
+      delete payload.dealerships;
+    } else {
+      payload.dealerships = selected;
+    }
+    const ok = await fetchNui<boolean>('admin:save', payload);
     setBusy(false);
     if (ok) await p.onSaved(); else setErr('Save failed.');
   };
@@ -128,7 +130,7 @@ export default function EditVehicleModal(p: Props) {
         </div>
       </Field>
 
-      {err && <span className="text-[12px] font-bold text-red-300">{err}</span>}
+      {err && <span className="text-[12px] font-bold text-red-300 animate-fade-in">{err}</span>}
 
       <div className="flex justify-between gap-2 pt-1">
         {r.origin === 'override' ? (
@@ -139,11 +141,11 @@ export default function EditVehicleModal(p: Props) {
         ) : <span />}
         <div className="flex gap-2">
           <button type="button" onClick={p.onClose}
-                  className="px-3 py-2 rounded-md text-[13px] font-bold text-ox-text border border-white/15 hover:border-white/40 transition-colors">
+                  className="ox-btn">
             Cancel
           </button>
           <button type="button" disabled={busy} onClick={onSave}
-                  className="px-4 py-2 rounded-md text-[13px] font-bold bg-blue-500 hover:bg-blue-400 text-white transition-colors">
+                  className="ox-btn-blue">
             {busy ? 'Saving…' : 'Save'}
           </button>
         </div>

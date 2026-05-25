@@ -103,11 +103,11 @@ export default function ImportModal({ framework, onClose, onImported }: Props) {
 
       <div className="flex justify-end gap-2 pt-1">
         <button type="button" onClick={onClose}
-                className="px-3 py-2 rounded-md text-[13px] font-bold text-ox-text border border-white/15 hover:border-white/40 transition-colors">
+                className="ox-btn">
           Cancel
         </button>
         <button type="button" disabled={busy} onClick={onApply}
-                className="px-4 py-2 rounded-md text-[13px] font-bold bg-blue-500 hover:bg-blue-400 text-white transition-colors disabled:opacity-40">
+                className="ox-btn-blue">
           {busy
             ? 'Importing…'
             : (willProcess && willProcess > 0)

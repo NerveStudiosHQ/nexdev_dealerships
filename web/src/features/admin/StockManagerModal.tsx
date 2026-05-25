@@ -7,6 +7,7 @@
  * a read-only view of this data inside /dealershipmgmt.
  */
 import { useEffect, useMemo, useState } from 'react';
+import { FaBoxesStacked, FaArrowRotateRight, FaSeedling } from 'react-icons/fa6';
 import { fetchNui } from '@/utils/fetchNui';
 import { Modal } from './AddVehicleModal';
 import type { AdminDealershipRow } from '@/types';
@@ -35,9 +36,13 @@ interface Props {
 
 const fmt = (n: number) => n.toLocaleString('en-US');
 
+type Status = 'all' | 'out' | 'low' | 'stocked';
+
 export default function StockManagerModal({ dealership, onClose }: Props) {
   const [data, setData]   = useState<ListResp | null>(null);
   const [q, setQ]         = useState('');
+  const [cat, setCat]     = useState<string>('all');
+  const [status, setStatus] = useState<Status>('all');
   const [seeding, setSeeding] = useState(false);
   const [seedMsg, setSeedMsg] = useState('');
 
@@ -48,17 +53,30 @@ export default function StockManagerModal({ dealership, onClose }: Props) {
 
   useEffect(() => { reload(); }, []); // eslint-disable-line
 
+  // Derive the category dropdown options from whatever rows came back.
+  const categories = useMemo(() => {
+    const set = new Set<string>();
+    (data?.rows || []).forEach((r) => { if (r.category) set.add(r.category); });
+    return Array.from(set).sort();
+  }, [data]);
+
   const filtered = useMemo(() => {
     const rows = data?.rows || [];
     const term = q.trim().toLowerCase();
-    if (!term) return rows;
-    return rows.filter((r) =>
-      r.model.toLowerCase().includes(term)
-      || (r.name || '').toLowerCase().includes(term)
-      || (r.brand || '').toLowerCase().includes(term)
-      || (r.category || '').toLowerCase().includes(term),
-    );
-  }, [data, q]);
+    const warn = data?.lowStockWarn ?? 3;
+    return rows.filter((r) => {
+      if (term
+        && !r.model.toLowerCase().includes(term)
+        && !(r.name || '').toLowerCase().includes(term)
+        && !(r.brand || '').toLowerCase().includes(term)
+        && !(r.category || '').toLowerCase().includes(term)) return false;
+      if (cat !== 'all' && (r.category || '') !== cat) return false;
+      if (status === 'out'     && r.stock !== 0) return false;
+      if (status === 'low'     && !(r.stock > 0 && r.stock <= warn)) return false;
+      if (status === 'stocked' && r.stock <= warn) return false;
+      return true;
+    });
+  }, [data, q, cat, status]);
 
   const onSetQty = async (r: StockRow, qty: number) => {
     const ok = await fetchNui<boolean>('admin:stock:setQty',
@@ -88,16 +106,38 @@ export default function StockManagerModal({ dealership, onClose }: Props) {
             for every catalog model whose category this dealership sells.
           </div>
 
-          <div className="flex items-center gap-2">
-            <input type="text" placeholder="Filter by name / model / category"
+          {/* Filter row */}
+          <div className="flex items-center gap-2 flex-wrap">
+            <input type="text" placeholder="Filter by name / model / brand"
                    value={q} onChange={(e) => setQ(e.target.value)}
-                   className="flex-1 bg-black border border-white/15 rounded-md px-3 py-2 text-[13px] font-semibold text-ox-bright placeholder:text-ox-subtle outline-none focus:border-white/40" />
+                   className="flex-1 min-w-[200px] bg-black border border-white/15 rounded-md px-3 py-2 text-[13px] font-semibold text-ox-bright placeholder:text-ox-subtle outline-none focus:border-white/40" />
+            <select value={cat} onChange={(e) => setCat(e.target.value)}
+                    className="bg-black border border-white/15 rounded-md px-2 py-2 text-[12px] font-bold text-ox-bright outline-none focus:border-white/40 capitalize">
+              <option value="all">All categories</option>
+              {categories.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+            <select value={status} onChange={(e) => setStatus(e.target.value as Status)}
+                    className="bg-black border border-white/15 rounded-md px-2 py-2 text-[12px] font-bold text-ox-bright outline-none focus:border-white/40">
+              <option value="all">Any stock</option>
+              <option value="out">Out</option>
+              <option value="low">Low</option>
+              <option value="stocked">Stocked</option>
+            </select>
+            <button type="button" onClick={reload}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-[12px] font-bold text-ox-bright border border-white/15 hover:border-white/40 whitespace-nowrap"
+                    title="Reload from server">
+              <FaArrowRotateRight size={11} /> Refresh
+            </button>
             <button type="button" disabled={seeding} onClick={onSeed}
-                    className="px-3 py-2 rounded-md text-[12px] font-bold bg-white/10 text-ox-bright border border-white/15 hover:border-white/40 whitespace-nowrap">
-              {seeding ? 'Seeding…' : 'Seed catalog'}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-[12px] font-bold bg-white/10 text-ox-bright border border-white/15 hover:border-white/40 whitespace-nowrap disabled:opacity-50">
+              <FaSeedling size={11} /> {seeding ? 'Seeding…' : 'Seed catalog'}
             </button>
           </div>
-          {seedMsg && <span className="text-[11px] font-bold text-ox-subtle">{seedMsg}</span>}
+          {seedMsg && <span className="text-[11px] font-bold text-ox-subtle animate-fade-in">{seedMsg}</span>}
+
+          <span className="text-[11px] font-bold text-ox-subtle px-1">
+            Showing <span className="text-ox-bright">{filtered.length}</span> / {data.rows.length} rows
+          </span>
 
           {!data.applies && (
             <div className="text-[11px] font-medium text-amber-200 bg-amber-500/10 border border-amber-400/30 rounded-md px-3 py-1.5">
@@ -106,10 +146,16 @@ export default function StockManagerModal({ dealership, onClose }: Props) {
             </div>
           )}
 
-          <div className="grid grid-cols-[2fr_auto_1fr_auto] gap-2 text-[11px] font-bold text-ox-subtle px-2">
+          <div className="ox-section-head">
+            <span className="ox-section-icon"><FaBoxesStacked size={12} /></span>
+            Per-model stock
+            <span className="ox-section-sub">Blur the qty cell to save</span>
+          </div>
+
+          <div className="ox-table-head grid grid-cols-[2fr_auto_1fr_auto] gap-2">
             <span>Vehicle</span>
             <span>Stock</span>
-            <span>Base Price</span>
+            <span>Base price</span>
             <span>Override</span>
           </div>
 
@@ -134,15 +180,15 @@ export default function StockManagerModal({ dealership, onClose }: Props) {
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <input type="number" min={0} defaultValue={r.stock}
+                    <input key={r.stock} type="number" min={0} defaultValue={r.stock}
                            onBlur={(e) => onSetQty(r, parseInt(e.target.value, 10) || 0)}
                            className={`w-16 bg-black border rounded-md px-2 py-1 text-[12px] font-mono font-bold tabular-nums outline-none focus:border-white/40 ${
                              out ? 'border-red-400/40 text-red-200'
                              : low ? 'border-amber-400/40 text-amber-200'
                              : 'border-white/15 text-ox-bright'
                            }`} />
-                    {out && <span className="text-[10px] font-bold text-red-300">OUT</span>}
-                    {low && <span className="text-[10px] font-bold text-amber-300">LOW</span>}
+                    {out && <span className="ox-pill ox-pill-danger">Out</span>}
+                    {low && <span className="ox-pill ox-pill-warn">Low</span>}
                   </div>
                   <span className="font-mono text-ox-text">${fmt(r.basePrice || 0)}</span>
                   <span className="font-mono text-ox-subtle text-[12px] whitespace-nowrap">
@@ -157,7 +203,7 @@ export default function StockManagerModal({ dealership, onClose }: Props) {
 
       <div className="flex justify-end pt-1">
         <button type="button" onClick={onClose}
-                className="px-3 py-2 rounded-md text-[13px] font-bold text-ox-text border border-white/15 hover:border-white/40 transition-colors">
+                className="ox-btn">
           Done
         </button>
       </div>

@@ -100,11 +100,11 @@ export default function Settings() {
 
       <div className="flex items-center gap-3">
         <button type="button" disabled={busy || !dirty || !name.trim()} onClick={onSave}
-                className="px-5 py-2.5 rounded-md text-[14px] font-bold bg-blue-500 hover:bg-blue-400 text-white transition-colors disabled:opacity-40">
+                className="ox-btn-blue !text-[14px]">
           {busy ? 'Saving…' : 'Save'}
         </button>
-        {status === 'saved'  && <span className="text-[13px] font-bold text-emerald-300">Saved.</span>}
-        {status === 'failed' && <span className="text-[13px] font-bold text-red-300">Save failed.</span>}
+        {status === 'saved'  && <span className="text-[13px] font-bold text-emerald-300 animate-fade-in">Saved.</span>}
+        {status === 'failed' && <span className="text-[13px] font-bold text-red-300 animate-fade-in">Save failed.</span>}
       </div>
     </div>
   );

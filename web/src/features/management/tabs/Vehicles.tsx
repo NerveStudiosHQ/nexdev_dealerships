@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { FaCar, FaEye, FaEyeSlash } from 'react-icons/fa6';
 import { useMgmt } from '../ManagementMenu';
 import { fetchNui } from '@/utils/fetchNui';
 import type { MgmtVehicleRow } from '@/types';
@@ -40,6 +41,12 @@ export default function Vehicles() {
 
   return (
     <div className="flex flex-col gap-4 pt-2">
+      <div className="ox-section-head">
+        <span className="ox-section-icon"><FaCar size={12} /></span>
+        Catalog visibility
+        <span className="ox-section-sub">Toggle which models this lot sells</span>
+      </div>
+
       <div className="flex items-center gap-3 flex-wrap">
         <input
           type="text"
@@ -57,7 +64,7 @@ export default function Vehicles() {
         </span>
       </div>
 
-      <div className="grid grid-cols-[2fr_1fr_1fr_auto_auto] gap-2 text-[11px] font-bold text-ox-subtle px-2">
+      <div className="ox-table-head grid grid-cols-[2fr_1fr_1fr_auto_auto] gap-2">
         <span>Vehicle</span>
         <span>Brand</span>
         <span>Category</span>
@@ -80,13 +87,18 @@ export default function Vehicles() {
               type="button"
               disabled={busy === r.model}
               onClick={() => onToggle(r)}
-              className={`px-3 py-1 rounded-[8px] text-[11px] font-bold border transition-colors ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-[8px] text-[11px] font-bold border transition-colors ${
                 r.hidden
                   ? 'bg-transparent text-ox-subtle border-white/15 hover:border-white/40'
                   : 'bg-ox-bright text-ox-bg border-white'
               }`}
             >
-              {busy === r.model ? '...' : (r.hidden ? 'Hidden' : 'Visible')}
+              {busy === r.model ? '...' : (
+                <>
+                  {r.hidden ? <FaEyeSlash size={10} /> : <FaEye size={10} />}
+                  {r.hidden ? 'Hidden' : 'Visible'}
+                </>
+              )}
             </button>
           </div>
         ))}

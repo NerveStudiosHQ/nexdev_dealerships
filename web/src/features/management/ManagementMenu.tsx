@@ -8,7 +8,10 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import {
   FaBuilding, FaCar, FaEyeSlash, FaImages, FaUserTie,
+  FaChartLine, FaBoxesStacked, FaTruckRampBox, FaFileInvoiceDollar,
+  FaReceipt, FaGear, FaPeopleGroup,
 } from 'react-icons/fa6';
+import type { IconType } from 'react-icons';
 import { useMenu } from '@/store/MenuContext';
 import { fetchNui } from '@/utils/fetchNui';
 import type {
@@ -44,16 +47,16 @@ export function useMgmt(): MgmtCtx {
   return c;
 }
 
-const TABS: Array<{ id: TabId; label: string; key: keyof MgmtTabsConfig }> = [
-  { id: 'dashboard', label: 'Dashboard',        key: 'Dashboard' },
-  { id: 'vehicles',  label: 'Vehicles',         key: 'Vehicles' },
-  { id: 'employees', label: 'Employees',        key: 'Vehicles' },   // gated by mgmt access
-  { id: 'stock',     label: 'Stock',            key: 'Vehicles' },
-  { id: 'restock',   label: 'Restock',          key: 'Vehicles' },
-  { id: 'display',   label: 'Display Vehicles', key: 'DisplayVehicles' },
-  { id: 'orders',    label: 'Loans',            key: 'Orders' },     // financed loans
-  { id: 'sales',     label: 'Sales',            key: 'Sales' },
-  { id: 'settings',  label: 'Settings',         key: 'Settings' },
+const TABS: Array<{ id: TabId; label: string; key: keyof MgmtTabsConfig; icon: IconType }> = [
+  { id: 'dashboard', label: 'Dashboard',        key: 'Dashboard',        icon: FaChartLine },
+  { id: 'vehicles',  label: 'Vehicles',         key: 'Vehicles',         icon: FaCar },
+  { id: 'employees', label: 'Employees',        key: 'Vehicles',         icon: FaPeopleGroup },   // gated by mgmt access
+  { id: 'stock',     label: 'Stock',            key: 'Vehicles',         icon: FaBoxesStacked },
+  { id: 'restock',   label: 'Restock',          key: 'Vehicles',         icon: FaTruckRampBox },
+  { id: 'display',   label: 'Display Vehicles', key: 'DisplayVehicles',  icon: FaImages },
+  { id: 'orders',    label: 'Loans',            key: 'Orders',           icon: FaFileInvoiceDollar }, // financed loans
+  { id: 'sales',     label: 'Sales',            key: 'Sales',            icon: FaReceipt },
+  { id: 'settings',  label: 'Settings',         key: 'Settings',         icon: FaGear },
 ];
 
 export default function ManagementMenu() {
@@ -220,33 +223,39 @@ export default function ManagementMenu() {
             </header>
 
             {/* Tab strip */}
-            <div className="flex gap-1.5 border-b border-white/10 pb-0 -mx-1 px-1 overflow-x-auto scrollbar-hide">
-              {visibleTabs.map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => setTab(t.id)}
-                  className={`px-3 py-2 text-[13px] font-bold border-b-2 transition-colors whitespace-nowrap ${
-                    tab === t.id
-                      ? 'border-ox-bright text-ox-bright'
-                      : 'border-transparent text-ox-subtle hover:text-ox-text'
-                  }`}
-                >
-                  {t.label}
-                </button>
-              ))}
+            <div className="flex gap-1 border-b border-white/10 -mx-1 px-1 overflow-x-auto scrollbar-hide">
+              {visibleTabs.map((t) => {
+                const Icon = t.icon;
+                const active = tab === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setTab(t.id)}
+                    className={`inline-flex items-center gap-2 px-3.5 py-2.5 text-[12.5px] font-bold border-b-2 transition-colors whitespace-nowrap rounded-t-md ${
+                      active
+                        ? 'border-ox-bright text-ox-bright bg-white/[0.06]'
+                        : 'border-transparent text-ox-subtle hover:text-ox-text hover:bg-white/[0.03]'
+                    }`}
+                  >
+                    <Icon size={13} className={active ? 'text-ox-bright' : 'text-ox-subtle'} />
+                    {t.label}
+                  </button>
+                );
+              })}
             </div>
 
-            {/* Tab body */}
+            {/* Tab body — keyed wrapper so React remounts the tab content
+                on each switch, which retriggers the fade-in animation. */}
             <div className="flex-1 min-h-0 overflow-y-auto pr-1 -mr-1">
               {items.length === 0 && (
-                <div className="text-[15px] text-ox-subtle font-medium">
+                <div className="text-[15px] text-ox-subtle font-medium animate-fade-in">
                   {locales.mgmt_no_access || 'You are not authorised to manage any dealership.'}
                 </div>
               )}
 
               {items.length > 0 && activeKey && (
-                <>
+                <div key={tab} className="animate-fade-in">
                   {tab === 'dashboard' && <DashboardTab />}
                   {tab === 'vehicles'  && <VehiclesTab />}
                   {tab === 'employees' && <EmployeesTab />}
@@ -256,7 +265,7 @@ export default function ManagementMenu() {
                   {tab === 'orders'    && <OrdersTab />}
                   {tab === 'sales'     && <SalesTab />}
                   {tab === 'settings'  && <SettingsTab />}
-                </>
+                </div>
               )}
             </div>
           </div>

@@ -41,7 +41,7 @@ export default function ConfirmDialog({
     <div className="absolute inset-0 z-50 flex items-center justify-center animate-fade-in"
          style={{ background: 'rgba(0,0,0,0.72)' }}
          onClick={onCancel}>
-      <div className="ox-panel p-5 w-[420px] flex flex-col gap-4"
+      <div className="ox-panel p-5 w-[420px] flex flex-col gap-4 animate-scale-in"
            onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start gap-3">
           {destructive && (
@@ -59,15 +59,11 @@ export default function ConfirmDialog({
 
         <div className="flex justify-end gap-2 pt-1">
           <button type="button" disabled={busy} onClick={onCancel}
-                  className="px-3 py-2 rounded-md text-[13px] font-bold text-ox-text border border-white/15 hover:border-white/40 transition-colors">
+                  className="ox-btn">
             {cancelLabel}
           </button>
           <button type="button" disabled={busy} onClick={onConfirm}
-                  className={`px-4 py-2 rounded-md text-[13px] font-bold text-white transition-colors disabled:opacity-50 ${
-                    destructive
-                      ? 'bg-red-500 hover:bg-red-400'
-                      : 'bg-blue-500 hover:bg-blue-400'
-                  }`}>
+                  className={destructive ? 'ox-btn-danger' : 'ox-btn-blue'}>
             {busy ? '…' : confirmLabel}
           </button>
         </div>

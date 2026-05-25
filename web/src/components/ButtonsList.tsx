@@ -76,8 +76,8 @@ export default function ButtonsList() {
     <div className="flex flex-col gap-3">
       {/* Total price strip — brand/category lives in VehicleSummary above,
           so this row stays focused on the actual number. */}
-      <div className="flex flex-col gap-1">
-        <span className="text-[11px] tracking-normal text-ox-subtle font-bold uppercase">
+      <div className="flex flex-col gap-1 border-l-2 border-white/20 pl-3">
+        <span className="text-[10px] tracking-[0.08em] text-ox-subtle font-bold uppercase">
           {locales.total_price || 'Total price'}
         </span>
         <span className="text-[26px] font-mono font-bold text-ox-bright leading-none">
@@ -191,7 +191,7 @@ function PurchaseModal(p: PurchaseModalProps) {
     <div className="fixed inset-0 z-50 flex items-center justify-center animate-fade-in"
          style={{ background: 'rgba(0,0,0,0.72)' }}
          onClick={p.onCancel}>
-      <div className="ox-panel w-[460px] max-w-[92vw] flex flex-col gap-4 px-6 py-5"
+      <div className="ox-panel w-[460px] max-w-[92vw] flex flex-col gap-4 px-6 py-5 animate-scale-in"
            onClick={(e) => e.stopPropagation()}>
         {/* Header */}
         <div className="flex items-start justify-between gap-3">
@@ -212,7 +212,7 @@ function PurchaseModal(p: PurchaseModalProps) {
         {/* Term picker (finance only) */}
         {p.terms && p.setTerm && (
           <div className="flex flex-col gap-1.5">
-            <span className="text-[11px] font-bold text-ox-subtle uppercase tracking-wider">Term</span>
+            <span className="text-[10px] font-bold text-ox-subtle uppercase tracking-[0.08em]">Term</span>
             <div className="grid grid-cols-4 gap-1.5">
               {p.terms.map((t) => (
                 <button
@@ -256,9 +256,9 @@ function PurchaseModal(p: PurchaseModalProps) {
 
         {/* Detail rows */}
         {p.rows.length > 0 && (
-          <div className="flex flex-col gap-2 ox-card px-3 py-3">
+          <div className="flex flex-col ox-card divide-y divide-white/5 px-3 py-1">
             {p.rows.map((r) => (
-              <div key={r.label} className="flex justify-between items-baseline gap-3 text-[13px]">
+              <div key={r.label} className="flex justify-between items-baseline gap-3 text-[13px] py-2">
                 <div className="flex flex-col">
                   <span className="text-ox-subtle font-semibold">{r.label}</span>
                   {r.hint && <span className="text-[10px] font-medium text-ox-subtle/70">{r.hint}</span>}

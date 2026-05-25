@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { FaFileInvoiceDollar, FaArrowRotateRight, FaCarBurst } from 'react-icons/fa6';
 import { useMgmt } from '../ManagementMenu';
 import { fetchNui } from '@/utils/fetchNui';
 import ConfirmDialog from '@/components/ConfirmDialog';
@@ -41,22 +42,27 @@ export default function Orders() {
 
   return (
     <div className="flex flex-col gap-3 pt-2">
-      <div className="flex items-center justify-between">
-        <span className="text-[12px] font-bold text-ox-subtle">{rows.length} active financed loans</span>
-        <button type="button" onClick={reload} className="ox-btn !px-3 !py-1.5 !text-[12px]">Refresh</button>
+      <div className="ox-section-head">
+        <span className="ox-section-icon"><FaFileInvoiceDollar size={12} /></span>
+        Active financed loans
+        <span className="ox-section-sub">{rows.length} order{rows.length === 1 ? '' : 's'}</span>
+        <button type="button" onClick={reload}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold text-ox-bright border border-white/15 hover:border-white/40 ml-2">
+          <FaArrowRotateRight size={10} /> Refresh
+        </button>
       </div>
 
       {rows.length === 0 && (
-        <span className="text-[13px] text-ox-subtle font-medium">No active orders.</span>
+        <span className="text-[13px] text-ox-subtle font-medium px-3 py-4">No active orders.</span>
       )}
 
-      <div className="grid grid-cols-[2fr_1fr_1fr_1fr_auto_auto] gap-2 text-[11px] font-bold text-ox-subtle px-2">
+      <div className="ox-table-head grid grid-cols-[2fr_1fr_1fr_1fr_auto_auto] gap-2">
         <span>Vehicle</span>
         <span>Customer</span>
         <span>Progress</span>
         <span>Remaining</span>
         <span>Next due</span>
-        <span></span>
+        <span className="text-right">Action</span>
       </div>
 
       <div className="flex flex-col gap-1.5">
@@ -77,14 +83,16 @@ export default function Orders() {
                 </div>
               </div>
               <span className="font-mono font-bold text-ox-bright">${fmt(o.remaining)}</span>
-              <span className={`font-mono text-[11px] ${overdue ? 'text-red-300 font-bold' : 'text-ox-subtle'}`}>
-                {overdue ? 'Overdue' : relTime(o.next_due_at)}
-              </span>
+              {overdue ? (
+                <span className="ox-pill ox-pill-danger">Overdue</span>
+              ) : (
+                <span className="font-mono text-[11px] text-ox-subtle">{relTime(o.next_due_at)}</span>
+              )}
               <button type="button"
                       disabled={busy === o.id}
                       onClick={() => askRepo(o)}
-                      className="px-2.5 py-1 rounded-[8px] text-[11px] font-bold border border-red-400/40 text-red-200 bg-red-500/10 hover:bg-red-500/20 transition-colors">
-                {busy === o.id ? '...' : 'Repo'}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[8px] text-[11px] font-bold border border-red-400/40 text-red-200 bg-red-500/10 hover:bg-red-500/20 transition-colors">
+                <FaCarBurst size={11} /> {busy === o.id ? '...' : 'Repo'}
               </button>
             </div>
           );

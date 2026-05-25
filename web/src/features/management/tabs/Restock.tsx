@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { FaTruckRampBox, FaPlus, FaXmark } from 'react-icons/fa6';
 import { useMgmt } from '../ManagementMenu';
 import { fetchNui } from '@/utils/fetchNui';
 
@@ -57,31 +58,44 @@ export default function Restock() {
 
   return (
     <div className="flex flex-col gap-4 pt-2">
+      <div className="ox-section-head">
+        <span className="ox-section-icon"><FaTruckRampBox size={12} /></span>
+        Place a restock order
+        <span className="ox-section-sub">Society pays · delivery delay applies</span>
+      </div>
+
       <div className="ox-card p-3 flex items-end gap-2">
         <div className="flex flex-col gap-1 flex-1">
-          <span className="text-[11px] font-bold text-ox-subtle">Model</span>
+          <span className="text-[10px] font-bold uppercase tracking-[0.06em] text-ox-subtle">Model</span>
           <input type="text" value={model} onChange={(e) => setModel(e.target.value)} placeholder="adder"
                  className="bg-black border border-white/15 rounded-md px-3 py-2 text-[13px] font-mono font-bold text-ox-bright outline-none focus:border-white/40" />
         </div>
         <div className="flex flex-col gap-1">
-          <span className="text-[11px] font-bold text-ox-subtle">Qty</span>
+          <span className="text-[10px] font-bold uppercase tracking-[0.06em] text-ox-subtle">Qty</span>
           <input type="number" min={1} value={qty} onChange={(e) => setQty(parseInt(e.target.value, 10) || 1)}
                  className="w-20 bg-black border border-white/15 rounded-md px-3 py-2 text-[13px] font-mono font-bold text-ox-bright outline-none focus:border-white/40" />
         </div>
         <button type="button" disabled={busy} onClick={onPlace}
-                className="px-4 py-2 rounded-md text-[13px] font-bold bg-blue-500 hover:bg-blue-400 text-white">
-          {busy ? '…' : 'Place order'}
+                className="ox-btn-blue">
+          <FaPlus size={11} /> {busy ? '…' : 'Place order'}
         </button>
       </div>
-      {err && <span className="text-[12px] font-bold text-red-300">{err}</span>}
+      {err && <span className="text-[12px] font-bold text-red-300 animate-fade-in">{err}</span>}
 
-      <div className="grid grid-cols-[1fr_auto_auto_auto_auto_auto] gap-2 text-[11px] font-bold text-ox-subtle px-2">
+      <div className="ox-section-head">
+        <span className="ox-section-icon"><FaTruckRampBox size={12} /></span>
+        Order history
+        <span className="ox-section-sub">{rows.length} order{rows.length === 1 ? '' : 's'}</span>
+      </div>
+
+      {/* Shared column template so the header sits directly over each row cell. */}
+      <div className="ox-table-head grid grid-cols-[2fr_70px_110px_110px_130px_90px] gap-3">
         <span>Model</span>
-        <span>Qty</span>
-        <span>Cost</span>
+        <span className="text-right">Qty</span>
+        <span className="text-right">Cost</span>
         <span>Status</span>
         <span>ETA</span>
-        <span></span>
+        <span className="text-right">Action</span>
       </div>
 
       <div className="flex flex-col gap-1.5">
@@ -91,26 +105,28 @@ export default function Restock() {
         {rows.map((o) => {
           const ready = o.placed_at + o.delivery_seconds;
           return (
-            <div key={o.id} className="ox-card grid grid-cols-[1fr_auto_auto_auto_auto_auto] gap-2 items-center px-3 py-2 text-[13px]">
+            <div key={o.id} className="ox-card grid grid-cols-[2fr_70px_110px_110px_130px_90px] gap-3 items-center px-3 py-2 text-[13px]">
               <span className="font-mono font-bold text-ox-bright truncate">{o.model}</span>
-              <span className="font-mono text-ox-text">{o.quantity}</span>
-              <span className="font-mono font-bold text-ox-bright">${fmt(o.cost_total)}</span>
-              <span className={`text-[11px] font-bold uppercase ${
-                o.status === 'pending'   ? 'text-amber-300' :
-                o.status === 'fulfilled' ? 'text-emerald-300' :
-                'text-red-300'
+              <span className="font-mono text-ox-text text-right tabular-nums">{o.quantity}</span>
+              <span className="font-mono font-bold text-ox-bright text-right tabular-nums">${fmt(o.cost_total)}</span>
+              <span className={`ox-pill ${
+                o.status === 'pending'   ? 'ox-pill-warn' :
+                o.status === 'fulfilled' ? 'ox-pill-success' :
+                'ox-pill-danger'
               }`}>{o.status}</span>
-              <span className="text-[11px] font-mono text-ox-subtle">
+              <span className="text-[11px] font-mono text-ox-subtle truncate">
                 {o.status === 'pending' ? relTime(ready)
                  : o.status === 'fulfilled' && o.fulfilled_at ? `done ${relTime(o.fulfilled_at)}`
                  : '—'}
               </span>
-              {o.status === 'pending' ? (
-                <button type="button" onClick={() => onCancel(o.id)}
-                        className="px-2.5 py-1 rounded-md text-[11px] font-bold bg-red-500/15 border border-red-400/40 text-red-200 hover:bg-red-500/25">
-                  Cancel
-                </button>
-              ) : <span />}
+              <div className="flex justify-end">
+                {o.status === 'pending' ? (
+                  <button type="button" onClick={() => onCancel(o.id)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold bg-red-500/15 border border-red-400/40 text-red-200 hover:bg-red-500/25 whitespace-nowrap">
+                    <FaXmark size={10} /> Cancel
+                  </button>
+                ) : <span className="text-[11px] text-ox-subtle">—</span>}
+              </div>
             </div>
           );
         })}

@@ -140,15 +140,15 @@ export default function SetOwnerModal(p: Props) {
         </>
       )}
 
-      {err && <span className="text-[12px] font-bold text-red-300">{err}</span>}
+      {err && <span className="text-[12px] font-bold text-red-300 animate-fade-in">{err}</span>}
 
       <div className="flex justify-end gap-2 pt-1">
         <button type="button" onClick={p.onClose}
-                className="px-3 py-2 rounded-md text-[13px] font-bold text-ox-text border border-white/15 hover:border-white/40 transition-colors">
+                className="ox-btn">
           Cancel
         </button>
         <button type="button" disabled={busy} onClick={onSet}
-                className="px-4 py-2 rounded-md text-[13px] font-bold bg-blue-500 hover:bg-blue-400 text-white transition-colors">
+                className="ox-btn-blue">
           {busy ? 'Saving…' : 'Set owner'}
         </button>
       </div>

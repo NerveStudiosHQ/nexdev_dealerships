@@ -126,7 +126,7 @@ export default function SellMenu() {
               {picked ? `Selected: ${picked.brand && picked.brand !== 'Generic' ? `${picked.brand} ${picked.name}` : picked.name}` : 'No vehicle selected'}
             </span>
             <button type="button" disabled={!picked} onClick={() => setConfirming(true)}
-                    className="px-4 py-2 rounded-md text-[13px] font-bold bg-blue-500 hover:bg-blue-400 text-white disabled:opacity-40">
+                    className="ox-btn-blue">
               {picked ? `Sell for $${fmt(picked.buyback)}` : 'Select a vehicle'}
             </button>
           </footer>

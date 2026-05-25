@@ -1,4 +1,8 @@
 import { useEffect, useState } from 'react';
+import {
+  FaChartLine, FaReceipt, FaSackDollar, FaFileInvoiceDollar, FaCarBurst, FaClock,
+} from 'react-icons/fa6';
+import type { IconType } from 'react-icons';
 import { useMgmt } from '../ManagementMenu';
 import { fetchNui } from '@/utils/fetchNui';
 import type { MgmtDashboardMetrics } from '@/types';
@@ -33,19 +37,30 @@ export default function Dashboard() {
 
   return (
     <div className="flex flex-col gap-5 pt-2">
+      <div className="ox-section-head">
+        <span className="ox-section-icon"><FaChartLine size={12} /></span>
+        Performance overview
+        <span className="ox-section-sub">All-time totals + today's deltas</span>
+      </div>
+
       {/* Top row: 4 KPI cards */}
       <div className="grid grid-cols-4 gap-3">
-        <Kpi label="Total Sales" value={fmt(data.totalSales)} hint={`${fmt(data.salesToday)} today`} />
-        <Kpi label="Total Revenue" value={`$${fmt(data.totalRevenue)}`} hint={`$${fmt(data.revenueToday)} today`} />
-        <Kpi label="Active Loans" value={fmt(data.activeLoans)} hint={`$${fmt(data.outstandingDebt)} owed`} />
-        <Kpi label="Repossessions" value={fmt(data.repossessed)} hint="all-time" warn={data.repossessed > 0} />
+        <Kpi icon={FaReceipt}              label="Total Sales"   value={fmt(data.totalSales)}        hint={`${fmt(data.salesToday)} today`} />
+        <Kpi icon={FaSackDollar}           label="Total Revenue" value={`$${fmt(data.totalRevenue)}`} hint={`$${fmt(data.revenueToday)} today`} />
+        <Kpi icon={FaFileInvoiceDollar}    label="Active Loans"  value={fmt(data.activeLoans)}       hint={`$${fmt(data.outstandingDebt)} owed`} />
+        <Kpi icon={FaCarBurst}             label="Repossessions" value={fmt(data.repossessed)}       hint="all-time" warn={data.repossessed > 0} />
+      </div>
+
+      <div className="ox-section-head">
+        <span className="ox-section-icon"><FaClock size={12} /></span>
+        Recent sales
+        <span className="ox-section-sub">{data.recentSales.length} record{data.recentSales.length === 1 ? '' : 's'}</span>
       </div>
 
       {/* Recent sales */}
       <div className="flex flex-col gap-3">
-        <span className="text-[14px] font-bold text-ox-bright">Recent sales</span>
         {data.recentSales.length === 0 && (
-          <span className="text-[13px] text-ox-subtle font-medium">No sales recorded yet.</span>
+          <span className="text-[13px] text-ox-subtle font-medium px-3 py-4">No sales recorded yet.</span>
         )}
         <div className="flex flex-col gap-2">
           {data.recentSales.map((s) => (
@@ -57,7 +72,9 @@ export default function Dashboard() {
               </div>
               <div className="flex flex-col min-w-0">
                 <span className="font-semibold text-ox-text truncate">{s.player_name || 'unknown'}</span>
-                <span className="text-[11px] text-ox-subtle">{s.payment_kind === 'finance' ? 'Financed' : 'Paid in Full'}</span>
+                <span className={`ox-pill ${s.payment_kind === 'finance' ? 'ox-pill-info' : 'ox-pill-muted'} self-start mt-0.5`}>
+                  {s.payment_kind === 'finance' ? 'Financed' : 'Paid in full'}
+                </span>
               </div>
               <div className="flex flex-col items-end">
                 <span className="font-mono font-bold text-ox-bright">${fmt(s.final_price)}</span>
@@ -71,15 +88,18 @@ export default function Dashboard() {
   );
 }
 
-function Kpi({ label, value, hint, warn }:
-  { label: string; value: string; hint?: string; warn?: boolean }) {
+function Kpi({ icon: Icon, label, value, hint, warn }:
+  { icon: IconType; label: string; value: string; hint?: string; warn?: boolean }) {
   return (
-    <div className="ox-card p-4 flex flex-col gap-1">
-      <span className="text-[12px] font-bold text-ox-subtle">{label}</span>
+    <div className="ox-card p-4 flex flex-col gap-1.5 relative overflow-hidden">
+      <div className="flex items-center justify-between">
+        <span className="text-[10px] font-bold uppercase tracking-[0.06em] text-ox-subtle">{label}</span>
+        <Icon size={14} className={warn ? 'text-red-300' : 'text-ox-subtle/70'} />
+      </div>
       <span className={`text-[26px] font-mono font-bold leading-none ${warn ? 'text-red-300' : 'text-ox-bright'}`}>
         {value}
       </span>
-      {hint && <span className="text-[11px] font-medium text-ox-subtle mt-1">{hint}</span>}
+      {hint && <span className="text-[11px] font-medium text-ox-subtle">{hint}</span>}
     </div>
   );
 }

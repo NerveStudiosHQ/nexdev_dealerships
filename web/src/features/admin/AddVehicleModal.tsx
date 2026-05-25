@@ -1,3 +1,4 @@
+import * as React from 'react';
 import { useMemo, useState } from 'react';
 import { fetchNui } from '@/utils/fetchNui';
 import type { AdminVehicleRow } from '@/types';
@@ -65,12 +66,19 @@ export default function AddVehicleModal({ categories, dealerships, lotCategories
     setErr('');
     if (!r.model.trim()) { setErr('Spawn code is required.'); return; }
     setBusy(true);
-    const allowlist = setEqual(selected, eligible) ? [] : selected;
-    const ok = await fetchNui<boolean>('admin:save', {
+    // "selected matches every eligible lot" → no restriction, omit the field
+    // (server treats absent as "sell everywhere"). Otherwise send an explicit
+    // allowlist — including [] which the server reads as "sells nowhere".
+    const payload: Record<string, unknown> = {
       ...r,
       model: r.model.trim().toLowerCase(),
-      dealerships: allowlist,
-    });
+    };
+    if (setEqual(selected, eligible)) {
+      delete payload.dealerships;
+    } else {
+      payload.dealerships = selected;
+    }
+    const ok = await fetchNui<boolean>('admin:save', payload);
     setBusy(false);
     if (ok) await onSaved(); else setErr('Save failed.');
   };
@@ -117,15 +125,15 @@ export default function AddVehicleModal({ categories, dealerships, lotCategories
         </div>
       </Field>
 
-      {err && <span className="text-[12px] font-bold text-red-300">{err}</span>}
+      {err && <span className="text-[12px] font-bold text-red-300 animate-fade-in">{err}</span>}
 
       <div className="flex justify-end gap-2 pt-1">
         <button type="button" onClick={onClose}
-                className="px-3 py-2 rounded-md text-[13px] font-bold text-ox-text border border-white/15 hover:border-white/40 transition-colors">
+                className="ox-btn">
           Cancel
         </button>
         <button type="button" disabled={busy} onClick={onSave}
-                className="px-4 py-2 rounded-md text-[13px] font-bold bg-blue-500 hover:bg-blue-400 text-white transition-colors">
+                className="ox-btn-blue">
           {busy ? 'Saving…' : 'Save'}
         </button>
       </div>
@@ -159,16 +167,32 @@ function ChipTri({ label, active, disabled, onClick }:
 // ---------------------------------------------------------------------------
 export function Modal({ onClose, title, children, wide }:
   { onClose: () => void; title: string; children: React.ReactNode; wide?: boolean }) {
+  // ESC closes the modal — keeps the modal mass equivalent to other panels
+  // in the app (Finance, Management, Dealership browse all bind ESC).
+  React.useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
   return (
     <div className="absolute inset-0 z-30 flex items-center justify-center animate-fade-in"
-         style={{ background: 'rgba(0,0,0,0.7)' }}>
-      <div className={`ox-panel p-5 flex flex-col gap-4 max-h-[88vh] overflow-y-auto ${wide ? 'w-[520px]' : 'w-[420px]'}`}>
-        <div className="flex items-center justify-between">
-          <span className="text-[16px] font-bold text-ox-bright">{title}</span>
-          <button type="button" onClick={onClose}
-                  className="text-[20px] font-bold text-ox-subtle hover:text-ox-bright transition-colors leading-none">×</button>
+         style={{ background: 'rgba(0,0,0,0.72)' }}
+         onClick={onClose}>
+      <div className={`ox-panel flex flex-col max-h-[88vh] animate-scale-in ${wide ? 'w-[560px]' : 'w-[440px]'} max-w-[92vw]`}
+           onClick={(e) => e.stopPropagation()}>
+        {/* Sticky header so the title stays visible while the body scrolls. */}
+        <div className="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-white/10">
+          <span className="text-[15px] font-bold text-ox-bright tracking-tight truncate">{title}</span>
+          <button type="button" onClick={onClose} aria-label="Close"
+                  className="w-7 h-7 rounded-md flex items-center justify-center text-ox-subtle hover:text-ox-bright hover:bg-white/10 transition-colors text-[18px] font-bold leading-none">
+            ×
+          </button>
         </div>
-        {children}
+        {/* Body */}
+        <div className="flex flex-col gap-3.5 px-5 py-4 overflow-y-auto">
+          {children}
+        </div>
       </div>
     </div>
   );
@@ -177,10 +201,10 @@ export function Modal({ onClose, title, children, wide }:
 export function Field({ label, hint, children }:
   { label: string; hint?: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-1">
-      <span className="text-[12px] font-bold text-ox-subtle">{label}</span>
+    <div className="flex flex-col gap-1.5">
+      <span className="ox-label">{label}</span>
       {children}
-      {hint && <span className="text-[10px] font-medium text-ox-subtle leading-snug">{hint}</span>}
+      {hint && <span className="text-[10px] font-medium text-ox-subtle/80 leading-snug">{hint}</span>}
     </div>
   );
 }
@@ -190,7 +214,7 @@ export function Text({ value, onChange, placeholder, mono }:
   return (
     <input type="text" value={value} placeholder={placeholder}
            onChange={(e) => onChange(e.target.value)}
-           className={`bg-black border border-white/15 rounded-md px-3 py-2 text-[13px] font-semibold text-ox-bright outline-none focus:border-white/40 ${mono ? 'font-mono font-bold' : ''}`} />
+           className={`ox-input-slim ${mono ? 'font-mono font-bold' : ''}`} />
   );
 }
 
@@ -199,7 +223,7 @@ export function Number({ value, onChange }:
   return (
     <input type="number" min={0} value={value}
            onChange={(e) => onChange(parseInt(e.target.value, 10) || 0)}
-           className="bg-black border border-white/15 rounded-md px-3 py-2 text-[13px] font-mono font-bold text-ox-bright tabular-nums outline-none focus:border-white/40" />
+           className="ox-input-slim font-mono font-bold tabular-nums" />
   );
 }
 

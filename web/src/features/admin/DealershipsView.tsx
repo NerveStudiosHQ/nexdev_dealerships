@@ -106,12 +106,12 @@ export default function DealershipsView({ onBack }: Props) {
             <col style={{ width: '110px' }} /> {/* Manage / Erase */}
           </colgroup>
           <thead>
-            <tr className="border-b border-white/10 text-[11px] font-bold text-ox-subtle">
+            <tr className="border-b border-dashed border-white/10 text-[10px] font-bold uppercase tracking-[0.08em] text-ox-subtle/80">
               <th className="text-left px-3 py-2">ID</th>
               <th className="text-left px-3 py-2">Type</th>
               <th className="text-left px-3 py-2">Name</th>
               <th className="text-left px-3 py-2">Owner</th>
-              <th className="text-left px-3 py-2">Bank Balance</th>
+              <th className="text-left px-3 py-2">Bank balance</th>
               <th className="text-left px-3 py-2">Status</th>
               <th />
               <th />
@@ -141,12 +141,12 @@ export default function DealershipsView({ onBack }: Props) {
                 </td>
                 <td className="px-3 py-2.5 truncate">
                   {r.status === 'active' ? (
-                    <span className="inline-flex items-center gap-1.5 text-emerald-300 font-bold">
-                      <FaCheck size={11} /> Active
+                    <span className="ox-pill ox-pill-success">
+                      <FaCheck size={9} /> Active
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1.5 text-amber-300 font-bold">
-                      <FaXmark size={11} /> Removed
+                    <span className="ox-pill ox-pill-warn">
+                      <FaXmark size={9} /> Removed
                     </span>
                   )}
                 </td>
@@ -175,7 +175,7 @@ export default function DealershipsView({ onBack }: Props) {
                   {r.status === 'active' && (
                     <button type="button"
                             onClick={() => fetchNui<boolean>('admin:openManagement', { key: r.key })}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold bg-blue-500 hover:bg-blue-400 text-white transition-colors whitespace-nowrap">
+                            className="ox-btn-blue !px-2.5 !py-1 !text-[11px]">
                       <FaWrench size={10} /> Manage
                     </button>
                   )}
