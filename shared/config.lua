@@ -45,7 +45,7 @@ Config.TextUI = {
     Key      = 38,          -- E
     KeyLabel = '[E]',
     Distance = 2.0,         -- proximity to show the hint
-    Position = 'top-center' -- ox_lib only
+    Position = 'right-center' -- ox_lib only: top-center | right-center | left-center | bottom-center
 }
 
 -- ───────────────────────────────────────────────────────────────────────────
