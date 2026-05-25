@@ -83,9 +83,10 @@ export default function FinanceMenu() {
       <div className="absolute inset-0 pointer-events-none animate-fade-in"
            style={{ background: 'radial-gradient(70% 90% at 50% 50%, rgba(11,17,26,0) 0%, rgba(0,0,0,0.86) 100%)' }} />
 
-      {/* Center column */}
-      <section className="absolute left-1/2 top-[6vh] bottom-[6vh] -translate-x-1/2 w-[34vw] min-w-[480px]">
-        <div className="ox-panel h-full flex flex-col px-8 py-8 gap-5 overflow-hidden">
+      {/* Center column — sized to content; the inner scroller caps its own height
+          so the panel only grows when there are more loans to show. */}
+      <section className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[34vw] min-w-[480px]">
+        <div className="ox-panel flex flex-col px-8 py-7 gap-5 w-full">
           {/* Header */}
           <header className="flex items-start justify-between gap-3">
             <div className="flex flex-col gap-2">
@@ -119,8 +120,9 @@ export default function FinanceMenu() {
 
           <div className="ox-divider" />
 
-          {/* Body */}
-          <div className="flex-1 min-h-0 overflow-y-auto pr-1 -mr-1 flex flex-col gap-4">
+          {/* Body — grows with content; caps at ~62vh so many loans scroll
+              while the panel itself stays compact for short lists. */}
+          <div className="overflow-y-auto pr-1 -mr-1 flex flex-col gap-4 max-h-[62vh]">
             {data.enabled === false && (
               <div className="text-[15px] text-ox-subtle font-semibold">
                 {locales.finance_disabled || 'Vehicle financing is disabled on this server.'}
