@@ -2,8 +2,9 @@ fx_version 'cerulean'
 game 'gta5'
 lua54 'yes'
 
+name 'nex_dealerships'
 author 'NEX Development | Donk'
-description 'nex_dealerships - Multi-framework vehicle dealership (ESX / QBCore / Qbox) with React + Tailwind UI'
+description 'Multi-framework vehicle dealership (ESX / QBCore / Qbox) with React + Tailwind UI'
 version '1.0.0'
 
 ui_page 'web/build/index.html'
