@@ -8,11 +8,11 @@ import type { Vehicle } from '@/types';
 // and CEF supports webp natively.
 const REMOTE = (model: string) =>
   `https://docs.fivem.net/vehicles/${model}.webp`;
-// Bundled per-category fallbacks — every category PNG exists in /web/build/.
+// Bundled per-category fallbacks — every category PNG ships under /web/build/public/.
 const CATEGORY_IMG = (category?: string | null) =>
-  category ? `${category}.png` : 'error.png';
+  category ? `public/${category}.png` : 'public/error.png';
 // Final emergency fallback if even the category PNG is missing.
-const ERROR_IMG = 'error.png';
+const ERROR_IMG = 'public/error.png';
 
 interface Props {
   vehicle: Vehicle;
