@@ -54,6 +54,7 @@ server_scripts {
     'server/directsales.lua',
     'server/server.lua',
     'server/schema.lua',
+    'server/version_check.lua',
 }
 
 files {
