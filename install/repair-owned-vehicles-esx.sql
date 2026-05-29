@@ -1,37 +1,44 @@
 -- ─────────────────────────────────────────────────────────────────────────
 -- nex_dealerships — repair owned_vehicles.vehicle (ESX)
 --
--- Symptom: ZSX_Garages prints, on every garage refresh:
---   "[ZSX_Garages] Skipping vehicle with plate [....] owner [....] —
---    `vehicle` column is NULL, empty, or malformed JSON."
+-- Symptoms (both are the SAME underlying problem — a row whose `vehicle`
+-- value is not parseable JSON):
 --
--- Confirmed cause (verified against a full table dump): a handful of rows
--- have a stray double-quote glued to BOTH ends of an otherwise-valid object:
+--   Older ZSX:  "[ZSX_Garages] Skipping vehicle with plate [..] — `vehicle`
+--                column is NULL, empty, or malformed JSON."   (skips the row)
 --
---     "{"modArchCover":-1,...,"model":-186537451,...}"      <-- broken
---      ^                                              ^
+--   ZSX 1.4b:   "SCRIPT ERROR: data/convert/vehicles:9: attempt to index a
+--                nil value (local 'vehicleData')"             (hard crash; the
+--                new build dropped the nil-guard, so one bad row aborts the
+--                whole player's garage list in PreparePlayerList)
 --
--- The inner quotes are NOT escaped, so it is genuinely unparseable JSON and
--- json.decode() returns nil -> the garage skips the row. The stock write
--- paths (nex_dealerships AND ZSX) store clean JSON; these rows are historical
--- corruption, not an ongoing write bug.
+-- The bad rows have a stray double-quote glued to BOTH ends of an otherwise
+-- valid object:  "{"model":-186537451,...}"  . nex_dealerships and ZSX both
+-- store clean single-encoded JSON; these are historical corruption.
 --
--- This script strips exactly one wrapping quote from each end, and ONLY for
--- rows that become valid JSON afterwards — so it is safe and idempotent.
--- BACK UP the table first:  CREATE TABLE owned_vehicles_bak AS SELECT * FROM owned_vehicles;
+-- Run STEP 1, then the STEP 2 fixes, then STEP 1 again to confirm 0 remain.
+-- BACK UP first:  CREATE TABLE owned_vehicles_bak AS SELECT * FROM owned_vehicles;
 -- ─────────────────────────────────────────────────────────────────────────
 
 
--- STEP 1 — Preview the affected rows (expected: the plates ZSX is skipping).
-SELECT `plate`, `owner`, LEFT(`vehicle`, 40) AS head
+-- ── STEP 1 — List every row ZSX cannot parse, with why ──────────────────────
+SELECT `plate`, `owner`,
+       CASE
+         WHEN `vehicle` IS NULL            THEN 'NULL'
+         WHEN `vehicle` = ''               THEN 'EMPTY'
+         WHEN JSON_VALID(`vehicle`) = 0    THEN 'INVALID (e.g. stray-quote wrap)'
+         WHEN JSON_TYPE(`vehicle`) = 'STRING' THEN 'DOUBLE-ENCODED (escaped)'
+         ELSE 'ok'
+       END                                AS problem,
+       LEFT(`vehicle`, 40)                AS head
 FROM   `owned_vehicles`
-WHERE  LEFT(`vehicle`, 2) = '"{'
-  AND  RIGHT(`vehicle`, 2) = '}"';
+WHERE  `vehicle` IS NULL OR `vehicle` = ''
+   OR  JSON_VALID(`vehicle`) = 0
+   OR  JSON_TYPE(`vehicle`) = 'STRING';
 
 
--- STEP 2 — Repair: remove the leading and trailing quote. The JSON_VALID
--- guard means a row is only touched when the unwrapped result is valid JSON,
--- so correctly-stored rows and unrecoverable rows are left untouched.
+-- ── STEP 2a — Fix stray-quote-wrapped objects:  "{...}"  ->  {...} ──────────
+-- Strips one quote from each end, ONLY when the result is valid JSON.
 UPDATE `owned_vehicles`
 SET    `vehicle` = SUBSTRING(`vehicle`, 2, CHAR_LENGTH(`vehicle`) - 2)
 WHERE  LEFT(`vehicle`, 2)  = '"{'
@@ -39,8 +46,19 @@ WHERE  LEFT(`vehicle`, 2)  = '"{'
   AND  JSON_VALID(SUBSTRING(`vehicle`, 2, CHAR_LENGTH(`vehicle`) - 2)) = 1;
 
 
--- STEP 3 — Verify nothing malformed remains.
-SELECT COUNT(*) AS still_broken
-FROM   `owned_vehicles`
-WHERE  `vehicle` IS NULL OR `vehicle` = '' OR JSON_VALID(`vehicle`) = 0;
--- Expect 0. Then restart ZSX_Garages (or have the player reopen the garage).
+-- ── STEP 2b — Fix properly double-encoded strings:  "{\"...\"}"  ->  {...} ──
+-- Peels exactly one JSON-string layer. No-op if you have none of these.
+UPDATE `owned_vehicles`
+SET    `vehicle` = JSON_UNQUOTE(`vehicle`)
+WHERE  JSON_VALID(`vehicle`) = 1
+  AND  JSON_TYPE(`vehicle`) = 'STRING'
+  AND  JSON_VALID(JSON_UNQUOTE(`vehicle`)) = 1;
+
+
+-- ── STEP 3 — Re-run STEP 1. Anything STILL listed is NULL/empty/truncated ───
+-- and unrecoverable (the model lived inside the broken blob), so ZSX 1.4b will
+-- keep crashing on it. Review the list, then delete only what you accept losing:
+-- DELETE FROM `owned_vehicles`
+--  WHERE `vehicle` IS NULL OR `vehicle` = '' OR JSON_VALID(`vehicle`) = 0;
+
+-- Then restart ZSX_Garages (or have the player reconnect / reopen the garage).
