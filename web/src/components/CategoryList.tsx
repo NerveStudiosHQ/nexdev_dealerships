@@ -23,10 +23,12 @@ export default function CategoryList() {
   if (!categories.length) return null;
 
   return (
-    <div className="overflow-x-auto -mx-1 px-1 scrollbar-hide">
+    <div className="px-0.5">
+      {/* Wrap to multiple rows so every category stays visible/clickable —
+          a single horizontal-scroll row hid the ones past the panel edge. */}
       <motion.div
         key={categories.join('|')}
-        className="flex gap-1.5 w-max pb-2"
+        className="flex flex-wrap gap-1.5"
         variants={staggerContainer(0.03, 0.02)}
         initial="hidden"
         animate="show"

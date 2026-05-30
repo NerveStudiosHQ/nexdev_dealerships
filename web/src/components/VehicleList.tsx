@@ -20,10 +20,22 @@ export default function VehicleList() {
   // Skip the first activeVehicle effect so opening the menu doesn't yank the
   // list down to whatever the default selection happens to be.
   const skipInitialScroll = useRef(true);
+  // Track the category so we can tell a user "click a car" apart from a
+  // "switch category" — the latter must NOT chase the default selection.
+  const prevCategory = useRef(activeCategory);
 
-  // Scroll the active card into view whenever the user picks a new one.
+  // Scroll the active card into view whenever the user picks a new one — but
+  // when the category changes, start at the top instead. The default selection
+  // for a category (first by name) usually sits mid-way down the price-sorted
+  // list, so scrolling to it made the whole list jump down on every toggle.
   useEffect(() => {
     if (!activeVehicle) return;
+    if (prevCategory.current !== activeCategory) {
+      prevCategory.current = activeCategory;
+      skipInitialScroll.current = false;
+      containerRef.current?.scrollTo({ top: 0 });
+      return;
+    }
     if (skipInitialScroll.current) {
       skipInitialScroll.current = false;
       return;
@@ -32,7 +44,7 @@ export default function VehicleList() {
     if (node) {
       node.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
-  }, [activeVehicle]);
+  }, [activeVehicle, activeCategory]);
 
   if (!visible.length) {
     return (
