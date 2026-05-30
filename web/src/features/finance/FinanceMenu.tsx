@@ -11,6 +11,7 @@ import {
 } from 'react-icons/fa6';
 import { useMenu } from '@/store/MenuContext';
 import { fetchNui } from '@/utils/fetchNui';
+import Aurora from '@/components/Aurora';
 import type { FinanceListResponse, Loan, PaymentType } from '@/types';
 
 const formatPrice = (n: number) =>
@@ -82,9 +83,8 @@ export default function FinanceMenu() {
 
   return (
     <main className={`w-screen h-screen relative font-sans text-ox-text overflow-hidden ${financeClosing ? 'animate-fade-out' : 'animate-fade-in'}`}>
-      {/* Backdrop */}
-      <div className="absolute inset-0 pointer-events-none animate-fade-in"
-           style={{ background: 'radial-gradient(70% 90% at 50% 50%, rgba(11,17,26,0) 0%, rgba(0,0,0,0.86) 100%)' }} />
+      {/* Living backdrop */}
+      <Aurora variant="center" />
 
       {/* Center column — sized to content; the inner scroller caps its own height
           so the panel only grows when there are more loans to show. */}
@@ -201,7 +201,7 @@ function LoanCard({ loan, serverNow, busy, onPayNext, onPayInFull, locales }: Lo
 
   return (
     <div className="ox-card p-4 flex flex-col gap-3 relative overflow-hidden"
-         style={{ borderLeft: overdue ? '3px solid rgba(239, 68, 68, 0.65)' : '3px solid rgba(255,255,255,0.18)' }}>
+         style={{ borderLeft: overdue ? '3px solid rgba(239, 68, 68, 0.65)' : '3px solid rgb(var(--nex-accent-rgb) / 0.30)' }}>
       {overdue && (
         <span aria-hidden
               className="pointer-events-none absolute -right-10 -top-10 w-40 h-40 rounded-full opacity-20"

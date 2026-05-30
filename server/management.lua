@@ -749,6 +749,7 @@ function NexManagement.OpenForAdmin(src, key)
         items       = { { key = key, name = (d.Blip and d.Blip.Name) or key } },
         tabs        = {},
         selectedKey = key,
+        fromAdmin   = true,   -- lets the UI show a "Back" button that returns to admin
     })
 end
 

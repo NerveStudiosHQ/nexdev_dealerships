@@ -4,7 +4,9 @@
  * data already in the store; no extra NUI calls.
  */
 import { useMemo } from 'react';
+import { motion } from 'framer-motion';
 import { useMenu } from '@/store/MenuContext';
+import { useCountUp } from '@/utils/motion';
 import { domainFor, nounFor } from '@/utils/vehicleType';
 
 const overallScore = (s: { speed: number; acceleration: number; handling: number; braking: number; traction: number }) =>
@@ -23,6 +25,7 @@ const capFirst = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : ''
 export default function VehicleSummary() {
   const { activeVehicle, vehicleData, vehicles } = useMenu();
   const score = useMemo(() => overallScore(vehicleData), [vehicleData]);
+  const animatedScore = useCountUp(score, 700);
 
   const placeholderNoun = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -45,7 +48,13 @@ export default function VehicleSummary() {
   }
 
   return (
-    <div className="flex flex-col gap-1 min-w-0">
+    <motion.div
+      key={activeVehicle.model}
+      className="flex flex-col gap-1 min-w-0"
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+    >
       <span className="text-[11px] font-mono font-semibold text-ox-subtle tracking-normal uppercase">
         {activeVehicle.brand || 'Generic'}
       </span>
@@ -55,9 +64,9 @@ export default function VehicleSummary() {
       <span className="text-[11px] font-mono font-medium text-ox-text tracking-normal">
         {capFirst(activeVehicle.category)}
         <span className="text-ox-subtle"> · </span>
-        Rating <span className="text-ox-bright font-bold">{score}</span>
+        Rating <span className="text-ox-bright font-bold tabular-nums">{animatedScore}</span>
         <span className="text-ox-subtle"> · {ratingFor(score)}</span>
       </span>
-    </div>
+    </motion.div>
   );
 }

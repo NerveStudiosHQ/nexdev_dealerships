@@ -8,8 +8,11 @@
  * Each sub-view has its own back arrow that returns here.
  */
 import { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
 import { FaCar, FaDollarSign, FaXmark } from 'react-icons/fa6';
 import { useMenu } from '@/store/MenuContext';
+import { useTilt } from '@/utils/motion';
+import Aurora from '@/components/Aurora';
 import VehiclesView from './VehiclesView';
 import DealershipsView from './DealershipsView';
 
@@ -40,15 +43,13 @@ export default function AdminPanel() {
     <main className={`w-screen h-screen relative font-sans text-ox-text overflow-hidden ${
       adminClosing ? 'animate-fade-out' : 'animate-fade-in'
     }`}>
-      <div className="absolute inset-0 pointer-events-none"
-           style={{ background: 'radial-gradient(70% 90% at 50% 50%, rgba(11,17,26,0) 0%, rgba(0,0,0,0.86) 100%)' }} />
+      <Aurora variant="center" />
 
       {view === 'landing' && (
         <section className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[460px] animate-fade-in">
           <div className="ox-panel flex flex-col animate-scale-in">
             <div className="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-white/10">
               <div className="flex flex-col">
-                <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-ox-subtle">nex_dealerships</span>
                 <span className="text-[15px] font-bold text-ox-bright tracking-tight">Admin Panel</span>
               </div>
               <button type="button" onClick={closeAdmin}
@@ -83,15 +84,21 @@ interface LandingCardProps {
   onClick: () => void;
 }
 function LandingCard({ label, desc, icon, onClick }: LandingCardProps) {
+  const tilt = useTilt(10);
   return (
-    <button type="button" onClick={onClick}
-            className="ox-card flex flex-col items-center justify-center gap-2 px-4 py-7 hover:border-white/30 transition-colors">
+    <motion.button
+      type="button"
+      onClick={onClick}
+      whileTap={{ scale: 0.97 }}
+      {...tilt.handlers}
+      style={tilt.style}
+      className="ox-card flex flex-col items-center justify-center gap-2 px-4 py-7">
       <span className="w-12 h-12 rounded-[12px] bg-white/10 border border-white/15 flex items-center justify-center text-ox-bright">
         {icon}
       </span>
       <span className="text-[14px] font-bold text-ox-bright">{label}</span>
       {desc && <span className="text-[10px] font-medium uppercase tracking-[0.06em] text-ox-subtle">{desc}</span>}
-    </button>
+    </motion.button>
   );
 }
 

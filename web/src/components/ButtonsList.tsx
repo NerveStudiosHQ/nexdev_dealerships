@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { FaCreditCard, FaKey, FaMoneyBill1, FaXmark } from 'react-icons/fa6';
 import { useMenu } from '@/store/MenuContext';
 import { fetchNui } from '@/utils/fetchNui';
 import { domainFor, testDriveLabel } from '@/utils/vehicleType';
+import { useCountUp, overlayFade, dialogPop } from '@/utils/motion';
 import type { PaymentType } from '@/types';
 
 const formatPrice = (n: number) =>
@@ -33,6 +35,7 @@ export default function ButtonsList() {
   useEffect(() => { setMode('idle'); }, [activeVehicle?.model]);
 
   const price     = activeVehicle?.price ?? 0;
+  const animatedPrice = useCountUp(price, 650);
   const domain    = domainFor(activeVehicle?.category);
   const testLabel = testDriveLabel(domain, locales);
 
@@ -80,8 +83,8 @@ export default function ButtonsList() {
         <span className="text-[10px] tracking-[0.08em] text-ox-subtle font-bold uppercase">
           {locales.total_price || 'Total price'}
         </span>
-        <span className="text-[26px] font-mono font-bold text-ox-bright leading-none">
-          ${formatPrice(price)}
+        <span className="text-[26px] font-mono font-bold text-ox-bright leading-none tabular-nums">
+          ${formatPrice(animatedPrice)}
         </span>
       </div>
 
@@ -110,45 +113,48 @@ export default function ButtonsList() {
         </div>
       )}
 
-      {/* Pay-in-Full modal — centered overlay */}
-      {mode === 'full' && activeVehicle && (
-        <PurchaseModal
-          title={locales.pay_full || 'Pay in Full'}
-          subtitle={`${activeVehicle.brand && activeVehicle.brand !== 'Generic' ? activeVehicle.brand + ' ' : ''}${activeVehicle.name || activeVehicle.model}`}
-          rows={[
-            { label: 'Vehicle price', value: `$${formatPrice(price)}` },
-          ]}
-          onCancel={() => setMode('idle')}
-          onConfirm={onConfirmFull}
-          confirmLabel={`${locales.pay_full || 'Pay in Full'} — $${formatPrice(price)}`}
-          account={account}
-          setAccount={setAccount}
-          payMethods={financeConfig?.payMethods}
-        />
-      )}
+      {/* Pay-in-Full + Finance modals — centered overlay, fade/scale in & out */}
+      <AnimatePresence>
+        {mode === 'full' && activeVehicle && (
+          <PurchaseModal
+            key="pm-full"
+            title={locales.pay_full || 'Pay in Full'}
+            subtitle={`${activeVehicle.brand && activeVehicle.brand !== 'Generic' ? activeVehicle.brand + ' ' : ''}${activeVehicle.name || activeVehicle.model}`}
+            rows={[
+              { label: 'Vehicle price', value: `$${formatPrice(price)}` },
+            ]}
+            onCancel={() => setMode('idle')}
+            onConfirm={onConfirmFull}
+            confirmLabel={`${locales.pay_full || 'Pay in Full'} — $${formatPrice(price)}`}
+            account={account}
+            setAccount={setAccount}
+            payMethods={financeConfig?.payMethods}
+          />
+        )}
 
-      {/* Finance modal — centered overlay */}
-      {mode === 'finance' && financeConfig?.enabled && activeVehicle && (
-        <PurchaseModal
-          title={locales.finance || 'Finance'}
-          subtitle={`${activeVehicle.brand && activeVehicle.brand !== 'Generic' ? activeVehicle.brand + ' ' : ''}${activeVehicle.name || activeVehicle.model}`}
-          rows={[
-            { label: 'Down payment',     value: `$${formatPrice(plan.dp)}`, hint: `${financeConfig.downPaymentPercent ?? 20}% upfront` },
-            { label: 'Interest rate',    value: `${financeConfig.interestPercent ?? 10}%` },
-            { label: 'Per payment',      value: `$${formatPrice(plan.perPayment)}`, hint: financeConfig.intervalLabel },
-            { label: 'Total over term',  value: `$${formatPrice(plan.dp + plan.totalWithInterest)}`, accent: true },
-          ]}
-          onCancel={() => setMode('idle')}
-          onConfirm={onConfirmFinance}
-          confirmLabel={`Finance — $${formatPrice(plan.dp)} now`}
-          account={account}
-          setAccount={setAccount}
-          payMethods={financeConfig.payMethods}
-          term={term}
-          setTerm={setTerm}
-          terms={financeConfig.terms}
-        />
-      )}
+        {mode === 'finance' && financeConfig?.enabled && activeVehicle && (
+          <PurchaseModal
+            key="pm-finance"
+            title={locales.finance || 'Finance'}
+            subtitle={`${activeVehicle.brand && activeVehicle.brand !== 'Generic' ? activeVehicle.brand + ' ' : ''}${activeVehicle.name || activeVehicle.model}`}
+            rows={[
+              { label: 'Down payment',     value: `$${formatPrice(plan.dp)}`, hint: `${financeConfig.downPaymentPercent ?? 20}% upfront` },
+              { label: 'Interest rate',    value: `${financeConfig.interestPercent ?? 10}%` },
+              { label: 'Per payment',      value: `$${formatPrice(plan.perPayment)}`, hint: financeConfig.intervalLabel },
+              { label: 'Total over term',  value: `$${formatPrice(plan.dp + plan.totalWithInterest)}`, accent: true },
+            ]}
+            onCancel={() => setMode('idle')}
+            onConfirm={onConfirmFinance}
+            confirmLabel={`Finance — $${formatPrice(plan.dp)} now`}
+            account={account}
+            setAccount={setAccount}
+            payMethods={financeConfig.payMethods}
+            term={term}
+            setTerm={setTerm}
+            terms={financeConfig.terms}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }
@@ -188,11 +194,13 @@ function PurchaseModal(p: PurchaseModalProps) {
     : (['bank', 'cash'] as PaymentType[]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center animate-fade-in"
+    <motion.div className="fixed inset-0 z-50 flex items-center justify-center"
          style={{ background: 'rgba(0,0,0,0.72)' }}
-         onClick={p.onCancel}>
-      <div className="ox-panel w-[460px] max-w-[92vw] flex flex-col gap-4 px-6 py-5 animate-scale-in"
-           onClick={(e) => e.stopPropagation()}>
+         onClick={p.onCancel}
+         {...overlayFade}>
+      <motion.div className="ox-panel w-[460px] max-w-[92vw] flex flex-col gap-4 px-6 py-5"
+           onClick={(e) => e.stopPropagation()}
+           {...dialogPop}>
         {/* Header */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex flex-col min-w-0">
@@ -221,7 +229,7 @@ function PurchaseModal(p: PurchaseModalProps) {
                   onClick={() => p.setTerm!(t)}
                   className={`px-2 py-2 rounded-md text-[13px] font-bold border transition-colors ${
                     p.term === t
-                      ? 'bg-ox-bright text-ox-bg border-white'
+                      ? 'bg-ox-bright text-accent-fg border-white'
                       : 'bg-transparent text-ox-text border-white/15 hover:border-white/40'
                   }`}>
                   {t}
@@ -283,8 +291,8 @@ function PurchaseModal(p: PurchaseModalProps) {
             {p.confirmLabel}
           </button>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }
 

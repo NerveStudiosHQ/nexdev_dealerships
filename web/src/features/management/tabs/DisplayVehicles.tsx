@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useMgmt } from '../ManagementMenu';
 import { fetchNui } from '@/utils/fetchNui';
+import { overlayFade, dialogPop } from '@/utils/motion';
 import type { MgmtDisplayEntry } from '@/types';
 
 const fmtCoord = (n: number) => Number(n).toFixed(2);
@@ -106,10 +108,11 @@ export default function DisplayVehicles() {
 
       {/* Place-in-world prompt. The Lua side hides the menu the moment we
           click Place; it reappears once the player confirms or cancels. */}
+      <AnimatePresence>
       {placing && (
-        <div className="absolute inset-0 z-20 flex items-center justify-center"
-             style={{ background: 'rgba(0,0,0,0.6)' }}>
-          <div className="ox-panel p-5 w-[440px] flex flex-col gap-4">
+        <motion.div key="dv-place" className="absolute inset-0 z-20 flex items-center justify-center"
+             style={{ background: 'rgba(0,0,0,0.6)' }} {...overlayFade}>
+          <motion.div className="ox-panel p-5 w-[440px] flex flex-col gap-4" {...dialogPop}>
             <div className="flex items-center justify-between">
               <span className="text-[16px] font-bold text-ox-bright">
                 {placing.mode === 'reposition' ? 'Reposition display vehicle' : 'Place display vehicle'}
@@ -151,15 +154,17 @@ export default function DisplayVehicles() {
                 {placeBusy ? 'Placing…' : 'Place'}
               </button>
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
+      </AnimatePresence>
 
       {/* Editor modal */}
+      <AnimatePresence>
       {editing && (
-        <div className="absolute inset-0 z-20 flex items-center justify-center"
-             style={{ background: 'rgba(0,0,0,0.6)' }}>
-          <div className="ox-panel p-5 w-[440px] flex flex-col gap-4">
+        <motion.div key="dv-edit" className="absolute inset-0 z-20 flex items-center justify-center"
+             style={{ background: 'rgba(0,0,0,0.6)' }} {...overlayFade}>
+          <motion.div className="ox-panel p-5 w-[440px] flex flex-col gap-4" {...dialogPop}>
             <div className="flex items-center justify-between">
               <span className="text-[16px] font-bold text-ox-bright">
                 {editing.index === -1 ? 'Add display vehicle' : 'Edit display vehicle'}
@@ -203,9 +208,10 @@ export default function DisplayVehicles() {
                 {editing.index === -1 ? 'Add' : 'Save'}
               </button>
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
+      </AnimatePresence>
     </div>
   );
 }

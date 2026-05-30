@@ -10,10 +10,16 @@ local function reply(cb, value)
 end
 
 RegisterNUICallback('loaded', function(_, cb)
-    -- App.vue's onMounted hook hits this once Vue is ready.
+    -- App's onMount hook hits this once the UI is ready.
     if Locales and Locales[Locale] then
         SendNUIMessage({ action = 'setLocales', locales = Locales[Locale] })
     end
+    -- Push the configured accent so the whole UI recolors from one value. The
+    -- CSS variable is global, so setting it here covers every menu/dialog.
+    SendNUIMessage({
+        action = 'setTheme',
+        accent = (Config.Theme and Config.Theme.AccentColor) or '#FFFFFF',
+    })
     reply(cb, true)
 end)
 

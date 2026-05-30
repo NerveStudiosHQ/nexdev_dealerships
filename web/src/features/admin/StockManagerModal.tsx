@@ -100,7 +100,7 @@ export default function StockManagerModal({ dealership, onClose }: Props) {
 
       {data && (
         <>
-          <div className="text-[12px] font-medium text-blue-200 bg-blue-500/10 border border-blue-400/30 rounded-md px-3 py-2 leading-snug">
+          <div className="text-[12px] font-medium text-ox-subtle bg-white/5 border border-white/10 rounded-md px-3 py-2 leading-snug">
             Admin override for <span className="font-mono font-bold">{dealership.key}</span>. Changing the quantity
             here is immediate and bypasses the restock cost. Use <b>Seed catalog</b> to insert one stock row
             for every catalog model whose category this dealership sells.

@@ -91,6 +91,15 @@ RegisterNUICallback('closeManagement', function(_, cb)
     cb(true)
 end)
 
+-- Back button when the dashboard was opened from the admin panel: close the
+-- dashboard and reopen admin so the admin returns to where they were instead
+-- of fully exiting. (The admin:open handler re-acquires NUI focus.)
+RegisterNUICallback('management:backToAdmin', function(_, cb)
+    closeManagement()
+    TriggerEvent('nex_dealerships:admin:open', {})
+    cb(true)
+end)
+
 local function bridge(name, ...)
     return lib.callback.await('mgmt:' .. name, false, ...)
 end

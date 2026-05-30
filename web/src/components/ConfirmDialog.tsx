@@ -5,7 +5,9 @@
  * Renders nothing when `open` is false.
  */
 import { useEffect } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { FaTriangleExclamation } from 'react-icons/fa6';
+import { overlayFade, dialogPop } from '@/utils/motion';
 
 interface Props {
   open: boolean;
@@ -35,39 +37,48 @@ export default function ConfirmDialog({
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onConfirm, onCancel]);
 
-  if (!open) return null;
-
   return (
-    <div className="absolute inset-0 z-50 flex items-center justify-center animate-fade-in"
-         style={{ background: 'rgba(0,0,0,0.72)' }}
-         onClick={onCancel}>
-      <div className="ox-panel p-5 w-[420px] flex flex-col gap-4 animate-scale-in"
-           onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-start gap-3">
-          {destructive && (
-            <div className="w-10 h-10 rounded-full bg-red-500/15 border border-red-400/40 flex items-center justify-center shrink-0">
-              <FaTriangleExclamation size={18} className="text-red-300" />
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          key="confirm-overlay"
+          className="absolute inset-0 z-50 flex items-center justify-center"
+          style={{ background: 'rgba(0,0,0,0.72)' }}
+          onClick={onCancel}
+          {...overlayFade}
+        >
+          <motion.div
+            className="ox-panel nex-edge-light relative overflow-hidden p-5 w-[420px] flex flex-col gap-4"
+            onClick={(e) => e.stopPropagation()}
+            {...dialogPop}
+          >
+            <div className="flex items-start gap-3">
+              {destructive && (
+                <div className="w-10 h-10 rounded-full bg-red-500/15 border border-red-400/40 flex items-center justify-center shrink-0 shadow-glow-danger">
+                  <FaTriangleExclamation size={18} className="text-red-300" />
+                </div>
+              )}
+              <div className="flex flex-col gap-1.5 min-w-0">
+                <span className="text-[16px] font-bold text-ox-bright leading-tight">{title}</span>
+                {message && (
+                  <span className="text-[13px] text-ox-text leading-snug">{message}</span>
+                )}
+              </div>
             </div>
-          )}
-          <div className="flex flex-col gap-1.5 min-w-0">
-            <span className="text-[16px] font-bold text-ox-bright leading-tight">{title}</span>
-            {message && (
-              <span className="text-[13px] text-ox-text leading-snug">{message}</span>
-            )}
-          </div>
-        </div>
 
-        <div className="flex justify-end gap-2 pt-1">
-          <button type="button" disabled={busy} onClick={onCancel}
-                  className="ox-btn">
-            {cancelLabel}
-          </button>
-          <button type="button" disabled={busy} onClick={onConfirm}
-                  className={destructive ? 'ox-btn-danger' : 'ox-btn-blue'}>
-            {busy ? '…' : confirmLabel}
-          </button>
-        </div>
-      </div>
-    </div>
+            <div className="flex justify-end gap-2 pt-1">
+              <button type="button" disabled={busy} onClick={onCancel}
+                      className="ox-btn">
+                {cancelLabel}
+              </button>
+              <button type="button" disabled={busy} onClick={onConfirm}
+                      className={destructive ? 'ox-btn-danger' : 'ox-btn-blue'}>
+                {busy ? '…' : confirmLabel}
+              </button>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

@@ -98,7 +98,7 @@ export default function Stock() {
       </div>
 
       {!data.applies && (
-        <div className="text-[12px] font-medium text-blue-200 bg-blue-500/10 border border-blue-400/30 rounded-md px-3 py-2">
+        <div className="text-[12px] font-medium text-ox-subtle bg-white/5 border border-white/10 rounded-md px-3 py-2">
           Stock isn't enforced for this dealership (config: <code>EnforceOnPublic</code> off, or this lot is self-service).
         </div>
       )}

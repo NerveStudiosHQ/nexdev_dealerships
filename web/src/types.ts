@@ -119,6 +119,7 @@ export interface MgmtBootPayload {
   tabs: MgmtTabsConfig;
   selectedKey?: string;
   items?: MgmtDealershipListItem[];   // pre-supplied picker items (admin Manage flow)
+  fromAdmin?: boolean;                // opened via the admin "Manage" button → back returns to admin
 }
 
 export interface MgmtDealershipSnapshot {

@@ -4,6 +4,17 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ═══════════════════════════════════════════════════════════════
+   THEME ACCENT
+   Monochrome (black + one accent). The accent is driven by a CSS var so it can
+   be recolored from a server config value; --nex-accent-fg is the readable
+   on-accent text color (set from luminance at runtime via utils/theme.ts).
+   Defaults to pure white, so the stock black/white look is unchanged.
+   ═══════════════════════════════════════════════════════════════ */
+:root {
+  --nex-accent-rgb: 255 255 255;
+  --nex-accent-fg: 9 9 11;
+}
 
 /* ───────────────────────────────────────────────────────────────
    Base
@@ -51,93 +62,172 @@ input, textarea {
   -ms-user-select: text;
   user-select: text;
 }
-::selection { background: transparent; }
+/* Accent-tinted selection inside the editable fields. */
+::selection { background: rgb(var(--nex-accent-rgb) / 0.22); color: #fafafa; }
 
+/* ─── Scrollbars (accent-tinted) ─────────────────────────────── */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.10); border-radius: 6px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.18); }
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--nex-accent-rgb) / 0.14);
+  border-radius: 999px;
+  transition: background 0.15s ease;
+}
+::-webkit-scrollbar-thumb:hover { background: rgb(var(--nex-accent-rgb) / 0.28); }
+
+/* ─── Custom checkbox (accent fill + glow) ───────────────────── */
+input[type='checkbox'] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  border: 1.5px solid rgb(var(--nex-accent-rgb) / 0.20);
+  background: rgba(255,255,255,0.02);
+  position: relative;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+}
+input[type='checkbox']:hover { border-color: rgb(var(--nex-accent-rgb) / 0.5); }
+input[type='checkbox']:checked {
+  background: rgb(var(--nex-accent-rgb));
+  border-color: rgb(var(--nex-accent-rgb));
+  box-shadow: 0 0 14px -2px rgb(var(--nex-accent-rgb) / 0.6);
+}
+input[type='checkbox']:checked::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: rgb(var(--nex-accent-fg));
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='3.5,8 7,11.5 12.5,5'/></svg>") center / contain no-repeat;
+          mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='3.5,8 7,11.5 12.5,5'/></svg>") center / contain no-repeat;
+}
 
 /* ───────────────────────────────────────────────────────────────
    Component layer
    ─────────────────────────────────────────────────────────────── */
 @layer components {
-  /* Solid panels - CEF in FiveM does not honour backdrop-filter, so depth
-     comes from gradients + box shadow instead of blur. */
+  /* ─── Surfaces ──────────────────────────────────────────────
+     Faux-glass: CEF in FiveM does not honour backdrop-filter, so depth comes
+     from layered translucency + accent hairline + deep shadow, not blur. */
+  /* NB: ox-panel/ox-card are intentionally NOT position:relative — many
+     windows render `absolute inset-0` overlays inside a panel and rely on
+     anchoring to the full-screen <section>, not the panel. Components that
+     genuinely need a local positioning context add `relative` themselves. */
   .ox-panel {
-    background: linear-gradient(180deg, #141416 0%, #0f0f11 100%);
-    border: 1px solid rgba(255, 255, 255, 0.07);
+    background:
+      linear-gradient(180deg, rgba(255,255,255,0.045), rgba(255,255,255,0.012)),
+      rgba(9,9,11,0.94);
+    border: 1px solid rgb(var(--nex-accent-rgb) / 0.10);
     border-radius: 16px;
     box-shadow:
-      0 1px 0 rgba(255, 255, 255, 0.04) inset,
-      0 16px 40px -16px rgba(0, 0, 0, 0.55);
+      inset 0 1px 0 rgba(255,255,255,0.06),
+      0 30px 80px -24px rgba(0,0,0,0.90);
   }
 
   .ox-card {
-    background: linear-gradient(180deg, #1a1a1d 0%, #141416 100%);
-    border: 1px solid rgba(255, 255, 255, 0.07);
+    background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.012)), #121216;
+    border: 1px solid rgb(var(--nex-accent-rgb) / 0.07);
     border-radius: 14px;
-    transition: border-color 180ms ease, background 180ms ease, transform 180ms ease, box-shadow 180ms ease;
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+    /* NB: transform is intentionally NOT transitioned here — the pointer-tilt
+       (framer-motion) owns the transform per-frame; a CSS transition on it
+       would smear the live tilt. Only color/shadow get eased. */
+    transition: border-color 180ms ease, background-color 180ms ease,
+                box-shadow 280ms ease;
   }
+  /* Glow radii are kept TIGHT (large negative spread) so the halo hugs the card
+     and isn't sliced into a hard edge by a scroll container / overflow-hidden
+     panel. */
   .ox-card:hover {
-    background: linear-gradient(180deg, #222226 0%, #1a1a1d 100%);
-    border-color: rgba(255, 255, 255, 0.14);
+    border-color: rgb(var(--nex-accent-rgb) / 0.22);
+    box-shadow:
+      0 8px 22px -16px rgba(0,0,0,0.75),
+      0 0 0 1px rgb(var(--nex-accent-rgb) / 0.16),
+      0 0 14px -11px rgb(var(--nex-accent-rgb) / 0.28),
+      inset 0 1px 0 rgba(255,255,255,0.06);
   }
   .ox-card.is-active {
-    background: linear-gradient(135deg, #28282c 0%, #1a1a1d 100%);
-    border-color: rgba(255, 255, 255, 0.28);
+    background: linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 100%), #16161b;
+    border-color: rgb(var(--nex-accent-rgb) / 0.30);
     box-shadow:
-      0 0 0 1px rgba(255, 255, 255, 0.05) inset,
-      0 12px 40px -12px rgba(0, 0, 0, 0.6);
+      0 0 0 1px rgb(var(--nex-accent-rgb) / 0.22) inset,
+      0 10px 26px -16px rgba(0,0,0,0.70),
+      0 0 16px -12px rgb(var(--nex-accent-rgb) / 0.28);
   }
 
   .ox-btn {
     @apply px-4 py-2.5 text-[13px] font-bold transition-all duration-150 cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.018));
+    border: 1px solid rgb(var(--nex-accent-rgb) / 0.14);
     color: #ffffff;
     border-radius: 10px;
     letter-spacing: 0;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
   }
   .ox-btn:hover {
-    background: rgba(255, 255, 255, 0.12);
-    border-color: rgba(255, 255, 255, 0.28);
-    color: #ffffff;
+    background: linear-gradient(180deg, rgba(255,255,255,0.09), rgba(255,255,255,0.03));
+    border-color: rgb(var(--nex-accent-rgb) / 0.30);
+    color: rgb(var(--nex-accent-rgb));
   }
   .ox-btn:active { transform: scale(0.98); }
   .ox-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
 
+  /* Primary CTA — accent fill, on-accent text, glow + animated light sweep. */
   .ox-btn-primary {
     @apply ox-btn;
-    background: linear-gradient(180deg, #ffffff 0%, #e4e4e7 100%);
-    border-color: rgba(255, 255, 255, 0.6);
-    color: #000000;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(180deg, rgb(var(--nex-accent-rgb)), rgb(var(--nex-accent-rgb) / 0.82));
+    border-color: rgb(var(--nex-accent-rgb));
+    color: rgb(var(--nex-accent-fg));
     font-weight: 700;
-    box-shadow: 0 8px 24px -8px rgba(255, 255, 255, 0.28);
+    box-shadow:
+      0 0 0 1px rgb(var(--nex-accent-rgb) / 0.20),
+      0 8px 24px -6px rgb(var(--nex-accent-rgb) / 0.45),
+      inset 0 1px 0 rgba(255,255,255,0.35);
   }
   .ox-btn-primary:hover {
-    background: linear-gradient(180deg, #ffffff 0%, #f4f4f5 100%);
-    border-color: rgba(255, 255, 255, 0.85);
-    color: #000000;
-    box-shadow: 0 10px 28px -8px rgba(255, 255, 255, 0.4);
+    background: linear-gradient(180deg, rgb(var(--nex-accent-rgb)), rgb(var(--nex-accent-rgb) / 0.88));
+    border-color: rgb(var(--nex-accent-rgb));
+    color: rgb(var(--nex-accent-fg));
+    box-shadow:
+      0 0 0 1px rgb(var(--nex-accent-rgb) / 0.30),
+      0 10px 30px -6px rgb(var(--nex-accent-rgb) / 0.60),
+      inset 0 1px 0 rgba(255,255,255,0.40);
   }
+  .ox-btn-primary::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -60%;
+    width: 40%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+    transform: skewX(-18deg);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .ox-btn-primary:hover::before { animation: nex-btn-sweep 0.75s ease; }
 
-  /* Accent button — for "Save", "Hire", "Place order" type CTAs. Replaces
-     the ad-hoc bg-blue-500 hover:bg-blue-400 pattern that was sprinkled
-     across every modal and tab. */
+  /* Accent CTA — "Save", "Hire", "Place order", "Sell" type buttons. Driven by
+     the themeable accent so it recolors with Config.Theme.AccentColor (was a
+     fixed blue). */
   .ox-btn-blue {
     @apply ox-btn;
-    background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
-    border-color: rgba(96, 165, 250, 0.55);
-    color: #ffffff;
-    box-shadow: 0 8px 24px -8px rgba(59, 130, 246, 0.45);
+    background: linear-gradient(180deg, rgb(var(--nex-accent-rgb)), rgb(var(--nex-accent-rgb) / 0.82));
+    border-color: rgb(var(--nex-accent-rgb));
+    color: rgb(var(--nex-accent-fg));
+    box-shadow: 0 0 0 1px rgb(var(--nex-accent-rgb) / 0.20),
+                0 8px 24px -8px rgb(var(--nex-accent-rgb) / 0.45),
+                inset 0 1px 0 rgba(255,255,255,0.30);
   }
   .ox-btn-blue:hover {
-    background: linear-gradient(180deg, #60a5fa 0%, #3b82f6 100%);
-    border-color: rgba(147, 197, 253, 0.85);
-    color: #ffffff;
-    box-shadow: 0 10px 28px -8px rgba(96, 165, 250, 0.6);
+    background: linear-gradient(180deg, rgb(var(--nex-accent-rgb)), rgb(var(--nex-accent-rgb) / 0.88));
+    border-color: rgb(var(--nex-accent-rgb));
+    color: rgb(var(--nex-accent-fg));
+    box-shadow: 0 0 0 1px rgb(var(--nex-accent-rgb) / 0.30),
+                0 10px 28px -8px rgb(var(--nex-accent-rgb) / 0.60),
+                inset 0 1px 0 rgba(255,255,255,0.35);
   }
 
   /* Destructive button — Repo / Fire / Delete / Erase. */
@@ -146,6 +236,7 @@ input, textarea {
     background: rgba(239, 68, 68, 0.10);
     border-color: rgba(239, 68, 68, 0.40);
     color: #fca5a5;
+    box-shadow: none;
   }
   .ox-btn-danger:hover {
     background: rgba(239, 68, 68, 0.20);
@@ -160,78 +251,83 @@ input, textarea {
 
   .ox-input {
     @apply w-full pl-10 pr-4 py-2.5 text-[14px] font-semibold transition-all duration-150 outline-none;
-    background: #000000;
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(0,0,0,0.6);
+    border: 1px solid rgb(var(--nex-accent-rgb) / 0.14);
     color: #ffffff;
     border-radius: 12px;
   }
   .ox-input::placeholder { color: #b0b0b0; font-weight: 500; }
-  .ox-input:focus { border-color: rgba(255, 255, 255, 0.45); background: #0a0a0a; }
+  .ox-input:focus {
+    border-color: rgb(var(--nex-accent-rgb) / 0.45);
+    background: rgba(0,0,0,0.85);
+    box-shadow: 0 0 0 3px rgb(var(--nex-accent-rgb) / 0.12), 0 0 18px -6px rgb(var(--nex-accent-rgb) / 0.4);
+  }
 
-  /* Compact input — for inline editors inside tables and toolbars. Same
-     look-and-feel as ox-input but slimmer padding + smaller text. */
+  /* Compact input — for inline editors inside tables and toolbars. */
   .ox-input-slim {
     @apply w-full px-3 py-2 text-[13px] font-semibold transition-all duration-150 outline-none;
-    background: #000000;
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(0,0,0,0.6);
+    border: 1px solid rgb(var(--nex-accent-rgb) / 0.14);
     color: #ffffff;
     border-radius: 8px;
   }
   .ox-input-slim::placeholder { color: rgba(255, 255, 255, 0.35); font-weight: 500; }
-  .ox-input-slim:focus { border-color: rgba(255, 255, 255, 0.45); background: #0a0a0a; }
+  .ox-input-slim:focus {
+    border-color: rgb(var(--nex-accent-rgb) / 0.45);
+    background: rgba(0,0,0,0.85);
+    box-shadow: 0 0 0 3px rgb(var(--nex-accent-rgb) / 0.12);
+  }
 
-  /* Form labels — the "MODEL", "QTY", "PAY FROM" headers above an input.
-     Single class so every form across the app speaks the same visual
-     language. */
+  /* Form labels — the "MODEL", "QTY", "PAY FROM" headers above an input. */
   .ox-label {
     @apply text-[10px] font-bold uppercase tracking-[0.08em] text-ox-subtle;
   }
 
   .ox-chip {
     @apply inline-flex items-center px-2.5 py-1 text-[11px] font-bold tracking-normal;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.10);
+    background: rgb(var(--nex-accent-rgb) / 0.08);
+    border: 1px solid rgb(var(--nex-accent-rgb) / 0.10);
     color: #d4d4d8;
     border-radius: 999px;
   }
   .ox-chip-bright {
     @apply ox-chip;
-    background: rgba(255, 255, 255, 0.95);
-    border-color: rgba(255, 255, 255, 0.95);
-    color: #09090b;
+    background: rgb(var(--nex-accent-rgb) / 0.95);
+    border-color: rgb(var(--nex-accent-rgb) / 0.95);
+    color: rgb(var(--nex-accent-fg));
   }
 
   .ox-stat-bar {
     @apply h-[6px] w-full overflow-hidden relative;
-    background: rgba(255, 255, 255, 0.06);
+    background: rgb(var(--nex-accent-rgb) / 0.06);
     border-radius: 999px;
   }
   .ox-stat-bar-fill {
     @apply h-full;
-    background: linear-gradient(90deg, #d4d4d8 0%, #fafafa 100%);
+    background: linear-gradient(90deg, rgb(var(--nex-accent-rgb) / 0.65) 0%, rgb(var(--nex-accent-rgb)) 100%);
     border-radius: 999px;
     transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1);
-    box-shadow: 0 0 12px -2px rgba(255, 255, 255, 0.4);
+    box-shadow: 0 0 12px -2px rgb(var(--nex-accent-rgb) / 0.4);
   }
 
   .ox-divider {
     width: 100%;
     height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.10), transparent);
+    background: linear-gradient(90deg, transparent, rgb(var(--nex-accent-rgb) / 0.12), transparent);
   }
 
   /* Section header bar — title + optional icon, with a subtle left accent
      stripe. Use inside tabs / modals above a related cluster of content. */
   .ox-section-head {
     @apply flex items-center gap-2.5 px-3 py-2 text-[12px] font-bold uppercase tracking-[0.06em] text-ox-bright;
-    background: linear-gradient(90deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0) 100%);
-    border-left: 2px solid rgba(255, 255, 255, 0.45);
+    background: linear-gradient(90deg, rgb(var(--nex-accent-rgb) / 0.06) 0%, rgba(255,255,255,0) 100%);
+    border-left: 2px solid rgb(var(--nex-accent-rgb) / 0.45);
     border-radius: 6px;
   }
   .ox-section-head .ox-section-icon {
     @apply inline-flex items-center justify-center w-6 h-6 rounded-md;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.10);
+    background: rgb(var(--nex-accent-rgb) / 0.08);
+    border: 1px solid rgb(var(--nex-accent-rgb) / 0.10);
   }
   .ox-section-sub {
     @apply text-[11px] font-medium text-ox-subtle ml-auto;
@@ -239,11 +335,10 @@ input, textarea {
     letter-spacing: 0;
   }
 
-  /* Column header strip — pair with a grid row. Uniform uppercase/tracking
-     across every list in the app so they feel like one product. */
+  /* Column header strip — pair with a grid row. */
   .ox-table-head {
     @apply text-[10px] font-bold uppercase tracking-[0.08em] text-ox-subtle/80 px-3 py-1.5;
-    border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+    border-bottom: 1px dashed rgb(var(--nex-accent-rgb) / 0.08);
   }
 
   /* Status pills. All share the same shape; only colour varies. */
@@ -254,11 +349,155 @@ input, textarea {
   .ox-pill-warn    { background: rgba(245,158, 11,0.10); color: #fcd34d; border-color: rgba(245,158, 11,0.35); }
   .ox-pill-danger  { background: rgba(239, 68, 68,0.10); color: #fca5a5; border-color: rgba(239, 68, 68,0.35); }
   .ox-pill-info    { background: rgba( 59,130,246,0.10); color: #93c5fd; border-color: rgba( 59,130,246,0.35); }
-  .ox-pill-muted   { background: rgba(255,255,255,0.06); color: #d4d4d8; border-color: rgba(255,255,255,0.12); }
+  .ox-pill-muted   { background: rgb(var(--nex-accent-rgb) / 0.06); color: #d4d4d8; border-color: rgb(var(--nex-accent-rgb) / 0.12); }
+
+  /* ═══════════════════════════════════════════════════════════
+     HOTEL EFFECT LIBRARY (nex-*)
+     Ported verbatim so any component can drop in a top-tier surface,
+     button, or live effect with one class.
+     ═══════════════════════════════════════════════════════════ */
+  .nex-btn {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-nex
+           text-[13px] font-medium tracking-tight
+           transition-all duration-150 ease-out-expo select-none cursor-pointer
+           text-nex-text border
+           disabled:opacity-50 disabled:pointer-events-none;
+    background: linear-gradient(180deg, rgba(255,255,255,0.045), rgba(255,255,255,0.015));
+    border-color: rgb(var(--nex-accent-rgb) / 0.10);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+  }
+  .nex-btn:hover {
+    color: rgb(var(--nex-accent-rgb));
+    border-color: rgb(var(--nex-accent-rgb) / 0.22);
+    background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
+  }
+  .nex-btn-primary {
+    @apply relative overflow-hidden inline-flex items-center justify-center gap-2 px-4 py-2 rounded-nex
+           text-[13px] font-semibold tracking-tight
+           transition-all duration-150 ease-out-expo select-none cursor-pointer
+           active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none;
+    background: linear-gradient(180deg, rgb(var(--nex-accent-rgb)), rgb(var(--nex-accent-rgb) / 0.82));
+    border: 1px solid rgb(var(--nex-accent-rgb));
+    color: rgb(var(--nex-accent-fg));
+    box-shadow: 0 0 0 1px rgb(var(--nex-accent-rgb) / 0.20),
+                0 8px 24px -6px rgb(var(--nex-accent-rgb) / 0.45),
+                inset 0 1px 0 rgba(255,255,255,0.35);
+  }
+  .nex-btn-primary:hover { box-shadow: 0 0 0 1px rgb(var(--nex-accent-rgb) / 0.3), 0 10px 30px -6px rgb(var(--nex-accent-rgb) / 0.6), inset 0 1px 0 rgba(255,255,255,0.4); }
+  .nex-btn-primary::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -60%;
+    width: 40%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+    transform: skewX(-18deg);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .nex-btn-primary:hover::before { animation: nex-btn-sweep 0.75s ease; }
+  .nex-btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 px-2.5 py-1.5 rounded-nex-sm
+           text-[13px] font-medium text-nex-muted
+           transition-colors duration-150 select-none cursor-pointer
+           hover:bg-white/[0.06] hover:text-nex-bright
+           disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  .nex-input {
+    @apply w-full px-3.5 py-2.5 rounded-nex bg-nex-bg/70 border border-nex-border
+           text-nex-bright text-[13px] font-medium tracking-tight
+           transition-all duration-150;
+  }
+  .nex-input:focus {
+    @apply bg-nex-bg;
+    border-color: rgb(var(--nex-accent-rgb) / 0.45);
+    box-shadow: 0 0 0 3px rgb(var(--nex-accent-rgb) / 0.12), 0 0 18px -6px rgb(var(--nex-accent-rgb) / 0.4);
+  }
+  .nex-label { @apply block text-[11px] font-semibold text-nex-subtle mb-1.5; }
+
+  /* Faux-glass panel (layered translucency, no backdrop blur). */
+  .nex-glass {
+    background:
+      linear-gradient(180deg, rgba(255,255,255,0.045), rgba(255,255,255,0.012)),
+      rgba(11,11,15,0.92);
+    border: 1px solid rgb(var(--nex-accent-rgb) / 0.10);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 30px 80px -24px rgba(0,0,0,0.9);
+  }
+
+  .nex-card {
+    @apply rounded-nex border border-nex-border;
+    background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.012)), #121216;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+  }
+  .nex-card-interactive {
+    @apply nex-card cursor-pointer;
+    transition: border-color 180ms ease, background-color 180ms ease,
+                box-shadow 280ms ease, transform 280ms cubic-bezier(0.16,1,0.3,1);
+  }
+  .nex-card-interactive:hover {
+    border-color: rgb(var(--nex-accent-rgb) / 0.22);
+    box-shadow: 0 18px 40px -18px rgba(0,0,0,0.8),
+                0 0 0 1px rgb(var(--nex-accent-rgb) / 0.14),
+                0 0 28px -10px rgb(var(--nex-accent-rgb) / 0.30),
+                inset 0 1px 0 rgba(255,255,255,0.07);
+  }
+
+  /* Luminous animated hairline that travels around a surface's top edge. */
+  .nex-edge-light::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 10%; right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgb(var(--nex-accent-rgb) / 0.6), transparent);
+    background-size: 220% 100%;
+    animation: nex-edge-pan 6s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  .nex-section-header { @apply text-[11px] font-semibold text-nex-muted; }
 }
 
 .scrollbar-hide::-webkit-scrollbar { display: none; }
 .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* ═══════════════════════════════════════════════════════════════
+   LIVING BACKGROUND + EFFECTS
+   ═══════════════════════════════════════════════════════════════ */
+
+/* Soft, blurred accent glow blob (CEF renders element-level filter:blur). */
+.nex-glow {
+  position: absolute;
+  border-radius: 9999px;
+  background: rgb(var(--nex-accent-rgb));
+  filter: blur(50px);
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+/* Faint moving sheen for headers / heroes. */
+.nex-sheen { position: relative; overflow: hidden; }
+.nex-sheen::after {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0; left: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent);
+  animation: nex-shimmer 1.5s ease-in-out infinite;
+}
+
+@keyframes nex-shimmer {
+  0%   { transform: translateX(-120%); }
+  100% { transform: translateX(260%); }
+}
+@keyframes nex-btn-sweep {
+  0%   { left: -60%; opacity: 0; }
+  18%  { opacity: 1; }
+  100% { left: 130%; opacity: 0; }
+}
+@keyframes nex-edge-pan {
+  0%, 100% { background-position: 0% 0; opacity: 0.5; }
+  50%      { background-position: 100% 0; opacity: 1; }
+}
 
 /* Range slider — input is 16px tall so the 16px thumb sits dead-center on the
    6px gradient bar painted via the input's background (centered vertically). */
@@ -286,20 +525,19 @@ input[type="range"]::-webkit-slider-thumb {
   width: 16px;
   height: 16px;
   border-radius: 999px;
-  background: #ffffff;
+  background: rgb(var(--nex-accent-rgb));
   border: 2px solid #000000;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35), 0 4px 10px -2px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 0 0 1px rgb(var(--nex-accent-rgb) / 0.35), 0 0 12px rgb(var(--nex-accent-rgb) / 0.4), 0 4px 10px -2px rgba(0, 0, 0, 0.6);
   cursor: pointer;
-  /* Track height equals input height (16px) and thumb is 16px → no offset. */
   margin-top: 0;
 }
 input[type="range"]::-moz-range-thumb {
   width: 16px;
   height: 16px;
   border-radius: 999px;
-  background: #ffffff;
+  background: rgb(var(--nex-accent-rgb));
   border: 2px solid #000000;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35), 0 4px 10px -2px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 0 0 1px rgb(var(--nex-accent-rgb) / 0.35), 0 0 12px rgb(var(--nex-accent-rgb) / 0.4), 0 4px 10px -2px rgba(0, 0, 0, 0.6);
   cursor: pointer;
 }
 /* Strip number-input spinners so the channel boxes stay tight. */

@@ -159,7 +159,7 @@ export default function VehicleTable({ rows, onEdit }: Props) {
             </td>
             <td className="px-1 py-2.5 text-center">
               <button type="button" onClick={() => onEdit(r)}
-                      className="inline-flex items-center gap-1 px-2 py-1 text-[12px] font-bold text-blue-300 hover:text-blue-200 transition-colors">
+                      className="inline-flex items-center gap-1 px-2 py-1 text-[12px] font-bold text-ox-bright hover:opacity-80 transition-opacity">
                 <FaPencil size={11} /> Edit
               </button>
             </td>

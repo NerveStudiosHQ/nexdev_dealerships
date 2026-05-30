@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useMenu } from '@/store/MenuContext';
 import { fetchNui } from '@/utils/fetchNui';
+import Aurora from '@/components/Aurora';
 import ConfirmDialog from '@/components/ConfirmDialog';
 
 interface SellVehicle {
@@ -70,8 +71,7 @@ export default function SellMenu() {
 
   return (
     <main className={`w-screen h-screen relative font-sans text-ox-text overflow-hidden ${sellClosing ? 'animate-fade-out' : 'animate-fade-in'}`}>
-      <div className="absolute inset-0 pointer-events-none"
-           style={{ background: 'radial-gradient(70% 90% at 50% 50%, rgba(11,17,26,0) 0%, rgba(0,0,0,0.86) 100%)' }} />
+      <Aurora variant="center" />
 
       <section className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[44vw] min-w-[640px] max-w-[920px] max-h-[78vh] h-[600px]">
         <div className="ox-panel h-full flex flex-col px-6 py-5 gap-4 overflow-hidden">
@@ -108,7 +108,7 @@ export default function SellMenu() {
               <button key={v.plate} type="button"
                       onClick={() => setPicked(v)}
                       className={`ox-card grid grid-cols-[2fr_1fr_1fr_auto] gap-2 items-center px-3 py-2.5 text-[13px] text-left transition-colors ${
-                        picked?.plate === v.plate ? 'border-blue-400/60 bg-blue-500/10' : 'hover:border-white/30'
+                        picked?.plate === v.plate ? 'border-white/55 bg-white/10' : 'hover:border-white/30'
                       }`}>
                 <div className="flex flex-col min-w-0">
                   <span className="font-bold text-ox-bright truncate">{v.brand && v.brand !== 'Generic' ? `${v.brand} ${v.name}` : v.name}</span>

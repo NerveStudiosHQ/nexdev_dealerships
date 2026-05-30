@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
+import { motion } from 'framer-motion';
 import { useMenu } from '@/store/MenuContext';
+import { staggerContainer } from '@/utils/motion';
 import VehicleBox from './VehicleBox';
 
 export default function VehicleList() {
@@ -44,9 +46,15 @@ export default function VehicleList() {
   }
 
   return (
-    <div
+    <motion.div
+      // Re-key on category so the staggered entrance replays each time the
+      // player switches categories (typing in search just filters in place).
+      key={activeCategory}
       ref={containerRef}
       className="h-full overflow-y-auto pr-2 -mr-2 flex flex-col gap-3"
+      variants={staggerContainer(0.04, 0.02)}
+      initial="hidden"
+      animate="show"
     >
       {visible.map((v) => (
         <VehicleBox
@@ -58,6 +66,6 @@ export default function VehicleList() {
           }}
         />
       ))}
-    </div>
+    </motion.div>
   );
 }

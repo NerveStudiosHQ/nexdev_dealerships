@@ -10,9 +10,11 @@ import { useMenu } from '@/store/MenuContext';
 import { useNuiEvent } from '@/hooks/useNuiEvent';
 import { fetchNui } from '@/utils/fetchNui';
 import { domainFor } from '@/utils/vehicleType';
+import { applyAccent } from '@/utils/theme';
 import type { Locales, Vehicle } from '@/types';
 import type { DealershipInfo } from '@/store/MenuContext';
 
+import Aurora from '@/components/Aurora';
 import HeaderText from '@/components/HeaderText';
 import SearchInput from '@/components/SearchInput';
 import CategoryList from '@/components/CategoryList';
@@ -63,6 +65,13 @@ export default function App() {
 
   useNuiEvent<{ locales: Locales }>('setLocales', ({ locales: l }) => {
     menu.setLocales(l || {});
+  });
+
+  // Server-configured accent (Config.Theme.AccentColor). Drives every white
+  // element in the UI via the --nex-accent-rgb CSS variable. Sent once when the
+  // UI mounts; the variable is global so it applies to every menu/dialog.
+  useNuiEvent<{ accent?: string }>('setTheme', ({ accent }) => {
+    applyAccent(accent);
   });
 
   useNuiEvent<{ vehicles: Vehicle[] | Record<string, Vehicle>; dealership?: DealershipInfo }>(
@@ -129,22 +138,8 @@ export default function App() {
 
   return (
     <main className={`w-screen h-screen relative font-sans text-ox-text overflow-hidden ${closing ? 'animate-fade-out' : 'animate-fade-in'}`}>
-      {/* Ambient background vignette */}
-      <div
-        className="absolute inset-0 pointer-events-none animate-fade-in"
-        style={{
-          background:
-            'radial-gradient(70% 90% at 50% 50%, rgba(11,17,26,0) 0%, rgba(9,9,11,0.86) 100%)',
-        }}
-      />
-      {/* Subtle accent glow on the left edge */}
-      <div
-        className="absolute left-0 top-1/2 -translate-y-1/2 w-[40vw] h-[60vh] pointer-events-none opacity-40"
-        style={{
-          background:
-            'radial-gradient(closest-side, rgba(255,255,255,0.06), transparent 70%)',
-        }}
-      />
+      {/* Living backdrop — focus vignette + breathing accent glow blobs */}
+      <Aurora variant="split" />
 
       {/* LEFT — vehicle list, unified panel from top to bottom */}
       <section className="absolute left-[2.5vw] top-[6vh] bottom-[6vh] w-[26vw]">

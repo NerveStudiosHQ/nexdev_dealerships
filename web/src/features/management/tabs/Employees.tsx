@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { FaTrash, FaUserPlus, FaMagnifyingGlass } from 'react-icons/fa6';
 import { useMgmt } from '../ManagementMenu';
 import { fetchNui } from '@/utils/fetchNui';
+import { overlayFade, dialogPop } from '@/utils/motion';
 
 interface OnlinePlayer {
   identifier: string;
@@ -149,18 +151,20 @@ export default function Employees() {
         ))}
       </div>
 
-      {hireOpen && (
-        <HireModal dealershipKey={dealershipKey}
-                   roles={data.roles}
-                   defaultPct={data.defaultPct}
-                   maxPct={data.maxPct}
-                   onClose={() => setHireOpen(false)}
-                   onHired={async (res) => {
-                     await reload();
-                     setHireOpen(false);
-                     if (res?.message) flash(res.message, !res.ok || res.jobSynced === false);
-                   }} />
-      )}
+      <AnimatePresence>
+        {hireOpen && (
+          <HireModal key="hire" dealershipKey={dealershipKey}
+                     roles={data.roles}
+                     defaultPct={data.defaultPct}
+                     maxPct={data.maxPct}
+                     onClose={() => setHireOpen(false)}
+                     onHired={async (res) => {
+                       await reload();
+                       setHireOpen(false);
+                       if (res?.message) flash(res.message, !res.ok || res.jobSynced === false);
+                     }} />
+        )}
+      </AnimatePresence>
     </div>
   );
 }
@@ -231,11 +235,13 @@ function HireModal(p: HireProps) {
   };
 
   return (
-    <div className="absolute inset-0 z-30 flex items-center justify-center animate-fade-in"
+    <motion.div className="absolute inset-0 z-30 flex items-center justify-center"
          style={{ background: 'rgba(0,0,0,0.72)' }}
-         onClick={p.onClose}>
-      <div className="ox-panel p-5 w-[520px] flex flex-col gap-3 max-h-[88vh] animate-scale-in"
-           onClick={(e) => e.stopPropagation()}>
+         onClick={p.onClose}
+         {...overlayFade}>
+      <motion.div className="ox-panel p-5 w-[520px] flex flex-col gap-3 max-h-[88vh]"
+           onClick={(e) => e.stopPropagation()}
+           {...dialogPop}>
         <div className="flex items-center justify-between">
           <span className="text-[16px] font-bold text-ox-bright">Hire employee</span>
           <button type="button" onClick={p.onClose} className="text-ox-subtle hover:text-ox-bright text-[18px] font-bold">×</button>
@@ -274,7 +280,7 @@ function HireModal(p: HireProps) {
                         onClick={() => setPicked(o)}
                         className={`text-left px-3 py-2 rounded-md border text-[13px] transition-colors ${
                           picked?.identifier === o.identifier
-                            ? 'bg-blue-500/15 border-blue-400/60'
+                            ? 'bg-white/10 border-white/45'
                             : 'bg-transparent border-white/10 hover:border-white/30'
                         }`}>
                   <div className="flex justify-between items-start gap-2">
@@ -331,8 +337,8 @@ function HireModal(p: HireProps) {
             {busy ? 'Hiring…' : 'Hire'}
           </button>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }
 

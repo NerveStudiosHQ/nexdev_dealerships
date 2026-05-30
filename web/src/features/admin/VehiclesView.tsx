@@ -4,6 +4,7 @@
  * screen instead of closing the menu.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { AnimatePresence } from 'framer-motion';
 import { FaArrowLeft, FaFilter, FaMagnifyingGlass, FaXmark } from 'react-icons/fa6';
 import { useMenu } from '@/store/MenuContext';
 import { useNuiEvent } from '@/hooks/useNuiEvent';
@@ -218,21 +219,23 @@ export default function VehiclesView({ onBack }: Props) {
         </footer>
       </div>
 
-      {addOpen && (
-        <AddVehicleModal categories={cats} dealerships={lots} lotCategories={lotCategories}
-                         onClose={() => setAddOpen(false)}
-                         onSaved={async () => { await reload(); setAddOpen(false); }} />
-      )}
-      {importOpen && (
-        <ImportModal framework={data?.framework || ''}
-                     onClose={() => setImportOpen(false)}
-                     onImported={async () => { await reload(); setImportOpen(false); }} />
-      )}
-      {editing && (
-        <EditVehicleModal row={editing} categories={cats} dealerships={lots} lotCategories={lotCategories}
-                          onClose={() => setEditing(null)}
-                          onSaved={async () => { await reload(); setEditing(null); }} />
-      )}
+      <AnimatePresence>
+        {addOpen && (
+          <AddVehicleModal key="add" categories={cats} dealerships={lots} lotCategories={lotCategories}
+                           onClose={() => setAddOpen(false)}
+                           onSaved={async () => { await reload(); setAddOpen(false); }} />
+        )}
+        {importOpen && (
+          <ImportModal key="import" framework={data?.framework || ''}
+                       onClose={() => setImportOpen(false)}
+                       onImported={async () => { await reload(); setImportOpen(false); }} />
+        )}
+        {editing && (
+          <EditVehicleModal key="edit" row={editing} categories={cats} dealerships={lots} lotCategories={lotCategories}
+                            onClose={() => setEditing(null)}
+                            onSaved={async () => { await reload(); setEditing(null); }} />
+        )}
+      </AnimatePresence>
     </Ctx.Provider>
   );
 }

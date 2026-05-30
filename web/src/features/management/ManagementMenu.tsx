@@ -7,13 +7,14 @@
  */
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import {
-  FaBuilding, FaCar, FaEyeSlash, FaImages, FaUserTie,
+  FaArrowLeft, FaBuilding, FaCar, FaEyeSlash, FaImages, FaUserTie,
   FaChartLine, FaBoxesStacked, FaTruckRampBox, FaFileInvoiceDollar,
   FaReceipt, FaGear, FaPeopleGroup,
 } from 'react-icons/fa6';
 import type { IconType } from 'react-icons';
 import { useMenu } from '@/store/MenuContext';
 import { fetchNui } from '@/utils/fetchNui';
+import Aurora from '@/components/Aurora';
 import type {
   MgmtDealershipListItem,
   MgmtDealershipSnapshot,
@@ -53,7 +54,7 @@ const TABS: Array<{ id: TabId; label: string; key: keyof MgmtTabsConfig; icon: I
   { id: 'employees', label: 'Employees',        key: 'Vehicles',         icon: FaPeopleGroup },   // gated by mgmt access
   { id: 'stock',     label: 'Stock',            key: 'Vehicles',         icon: FaBoxesStacked },
   { id: 'restock',   label: 'Restock',          key: 'Vehicles',         icon: FaTruckRampBox },
-  { id: 'display',   label: 'Display Vehicles', key: 'DisplayVehicles',  icon: FaImages },
+  { id: 'display',   label: 'Display',          key: 'DisplayVehicles',  icon: FaImages },
   { id: 'orders',    label: 'Loans',            key: 'Orders',           icon: FaFileInvoiceDollar }, // financed loans
   { id: 'sales',     label: 'Sales',            key: 'Sales',            icon: FaReceipt },
   { id: 'settings',  label: 'Settings',         key: 'Settings',         icon: FaGear },
@@ -110,6 +111,17 @@ export default function ManagementMenu() {
 
   if (!managementOpen && !managementClosing) return null;
 
+  // Back: if we got here from the admin "Manage" button, return to the admin
+  // panel (the Lua side closes this menu and reopens admin). Otherwise there's
+  // no parent screen, so back simply exits the dashboard.
+  const onBack = () => {
+    if (managementBoot?.fromAdmin) {
+      fetchNui('management:backToAdmin');
+    } else {
+      closeManagement();
+    }
+  };
+
   const visibleTabs = TABS.filter((t) => managementBoot?.tabs?.[t.key] !== false);
 
   const ctxValue: MgmtCtx = { dealershipKey: activeKey, snapshot, reloadSnapshot };
@@ -117,14 +129,23 @@ export default function ManagementMenu() {
   return (
     <Ctx.Provider value={ctxValue}>
       <main className={`w-screen h-screen relative font-sans text-ox-text overflow-hidden ${managementClosing ? 'animate-fade-out' : 'animate-fade-in'}`}>
-        <div className="absolute inset-0 pointer-events-none animate-fade-in"
-             style={{ background: 'radial-gradient(70% 90% at 50% 50%, rgba(11,17,26,0) 0%, rgba(0,0,0,0.86) 100%)' }} />
+        <Aurora variant="center" />
 
-        <section className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[50vw] min-w-[720px] max-w-[1080px] max-h-[68vh] h-[560px]">
+        <section className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[54vw] min-w-[820px] max-w-[1160px] max-h-[68vh] h-[560px]">
           <div className="ox-panel h-full flex flex-col px-6 py-5 gap-4 overflow-hidden">
             {/* Header */}
             <header className="flex items-start justify-between gap-4">
               <div className="flex items-start gap-3 min-w-0 flex-1">
+                {/* Back button — returns to the admin panel when this menu was
+                    opened via admin "Manage"; otherwise exits to the world. */}
+                <button
+                  type="button"
+                  onClick={onBack}
+                  title="Back"
+                  className="shrink-0 mt-0.5 w-9 h-9 rounded-[10px] flex items-center justify-center text-ox-subtle hover:text-ox-bright hover:bg-white/10 border border-white/10 transition-colors"
+                >
+                  <FaArrowLeft size={14} />
+                </button>
                 {/* Building icon plate */}
                 <div className="w-12 h-12 rounded-[12px] bg-white/8 border border-white/10 flex items-center justify-center shrink-0">
                   <FaBuilding size={20} className="text-ox-bright" />
@@ -222,7 +243,9 @@ export default function ManagementMenu() {
                       className="ox-btn !px-3 !py-2 !text-[13px] shrink-0">Close</button>
             </header>
 
-            {/* Tab strip */}
+            {/* Tab strip — single row. Compact padding + the wider panel keep
+                all tabs (incl. Settings) on one line; on a very narrow screen it
+                scrolls horizontally rather than wrapping to a second row. */}
             <div className="flex gap-1 border-b border-white/10 -mx-1 px-1 overflow-x-auto scrollbar-hide">
               {visibleTabs.map((t) => {
                 const Icon = t.icon;
@@ -232,7 +255,7 @@ export default function ManagementMenu() {
                     key={t.id}
                     type="button"
                     onClick={() => setTab(t.id)}
-                    className={`inline-flex items-center gap-2 px-3.5 py-2.5 text-[12.5px] font-bold border-b-2 transition-colors whitespace-nowrap rounded-t-md ${
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-2.5 text-[12.5px] font-bold border-b-2 transition-colors whitespace-nowrap rounded-t-md ${
                       active
                         ? 'border-ox-bright text-ox-bright bg-white/[0.06]'
                         : 'border-transparent text-ox-subtle hover:text-ox-text hover:bg-white/[0.03]'

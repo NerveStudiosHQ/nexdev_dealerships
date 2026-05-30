@@ -124,7 +124,7 @@ function Radio({ label, checked, onChange }:
   return (
     <label className="flex items-start gap-2 cursor-pointer text-[12px] font-semibold text-ox-text">
       <input type="radio" checked={checked} onChange={onChange}
-             className="mt-0.5 accent-blue-400" />
+             className="mt-0.5 accent-white" />
       <span>{label}</span>
     </label>
   );

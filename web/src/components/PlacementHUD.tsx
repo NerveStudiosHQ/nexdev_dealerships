@@ -20,7 +20,7 @@ export default function PlacementHUD() {
 
       {/* Top centered title + subtitle */}
       <div className="absolute top-[6vh] left-1/2 -translate-x-1/2 flex flex-col items-center gap-1.5">
-        <div className="ox-panel px-5 py-2.5 flex items-center gap-2.5">
+        <div className="ox-panel nex-edge-light relative overflow-hidden px-5 py-2.5 flex items-center gap-2.5">
           <FaCrosshairs size={14} className="text-ox-bright" />
           <span className="text-[12px] font-bold uppercase tracking-[0.18em] text-ox-bright">
             Placing Display Vehicle
@@ -90,7 +90,7 @@ function Crosshair() {
   return (
     <div className="absolute inset-0 flex items-center justify-center">
       <div className="relative w-6 h-6 flex items-center justify-center">
-        <span className="block w-[3px] h-[3px] rounded-full bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.5)]" />
+        <span className="block w-[3px] h-[3px] rounded-full bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.5)] animate-glow-pulse" />
         <span className="absolute left-0  top-1/2 -translate-y-1/2 w-1.5 h-[1px] bg-white/80" />
         <span className="absolute right-0 top-1/2 -translate-y-1/2 w-1.5 h-[1px] bg-white/80" />
         <span className="absolute top-0    left-1/2 -translate-x-1/2 h-1.5 w-[1px] bg-white/80" />

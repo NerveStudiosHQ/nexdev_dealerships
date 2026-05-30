@@ -1,8 +1,15 @@
 import { useMemo } from 'react';
+import { motion } from 'framer-motion';
 import { useMenu } from '@/store/MenuContext';
+import { staggerContainer } from '@/utils/motion';
 
 const titleFor = (cat: string) =>
   cat ? cat.charAt(0).toUpperCase() + cat.slice(1) : '';
+
+const chipIn = {
+  hidden: { opacity: 0, y: 8, scale: 0.96 },
+  show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.28, ease: [0.16, 1, 0.3, 1] as const } },
+};
 
 export default function CategoryList() {
   const { categories, activeCategory, setCategory, vehicles } = useMenu();
@@ -16,35 +23,43 @@ export default function CategoryList() {
   if (!categories.length) return null;
 
   return (
-    <div className="overflow-x-auto -mx-1 px-1">
-      <div className="flex gap-1.5 w-max pb-2">
+    <div className="overflow-x-auto -mx-1 px-1 scrollbar-hide">
+      <motion.div
+        key={categories.join('|')}
+        className="flex gap-1.5 w-max pb-2"
+        variants={staggerContainer(0.03, 0.02)}
+        initial="hidden"
+        animate="show"
+      >
         {categories.map((category) => {
           const active = category === activeCategory;
           const count = counts.get(category) || 0;
           return (
-            <button
+            <motion.button
               key={category}
               type="button"
+              variants={chipIn}
+              whileTap={{ scale: 0.94 }}
               onClick={() => setCategory(category)}
               title={titleFor(category)}
-              className={`shrink-0 px-3 py-1.5 rounded-md border whitespace-nowrap text-[12px] font-bold tracking-tight transition-colors duration-150 flex items-center gap-2 ${
+              className={`relative shrink-0 px-3 py-1.5 rounded-md border whitespace-nowrap text-[12px] font-bold tracking-tight transition-all duration-150 flex items-center gap-2 ${
                 active
-                  ? 'bg-ox-bright text-ox-bg border-white'
+                  ? 'bg-ox-bright text-accent-fg border-white'
                   : 'bg-transparent text-ox-text border-white/15 hover:border-white/40 hover:text-ox-bright'
               }`}
             >
               <span>{titleFor(category)}</span>
               <span
                 className={`text-[10px] font-mono font-semibold tabular-nums ${
-                  active ? 'text-ox-bg/70' : 'text-ox-subtle'
+                  active ? 'text-accent-fg/70' : 'text-ox-subtle'
                 }`}
               >
                 {count}
               </span>
-            </button>
+            </motion.button>
           );
         })}
-      </div>
+      </motion.div>
     </div>
   );
 }

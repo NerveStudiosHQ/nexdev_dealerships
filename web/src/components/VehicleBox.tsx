@@ -1,6 +1,8 @@
 import { forwardRef, useEffect, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import { FaCar } from 'react-icons/fa6';
 import { useMenu } from '@/store/MenuContext';
+import { fadeUp, useTilt } from '@/utils/motion';
 import type { Vehicle } from '@/types';
 
 // FiveM's official docs serve a webp per vanilla spawn code at
@@ -31,6 +33,8 @@ const tierFor = (price: number) => {
 const VehicleBox = forwardRef<HTMLButtonElement, Props>(function VehicleBox({ vehicle }, ref) {
   const { activeVehicle, setVehicle } = useMenu();
   const isActive = activeVehicle?.model === vehicle.model;
+  // Pointer-driven 3D tilt — the card leans toward the cursor (hotel signature).
+  const tilt = useTilt(6);
 
   const [src, setSrc] = useState<string>(() => REMOTE(vehicle.model));
   const [loaded, setLoaded] = useState(false);
@@ -102,10 +106,14 @@ const VehicleBox = forwardRef<HTMLButtonElement, Props>(function VehicleBox({ ve
   };
 
   return (
-    <button
+    <motion.button
       ref={ref}
       type="button"
       onClick={() => setVehicle(vehicle)}
+      variants={fadeUp}
+      whileTap={{ scale: 0.985 }}
+      {...tilt.handlers}
+      style={tilt.style}
       className={`ox-card relative overflow-hidden flex-shrink-0 h-[112px] w-full grid grid-cols-[minmax(0,1fr)_104px] gap-3 px-3.5 py-2.5 text-left ${
         isActive ? 'is-active' : ''
       }`}
@@ -114,7 +122,7 @@ const VehicleBox = forwardRef<HTMLButtonElement, Props>(function VehicleBox({ ve
         <span
           aria-hidden
           className="pointer-events-none absolute -right-12 top-1/2 -translate-y-1/2 w-56 h-56 rounded-full opacity-50"
-          style={{ background: 'rgba(255,255,255,0.16)', filter: 'blur(72px)' }}
+          style={{ background: 'rgb(var(--nex-accent-rgb) / 0.16)', filter: 'blur(72px)' }}
         />
       )}
 
@@ -181,7 +189,7 @@ const VehicleBox = forwardRef<HTMLButtonElement, Props>(function VehicleBox({ ve
           style={{ filter: 'drop-shadow(0 8px 16px rgba(0,0,0,0.6))' }}
         />
       </div>
-    </button>
+    </motion.button>
   );
 });
 

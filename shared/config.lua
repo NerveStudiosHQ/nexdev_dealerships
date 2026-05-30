@@ -17,6 +17,18 @@ Config.Locale    = 'en'     -- key into shared/locale.lua
 Config.Debug     = false    -- prints framework detection + key actions
 
 -- ───────────────────────────────────────────────────────────────────────────
+-- Theme - the whole UI is monochrome (black + one accent). Recolor every white
+-- element (buttons, headings, borders, glows, active states, focus rings) by
+-- changing this one value. Accepts a hex string ('#e11d48', '#1f9ef3') or an
+-- 'r g b' / 'r,g,b' triplet. Leave as '#FFFFFF' for the stock black & white look.
+-- On-accent text (text sitting on a filled button) auto-picks black or white
+-- from the accent's brightness so it stays readable.
+-- ───────────────────────────────────────────────────────────────────────────
+Config.Theme = {
+    AccentColor = '#1f9ef3',
+}
+
+-- ───────────────────────────────────────────────────────────────────────────
 -- Interaction mode - top-level switch between target and textui prompts.
 --   'auto'   : use a target script if one is running, else fall back to textui
 --   'target' : force target wiring (prints a warning and falls back to textui

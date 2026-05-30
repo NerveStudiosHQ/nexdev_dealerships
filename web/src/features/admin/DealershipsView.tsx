@@ -5,6 +5,7 @@
  * the DB row for dealerships removed from the config file.
  */
 import { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence } from 'framer-motion';
 import {
   FaArrowLeft, FaBoxesStacked, FaCheck, FaKey, FaMagnifyingGlass, FaTrash, FaWrench, FaXmark,
 } from 'react-icons/fa6';
@@ -86,7 +87,7 @@ export default function DealershipsView({ onBack }: Props) {
                className="w-full bg-black border border-white/15 rounded-md pl-9 pr-3 py-2 text-[13px] font-semibold text-ox-bright placeholder:text-ox-subtle outline-none focus:border-white/40" />
       </div>
 
-      <div className="text-[12px] font-medium text-blue-200 bg-blue-500/10 border border-blue-400/30 rounded-md px-3 py-2 leading-snug">
+      <div className="text-[12px] font-medium text-ox-subtle bg-white/5 border border-white/10 rounded-md px-3 py-2 leading-snug">
         New dealerships are created in the config file. They will appear here after a script restart.
         Dealerships removed from the config will show as <span className="font-bold">Removed</span>,
         and you can erase all their database data from here.
@@ -211,21 +212,25 @@ export default function DealershipsView({ onBack }: Props) {
         </button>
       </footer>
 
-      {setting && data && (
-        <SetOwnerModal
-          dealership={setting}
-          online={data.online || []}
-          onClose={() => setSetting(null)}
-          onSaved={async () => { await reload(); setSetting(null); }}
-        />
-      )}
+      <AnimatePresence>
+        {setting && data && (
+          <SetOwnerModal
+            key="set-owner"
+            dealership={setting}
+            online={data.online || []}
+            onClose={() => setSetting(null)}
+            onSaved={async () => { await reload(); setSetting(null); }}
+          />
+        )}
 
-      {stocking && (
-        <StockManagerModal
-          dealership={stocking}
-          onClose={() => setStocking(null)}
-        />
-      )}
+        {stocking && (
+          <StockManagerModal
+            key="stock-manager"
+            dealership={stocking}
+            onClose={() => setStocking(null)}
+          />
+        )}
+      </AnimatePresence>
 
       <ConfirmDialog
         open={erasing !== null}

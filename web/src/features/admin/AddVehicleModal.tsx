@@ -1,6 +1,8 @@
 import * as React from 'react';
 import { useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
 import { fetchNui } from '@/utils/fetchNui';
+import { overlayFade, dialogPop } from '@/utils/motion';
 import type { AdminVehicleRow } from '@/types';
 
 interface Props {
@@ -176,11 +178,13 @@ export function Modal({ onClose, title, children, wide }:
   }, [onClose]);
 
   return (
-    <div className="absolute inset-0 z-30 flex items-center justify-center animate-fade-in"
+    <motion.div className="absolute inset-0 z-30 flex items-center justify-center"
          style={{ background: 'rgba(0,0,0,0.72)' }}
-         onClick={onClose}>
-      <div className={`ox-panel flex flex-col max-h-[88vh] animate-scale-in ${wide ? 'w-[560px]' : 'w-[440px]'} max-w-[92vw]`}
-           onClick={(e) => e.stopPropagation()}>
+         onClick={onClose}
+         {...overlayFade}>
+      <motion.div className={`ox-panel flex flex-col max-h-[88vh] ${wide ? 'w-[560px]' : 'w-[440px]'} max-w-[92vw]`}
+           onClick={(e) => e.stopPropagation()}
+           {...dialogPop}>
         {/* Sticky header so the title stays visible while the body scrolls. */}
         <div className="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-white/10">
           <span className="text-[15px] font-bold text-ox-bright tracking-tight truncate">{title}</span>
@@ -193,8 +197,8 @@ export function Modal({ onClose, title, children, wide }:
         <div className="flex flex-col gap-3.5 px-5 py-4 overflow-y-auto">
           {children}
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }
 
