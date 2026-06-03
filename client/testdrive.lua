@@ -39,13 +39,24 @@ function StartTestDrive(dealershipKey, model)
     local ped = PlayerPedId()
     local original = vector4(GetEntityCoords(ped).x, GetEntityCoords(ped).y, GetEntityCoords(ped).z, GetEntityHeading(ped))
 
+    local plate = td.TempPlate or 'TESTDRV'
     local veh = CreateVehicle(joaat(model), c.x, c.y, c.z, c.w, true, false)
-    SetVehicleNumberPlateText(veh, td.TempPlate or 'TESTDRV')
+    SetVehicleNumberPlateText(veh, plate)
     SetVehicleOnGroundProperly(veh)
     SetEntityAsMissionEntity(veh, true, true)
+    SetVehicleNeedsToBeHotwired(veh, false)
     TaskWarpPedIntoVehicle(ped, veh, -1)
     SetVehicleEngineOn(veh, true, true, false)
     SetModelAsNoLongerNeeded(joaat(model))
+
+    -- Hand the player keys for the test vehicle. Without this, key-enforcing
+    -- scripts (mk_vehiclekeys, qb-vehiclekeys, etc.) refuse to let the player
+    -- drive even though they're seated with the engine running. Wait a tick so
+    -- the warp completes before the keys script resolves the vehicle/seat.
+    Wait(150)
+    if DoesEntityExist(veh) then
+        NexKeys.Apply(veh, plate, model)
+    end
 
     if td.DisableDamage then
         SetEntityInvincible(veh, true)
