@@ -47,9 +47,22 @@ NexAdmin.HasAccess = hasAccess
 -- through MySQL UPSERT; reads come from the cache so the hot path doesn't
 -- hit the DB.
 -- ---------------------------------------------------------------------------
--- vehicles: model -> { name, brand, price, category, dealerships }
+-- vehicles: model -> { name, brand, price, category, dealerships, minBuildOverride }
 -- This IS the catalog. shared/vehicles.lua is no longer consulted.
 local OVERRIDE = { vehicles = {} }
+
+-- The server's enforced game build, resolved once on boot (sv_enforceGameBuild
+-- can't change without a restart). Catalog entries get a `supported` flag
+-- computed against this so the client/UI don't need to know the build value.
+local SERVER_BUILD = 1604
+
+-- Stamp `minBuild` (effective) + `supported` onto a Vehicles-shaped entry,
+-- using the per-vehicle DB override (if any) layered over the built-in map.
+local function applyBuildInfo(entry, override)
+    if not NexBuilds then return end
+    entry.minBuild  = NexBuilds.Effective(entry.model, override)
+    entry.supported = (entry.minBuild <= 0) or (SERVER_BUILD >= entry.minBuild)
+end
 
 local function ensureSchema()
     if not _G.MySQL then return end
@@ -62,6 +75,7 @@ local function ensureSchema()
                 price       INT NOT NULL DEFAULT 0,
                 category    VARCHAR(64) NOT NULL DEFAULT 'sedans',
                 dealerships TEXT,
+                min_build   INT NOT NULL DEFAULT 0,
                 deleted     TINYINT(1) NOT NULL DEFAULT 0,
                 created_at  BIGINT NOT NULL DEFAULT 0,
                 updated_at  BIGINT NOT NULL DEFAULT 0
@@ -72,6 +86,13 @@ local function ensureSchema()
         pcall(function()
             MySQL.query.await(
                 'ALTER TABLE nex_dealership_vehicles ADD COLUMN deleted TINYINT(1) NOT NULL DEFAULT 0'
+            )
+        end)
+        -- Migration for installs that pre-date the per-vehicle build override.
+        -- 0 = "use the built-in shared/vehicle_builds.lua map".
+        pcall(function()
+            MySQL.query.await(
+                'ALTER TABLE nex_dealership_vehicles ADD COLUMN min_build INT NOT NULL DEFAULT 0'
             )
         end)
     end)
@@ -95,6 +116,7 @@ local function loadOverride()
             model = r.model, name = r.name, brand = r.brand,
             price = r.price, category = r.category,
             dealerships = dealerships,
+            minBuildOverride = tonumber(r.min_build) or 0,
         }
     end
 end
@@ -105,14 +127,15 @@ local function persistOne(entry)
     local ok = pcall(function()
         MySQL.query.await([[
             INSERT INTO nex_dealership_vehicles
-                (model, name, brand, price, category, dealerships, deleted, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?)
+                (model, name, brand, price, category, dealerships, min_build, deleted, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?)
             ON DUPLICATE KEY UPDATE
                 name = VALUES(name),
                 brand = VALUES(brand),
                 price = VALUES(price),
                 category = VALUES(category),
                 dealerships = VALUES(dealerships),
+                min_build = VALUES(min_build),
                 deleted = 0,
                 updated_at = VALUES(updated_at)
         ]], {
@@ -121,6 +144,7 @@ local function persistOne(entry)
             -- restart as "sells nowhere"; NULL means "no allowlist" (sell at
             -- any eligible lot).
             (type(entry.dealerships) == 'table') and json.encode(entry.dealerships) or nil,
+            tonumber(entry.minBuildOverride) or 0,
             now, now,
         })
     end)
@@ -143,6 +167,7 @@ local function rebuildVehicles()
             category    = v.category or 'sedans',
             dealerships = v.dealerships,
         }
+        applyBuildInfo(Vehicles[k], v.minBuildOverride)
     end
 end
 
@@ -164,10 +189,22 @@ end
 CreateThread(function()
     Wait(900)
     ensureSchema()
+    if NexBuilds then SERVER_BUILD = NexBuilds.ServerBuild() end
     loadOverride()
     rebuildVehicles()
     Wait(200)
     broadcastCatalog()
+
+    -- One-line console summary so operators can see what build the catalog was
+    -- gated against and how many vehicles that leaves unsupported.
+    if Config.GameBuild and Config.GameBuild.Enabled ~= false then
+        local unsupported = 0
+        for _, v in pairs(Vehicles or {}) do
+            if v.supported == false then unsupported = unsupported + 1 end
+        end
+        print(('^5[nex_dealerships]^7 game build = %d (%s). %d catalog vehicle(s) need a higher build.')
+            :format(SERVER_BUILD, (Config.GameBuild.ServerBuild and 'forced via Config') or 'sv_enforceGameBuild', unsupported))
+    end
 end)
 
 -- Per-client request (e.g. on player load). Sends the authoritative DB
@@ -200,6 +237,9 @@ local function sanitize(entry)
         brand    = tostring(entry.brand or 'Generic'),
         price    = math.max(0, math.floor(tonumber(entry.price) or 0)),
         category = cat,
+        -- Per-vehicle minimum-build override. 0 = "use the built-in
+        -- shared/vehicle_builds.lua map" (the common case).
+        minBuildOverride = math.max(0, math.floor(tonumber(entry.minBuild) or 0)),
     }
     -- Dealership allowlist semantics:
     --   field absent      → vehicle sells at every lot whose Categories include
@@ -317,6 +357,8 @@ lib.callback.register('admin:list', function(src)
         dealerships           = dealershipKeys(),
         dealershipCategories  = dealershipCategoriesMap(),
         framework             = (Bridge and Bridge.Framework) or 'standalone',
+        serverBuild           = SERVER_BUILD,
+        knownBuilds           = (NexBuilds and NexBuilds.KnownBuilds) or {},
     }
     if not hasAccess(src) then return empty end
 
@@ -342,6 +384,12 @@ lib.callback.register('admin:list', function(src)
             brand       = v.brand,
             price       = v.price or 0,
             category    = v.category,
+            -- Build gating: effective minimum build, the raw per-vehicle
+            -- override (0 = "use built-in map"), and whether this server's
+            -- enforced build can run it.
+            minBuild         = v.minBuild or 0,
+            minBuildOverride = (OVERRIDE.vehicles[k] and OVERRIDE.vehicles[k].minBuildOverride) or 0,
+            supported        = v.supported ~= false,
             dealerships = computeSellingDealerships(v, idx),
             -- Lots whose Categories include this vehicle's category. The
             -- Edit modal's chips light up the rows that overlap with
@@ -379,6 +427,7 @@ lib.callback.register('admin:save', function(src, entry)
         category    = clean.category,
         dealerships = clean.dealerships,
     }
+    applyBuildInfo(Vehicles[clean.model], clean.minBuildOverride)
     persistOne(clean)
     broadcastOne(clean.model)
 

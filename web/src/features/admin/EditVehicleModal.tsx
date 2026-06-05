@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { fetchNui } from '@/utils/fetchNui';
 import type { AdminVehicleRow } from '@/types';
-import { Modal, Field, Text, Number as NumberInput } from './AddVehicleModal';
+import { Modal, Field, Text, Number as NumberInput, BuildField } from './AddVehicleModal';
 import ConfirmDialog from '@/components/ConfirmDialog';
 
 interface Props {
@@ -9,6 +9,8 @@ interface Props {
   categories: string[];
   dealerships: string[];                       // every configured lot key
   lotCategories: Record<string, string[]>;     // lot key -> categories the lot sells
+  knownBuilds: Array<{ build: number; label: string }>;
+  serverBuild: number;
   onClose: () => void;
   onSaved: () => Promise<void> | void;
 }
@@ -67,6 +69,9 @@ export default function EditVehicleModal(p: Props) {
     // default). Otherwise send the explicit allowlist — including the empty
     // [] case, which the server now interprets as "sells nowhere".
     const payload: Record<string, unknown> = { ...r };
+    // Server reads `minBuild` as the per-vehicle override (0 = built-in map).
+    // r.minBuild is the effective value, so send the override explicitly.
+    payload.minBuild = r.minBuildOverride || 0;
     if (setEqual(selected, eligible)) {
       delete payload.dealerships;
     } else {
@@ -114,6 +119,10 @@ export default function EditVehicleModal(p: Props) {
         <Field label="Price ($)">
           <NumberInput value={r.price} onChange={(v) => setR({ ...r, price: v })} />
         </Field>
+        <BuildField value={r.minBuildOverride ?? 0}
+                    onChange={(v) => setR({ ...r, minBuildOverride: v })}
+                    knownBuilds={p.knownBuilds} serverBuild={p.serverBuild}
+                    autoBuild={(r.minBuildOverride ?? 0) > 0 ? undefined : r.minBuild} />
       </div>
 
       <Field label="Sold at"

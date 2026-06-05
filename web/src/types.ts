@@ -7,6 +7,20 @@ export interface Vehicle {
   price: number;
   category: string;
   hash?: number;
+  /** Minimum sv_enforceGameBuild this model needs. 0 = base game / always available. */
+  minBuild?: number;
+  /** Whether this server's enforced build can actually spawn the model. */
+  supported?: boolean;
+}
+
+/** Game-build gating context sent with the openMenu payload. */
+export interface BuildInfo {
+  enabled: boolean;
+  /** 'block' = grey + disable buy/test; 'badge' = label only; 'hide' = filtered out server-side. */
+  mode: 'block' | 'badge' | 'hide';
+  showBadge: boolean;
+  /** The build this server actually runs (for display, e.g. "server runs b2802"). */
+  serverBuild: number;
 }
 
 export interface VehicleStats {
@@ -232,6 +246,12 @@ export interface AdminVehicleRow {
    *  the admin restricted this model to a subset of lots). Empty array
    *  means "any lot whose Categories include this vehicle's category". */
   allowlist?: string[];
+  /** Effective minimum build (override if set, else the built-in map, else 0). */
+  minBuild?: number;
+  /** Raw per-vehicle build override (0 = "use the built-in map"). */
+  minBuildOverride?: number;
+  /** Whether this server's enforced build can run the model. */
+  supported?: boolean;
   origin: 'static' | 'override';
 }
 
@@ -243,6 +263,10 @@ export interface AdminListResponse {
    *  this to compute eligibility live as the user picks a category. */
   dealershipCategories?: Record<string, string[]>;
   framework: string;
+  /** The server's enforced game build (sv_enforceGameBuild or Config override). */
+  serverBuild?: number;
+  /** Reference list of known builds → DLC label, for the build picker. */
+  knownBuilds?: Array<{ build: number; label: string }>;
 }
 
 export interface AdminImportPreview {

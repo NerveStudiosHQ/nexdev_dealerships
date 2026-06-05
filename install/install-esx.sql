@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS `nex_dealership_vehicles` (
     `price`       INT          NOT NULL DEFAULT 0,
     `category`    VARCHAR(64)  NOT NULL DEFAULT 'sedans',
     `dealerships` TEXT,
+    `min_build`   INT          NOT NULL DEFAULT 0,
     `deleted`     TINYINT(1)   NOT NULL DEFAULT 0,
     `created_at`  BIGINT       NOT NULL DEFAULT 0,
     `updated_at`  BIGINT       NOT NULL DEFAULT 0,

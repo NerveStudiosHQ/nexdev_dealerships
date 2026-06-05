@@ -70,6 +70,18 @@ local function purchase(src, dealershipKey, model, account, kind, term, rgb)
         if not allowed then return false, 'vehicle restricted to other dealerships' end
     end
 
+    -- Game-build gate. Refuse vehicles the server's enforced build can't spawn
+    -- so a player can never buy a car that won't exist for them. `Mode='badge'`
+    -- opts out (label-only); direct sales route through this callback too, so
+    -- they're covered. `vehicle.supported` is stamped at catalog build time.
+    local gb = Config.GameBuild or {}
+    if gb.Enabled ~= false and gb.Mode ~= 'badge' and vehicle.supported == false then
+        Bridge.NotifyServer(src, _L('error') or 'Error',
+            ('That vehicle needs game build %d — this server runs %d.'):format(
+                vehicle.minBuild or 0, (NexBuilds and NexBuilds.ServerBuild()) or 0), 'error')
+        return false, 'unsupported game build'
+    end
+
     local player = ServerBridge.GetPlayer(src)
     if not player then return false, 'player not found' end
 

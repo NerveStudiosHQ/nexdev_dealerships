@@ -313,6 +313,13 @@ function OpenDealership(key)
 
     StartPreview(key)
 
+    -- The client always runs the server's enforced build, so GetGameBuildNumber
+    -- is the right number to show players ("server runs bXXXX"). Per-vehicle
+    -- `supported` flags are still authoritative (computed server-side).
+    local gb = Config.GameBuild or {}
+    local runningBuild = (GetGameBuildNumber and GetGameBuildNumber()) or 0
+    if runningBuild == 0 and NexBuilds then runningBuild = NexBuilds.ServerBuild() end
+
     SendNUIMessage({ action = 'setLocales', locales = Locales[Locale] or {} })
     SendNUIMessage({
         action = 'openMenu',
@@ -320,7 +327,13 @@ function OpenDealership(key)
         dealership = {
             key  = key,
             name = (data.Blip and data.Blip.Name) or 'Dealership',
-        }
+        },
+        buildInfo = {
+            enabled     = gb.Enabled ~= false,
+            mode        = gb.Mode or 'block',
+            showBadge   = gb.ShowBadge ~= false,
+            serverBuild = runningBuild,
+        },
     })
     SetNuiFocus(true, true)
 end

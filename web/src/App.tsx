@@ -11,7 +11,7 @@ import { useNuiEvent } from '@/hooks/useNuiEvent';
 import { fetchNui } from '@/utils/fetchNui';
 import { domainFor } from '@/utils/vehicleType';
 import { applyAccent } from '@/utils/theme';
-import type { Locales, Vehicle } from '@/types';
+import type { BuildInfo, Locales, Vehicle } from '@/types';
 import type { DealershipInfo } from '@/store/MenuContext';
 
 import Aurora from '@/components/Aurora';
@@ -74,10 +74,11 @@ export default function App() {
     applyAccent(accent);
   });
 
-  useNuiEvent<{ vehicles: Vehicle[] | Record<string, Vehicle>; dealership?: DealershipInfo }>(
+  useNuiEvent<{ vehicles: Vehicle[] | Record<string, Vehicle>; dealership?: DealershipInfo; buildInfo?: BuildInfo }>(
     'openMenu',
-    ({ vehicles, dealership }) => {
+    ({ vehicles, dealership, buildInfo }) => {
       menu.setDealership(dealership || null);
+      menu.setBuildInfo(buildInfo || null);
       menu.toggleMenu(true);
       menu.setVehicles(vehicles);
     }

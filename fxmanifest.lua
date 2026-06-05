@@ -5,7 +5,7 @@ lua54 'yes'
 name 'nex_dealerships'
 author 'NEX Development | Donk'
 description 'Multi-framework vehicle dealership (ESX / QBCore / Qbox) with React + Tailwind UI'
-version '1.0.3'
+version '1.0.4'
 
 ui_page 'web/build/index.html'
 
@@ -15,6 +15,7 @@ shared_scripts {
     'shared/bridge.lua',
     'shared/config.lua',
     'shared/locations.lua',
+    'shared/vehicle_builds.lua',
     'shared/vehicles.lua',
     'integrations/notify.lua',
 }
@@ -66,6 +67,7 @@ escrow_ignore {
     'shared/config.lua',
     'shared/locations.lua',
     'shared/locale.lua',
+    'shared/vehicle_builds.lua',
     'shared/vehicles.lua',
     'integrations/notify.lua',
     'integrations/target.lua',

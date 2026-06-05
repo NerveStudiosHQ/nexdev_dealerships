@@ -91,6 +91,8 @@ export default function VehiclesView({ onBack }: Props) {
   const cats          = data?.categories ?? [];
   const lots          = data?.dealerships ?? [];
   const lotCategories = data?.dealershipCategories ?? {};
+  const serverBuild   = data?.serverBuild ?? 0;
+  const knownBuilds   = data?.knownBuilds ?? [];
 
   return (
     <Ctx.Provider value={{ data, reload }}>
@@ -222,6 +224,7 @@ export default function VehiclesView({ onBack }: Props) {
       <AnimatePresence>
         {addOpen && (
           <AddVehicleModal key="add" categories={cats} dealerships={lots} lotCategories={lotCategories}
+                           knownBuilds={knownBuilds} serverBuild={serverBuild}
                            onClose={() => setAddOpen(false)}
                            onSaved={async () => { await reload(); setAddOpen(false); }} />
         )}
@@ -232,6 +235,7 @@ export default function VehiclesView({ onBack }: Props) {
         )}
         {editing && (
           <EditVehicleModal key="edit" row={editing} categories={cats} dealerships={lots} lotCategories={lotCategories}
+                            knownBuilds={knownBuilds} serverBuild={serverBuild}
                             onClose={() => setEditing(null)}
                             onSaved={async () => { await reload(); setEditing(null); }} />
         )}

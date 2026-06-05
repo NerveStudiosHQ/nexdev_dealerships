@@ -31,8 +31,16 @@ const tierFor = (price: number) => {
 };
 
 const VehicleBox = forwardRef<HTMLButtonElement, Props>(function VehicleBox({ vehicle }, ref) {
-  const { activeVehicle, setVehicle } = useMenu();
+  const { activeVehicle, setVehicle, buildInfo } = useMenu();
   const isActive = activeVehicle?.model === vehicle.model;
+
+  // ── Game-build gating ──
+  const minBuild    = vehicle.minBuild ?? 0;
+  const unsupported = vehicle.supported === false;
+  const gbOn        = buildInfo?.enabled !== false;
+  const enforce     = gbOn && buildInfo?.mode === 'block';
+  const blocked     = unsupported && enforce;      // can't be picked / bought
+  const showBadge   = gbOn && (buildInfo?.showBadge ?? true) && minBuild > 0;
   // Pointer-driven 3D tilt — the card leans toward the cursor (hotel signature).
   const tilt = useTilt(6);
 
@@ -109,14 +117,16 @@ const VehicleBox = forwardRef<HTMLButtonElement, Props>(function VehicleBox({ ve
     <motion.button
       ref={ref}
       type="button"
-      onClick={() => setVehicle(vehicle)}
+      onClick={() => { if (!blocked) setVehicle(vehicle); }}
+      aria-disabled={blocked}
+      title={blocked ? `Requires game build ${minBuild} — not available on this server` : undefined}
       variants={fadeUp}
-      whileTap={{ scale: 0.985 }}
-      {...tilt.handlers}
-      style={tilt.style}
+      whileTap={blocked ? undefined : { scale: 0.985 }}
+      {...(blocked ? {} : tilt.handlers)}
+      style={blocked ? undefined : tilt.style}
       className={`ox-card relative overflow-hidden flex-shrink-0 h-[112px] w-full grid grid-cols-[minmax(0,1fr)_104px] gap-3 px-3.5 py-2.5 text-left ${
         isActive ? 'is-active' : ''
-      }`}
+      } ${blocked ? 'opacity-55 grayscale-[0.7] cursor-not-allowed' : ''}`}
     >
       {isActive && (
         <span
@@ -128,13 +138,24 @@ const VehicleBox = forwardRef<HTMLButtonElement, Props>(function VehicleBox({ ve
 
       {/* ─── LEFT COLUMN: text content, three balanced rows ─── */}
       <div className="z-10 min-w-0 grid grid-rows-[auto_1fr_auto] h-full">
-        {/* HEADER: brand on the left (plain text — no chip), tier mono on the right */}
+        {/* HEADER: brand on the left (plain text — no chip), build badge + tier on the right */}
         <div className="flex items-center justify-between gap-2 min-w-0">
-          <span className="text-[10px] font-mono font-semibold text-ox-subtle uppercase tracking-wider truncate max-w-[70%]">
+          <span className="text-[10px] font-mono font-semibold text-ox-subtle uppercase tracking-wider truncate max-w-[55%]">
             {vehicle.brand || 'Generic'}
           </span>
-          <span className="text-[10px] font-mono font-semibold text-ox-text whitespace-nowrap">
-            {tierFor(vehicle.price)}
+          <span className="flex items-center gap-1.5 whitespace-nowrap">
+            {showBadge && (
+              <span className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded leading-none ${
+                unsupported
+                  ? 'bg-amber-500/15 text-amber-300 border border-amber-400/30'
+                  : 'text-ox-subtle border border-white/10'
+              }`}>
+                {unsupported ? '⚠ ' : ''}b{minBuild}
+              </span>
+            )}
+            <span className="text-[10px] font-mono font-semibold text-ox-text">
+              {tierFor(vehicle.price)}
+            </span>
           </span>
         </div>
 
@@ -151,7 +172,11 @@ const VehicleBox = forwardRef<HTMLButtonElement, Props>(function VehicleBox({ ve
           <span className="text-[16px] font-mono font-bold text-ox-bright leading-none whitespace-nowrap tracking-tight">
             ${formatPrice(vehicle.price)}
           </span>
-          {isActive && (
+          {blocked ? (
+            <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-amber-300 whitespace-nowrap">
+              🔒 Requires b{minBuild}
+            </span>
+          ) : isActive && (
             <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-ox-bright animate-fade-in whitespace-nowrap">
               <span className="inline-block w-1.5 h-1.5 rounded-full bg-ox-bright" />
               Selected

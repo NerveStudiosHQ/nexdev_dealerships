@@ -13,7 +13,17 @@ const formatPrice = (n: number) =>
 type Mode = 'idle' | 'full' | 'finance';
 
 export default function ButtonsList() {
-  const { activeVehicle, locales, close, financeConfig, refreshFinanceConfig } = useMenu();
+  const { activeVehicle, locales, close, financeConfig, refreshFinanceConfig, buildInfo } = useMenu();
+
+  // ── Game-build gating ──
+  const gbOn        = buildInfo?.enabled !== false;
+  const unsupported = !!activeVehicle && activeVehicle.supported === false;
+  const enforce     = gbOn && buildInfo?.mode === 'block';
+  // Buy/Finance are blocked only in 'block' mode (server refuses them too).
+  const buyBlocked  = unsupported && enforce;
+  // An unsupported model can never spawn, so test drive is always impossible.
+  const testBlocked = unsupported;
+  const reqBuild    = activeVehicle?.minBuild ?? 0;
 
   const [mode, setMode]       = useState<Mode>('idle');
   const [account, setAccount] = useState<PaymentType>('bank');
@@ -88,25 +98,39 @@ export default function ButtonsList() {
         </span>
       </div>
 
+      {/* Game-build notice — shown whenever the selected vehicle needs a higher
+          build than this server runs. In 'block' mode the buttons below are
+          disabled too; in 'badge' mode the warning is informational only. */}
+      {unsupported && gbOn && (
+        <div className="flex items-start gap-2 rounded-md border border-amber-400/30 bg-amber-500/10 px-3 py-2 text-amber-200">
+          <span className="text-[14px] leading-none">⚠</span>
+          <span className="text-[11px] font-semibold leading-snug">
+            Needs game build <span className="font-mono font-bold">b{reqBuild}</span>
+            {buildInfo?.serverBuild ? <> — this server runs <span className="font-mono font-bold">b{buildInfo.serverBuild}</span></> : null}.
+            {enforce ? ' Unavailable until the server upgrades.' : ' It may not spawn correctly.'}
+          </span>
+        </div>
+      )}
+
       {/* Idle: three top-level CTAs */}
       {mode === 'idle' && (
         <div className="grid grid-cols-3 gap-2">
           {showFull && (
             <button type="button" className="ox-btn flex-col !py-2.5 !gap-1"
-                    disabled={!activeVehicle} onClick={() => setMode('full')}>
+                    disabled={!activeVehicle || buyBlocked} onClick={() => setMode('full')}>
               <FaCreditCard size={15} />
               <span className="text-[12px] font-bold">{locales.pay_full || 'Pay in Full'}</span>
             </button>
           )}
           {showFinance && (
             <button type="button" className="ox-btn flex-col !py-2.5 !gap-1"
-                    disabled={!activeVehicle} onClick={() => setMode('finance')}>
+                    disabled={!activeVehicle || buyBlocked} onClick={() => setMode('finance')}>
               <FaMoneyBill1 size={15} />
               <span className="text-[12px] font-bold">{locales.finance || 'Finance'}</span>
             </button>
           )}
           <button type="button" className="ox-btn-primary flex-col !py-2.5 !gap-1"
-                  disabled={!activeVehicle} onClick={onTestDrive}>
+                  disabled={!activeVehicle || testBlocked} onClick={onTestDrive}>
             <FaKey size={14} />
             <span className="text-[12px] font-bold">{testLabel}</span>
           </button>

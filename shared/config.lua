@@ -144,6 +144,37 @@ Config.TestDrive = {
 }
 
 -- ───────────────────────────────────────────────────────────────────────────
+-- Game-build gating (GTA Online DLC vehicles)
+--
+-- GTA Online vehicles only exist if the server's `sv_enforceGameBuild` is high
+-- enough for the DLC they shipped in. On a lower build the model can't spawn,
+-- so a player who buys it gets a broken car and reports "it doesn't work".
+--
+-- The model→build map lives in shared/vehicle_builds.lua (editable). The server
+-- reads its own enforced build automatically and flags every catalog vehicle as
+-- supported or not. This block controls what players see for the unsupported
+-- ones. Per-vehicle overrides are set in /dealershipadmin.
+-- ───────────────────────────────────────────────────────────────────────────
+Config.GameBuild = {
+    Enabled     = true,        -- master switch; false = ignore builds entirely
+    -- How unsupported vehicles behave in the showroom:
+    --   'block' : show greyed with a "Requires bXXXX" badge; Buy / Finance /
+    --             Test Drive are disabled (server also refuses the purchase)
+    --   'badge' : show the badge but still allow purchase (e.g. you're about to
+    --             bump your build and want to pre-sell)
+    --   'hide'  : filter unsupported vehicles out of the list completely
+    Mode        = 'block',
+    ShowBadge   = true,        -- show the "bXXXX" required-build badge on DLC cars
+    BlockTestDrive = true,     -- also block test drive on unsupported vehicles
+
+    -- Build detection. Auto-detect reads `sv_enforceGameBuild` from the server.
+    -- Leave ServerBuild = nil to auto-detect; set a number to force a value
+    -- (e.g. if you stream newer-DLC cars as addons so they work on a lower
+    -- enforced build, set this to that DLC's build to mark them supported).
+    ServerBuild = nil,         -- nil = auto-detect (falls back to 1604)
+}
+
+-- ───────────────────────────────────────────────────────────────────────────
 -- Purchase rules
 -- ───────────────────────────────────────────────────────────────────────────
 Config.Purchase = {

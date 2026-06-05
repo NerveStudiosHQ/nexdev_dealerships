@@ -89,6 +89,14 @@ function SwapPreviewVehicle(model)
     -- would show identical specs.
     destroyPreviewEntity()
 
+    -- Skip vehicles this server's build can't run. Their model never loads, so
+    -- calling LoadModel would just block for the full 5s timeout and leave an
+    -- empty plinth. `supported` is stamped on the catalog server-side.
+    local entry = Vehicles and Vehicles[model]
+    if entry and entry.supported == false then
+        return false
+    end
+
     if not LoadModel(model) then
         return false
     end

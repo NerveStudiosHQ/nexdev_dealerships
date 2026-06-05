@@ -55,6 +55,9 @@ export default function VehicleTable({ rows, onEdit }: Props) {
       brand:    row.brand,
       price:    row.price,
       category: row.category,
+      // Preserve the build override — the server reads `minBuild` as the
+      // override and would otherwise reset it to "auto" on this save.
+      minBuild: row.minBuildOverride || 0,
     };
     if (setEqual(next, eligible)) {
       // Don't include the key — server reads "any eligible lot".
@@ -84,10 +87,11 @@ export default function VehicleTable({ rows, onEdit }: Props) {
     />
     <table className="w-full table-fixed border-collapse">
       <colgroup>
-        <col style={{ width: '28%' }} />   {/* Vehicle */}
-        <col style={{ width: '12%' }} />   {/* Spawn Code */}
-        <col style={{ width: '28%' }} />   {/* Dealerships (now chips) */}
-        <col style={{ width: '11%' }} />   {/* Category */}
+        <col style={{ width: '25%' }} />   {/* Vehicle */}
+        <col style={{ width: '11%' }} />   {/* Spawn Code */}
+        <col style={{ width: '24%' }} />   {/* Dealerships (now chips) */}
+        <col style={{ width: '10%' }} />   {/* Category */}
+        <col style={{ width: '9%'  }} />   {/* Build */}
         <col style={{ width: '11%' }} />   {/* Price */}
         <col style={{ width: '60px' }} />  {/* Edit */}
         <col style={{ width: '70px' }} />  {/* Delete */}
@@ -99,6 +103,7 @@ export default function VehicleTable({ rows, onEdit }: Props) {
           <th className="text-left  px-3 py-2">Spawn code</th>
           <th className="text-left  px-3 py-2">Sold at <span className="font-normal normal-case tracking-normal text-ox-subtle/60">(click to toggle)</span></th>
           <th className="text-left  px-3 py-2">Category</th>
+          <th className="text-left  px-3 py-2">Build</th>
           <th className="text-right px-3 py-2">Price</th>
           <th />
           <th />
@@ -108,7 +113,7 @@ export default function VehicleTable({ rows, onEdit }: Props) {
       <tbody>
         {rows.length === 0 && (
           <tr>
-            <td colSpan={7} className="text-[13px] text-ox-subtle font-medium px-3 py-6 text-center">
+            <td colSpan={8} className="text-[13px] text-ox-subtle font-medium px-3 py-6 text-center">
               No vehicles match your filter.
             </td>
           </tr>
@@ -153,6 +158,21 @@ export default function VehicleTable({ rows, onEdit }: Props) {
             </td>
             <td className="px-3 py-2.5 truncate text-ox-subtle font-medium capitalize">
               {r.category}
+            </td>
+            <td className="px-3 py-2.5 text-[12px] font-mono whitespace-nowrap">
+              {(r.minBuild ?? 0) <= 0 ? (
+                <span className="text-ox-subtle/40">—</span>
+              ) : r.supported === false ? (
+                <span className="text-amber-300 font-bold"
+                      title={`Needs build ${r.minBuild}; this server can't run it`}>
+                  ⚠ b{r.minBuild}
+                </span>
+              ) : (
+                <span className="text-ox-subtle"
+                      title={(r.minBuildOverride ?? 0) > 0 ? 'Manual override' : 'From built-in list'}>
+                  b{r.minBuild}{(r.minBuildOverride ?? 0) > 0 ? '*' : ''}
+                </span>
+              )}
             </td>
             <td className="px-3 py-2.5 truncate text-right font-mono font-bold text-ox-bright whitespace-nowrap">
               ${fmt(r.price)}

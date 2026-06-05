@@ -138,12 +138,21 @@ function GetDealershipVehicles(dealershipKey)
                     if k == dealershipKey then ok = true break end
                 end
             end
-            if ok then
+            -- Game-build gating. `supported`/`minBuild` are stamped server-side
+            -- (default supported=true for base-game/addon models). In 'hide'
+            -- mode, drop the ones this server's build can't run so they never
+            -- reach the menu at all.
+            local gb        = Config.GameBuild or {}
+            local supported = v.supported ~= false
+            local hideIt    = gb.Enabled ~= false and gb.Mode == 'hide' and not supported
+
+            if ok and not hideIt then
                 -- Shallow-copy so we don't mutate the shared Vehicles entry
                 -- with a per-dealership price override.
                 local entry = { model = v.model, name = v.name, brand = v.brand,
                                 category = v.category, price = v.price, hash = v.hash,
-                                dealerships = v.dealerships }
+                                dealerships = v.dealerships,
+                                minBuild = v.minBuild or 0, supported = supported }
                 local override = priceOverrides[v.model]
                 if override and override > 0 then entry.price = override end
                 list[#list + 1] = entry

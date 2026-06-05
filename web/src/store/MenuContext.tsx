@@ -17,7 +17,7 @@ import {
   type ReactNode,
 } from 'react';
 import { fetchNui } from '@/utils/fetchNui';
-import type { FinanceConfig, Locales, MgmtBootPayload, Vehicle, VehicleStats } from '@/types';
+import type { BuildInfo, FinanceConfig, Locales, MgmtBootPayload, Vehicle, VehicleStats } from '@/types';
 
 const DEFAULT_STATS: VehicleStats = {
   speed: 50,
@@ -72,12 +72,14 @@ interface MenuState {
   searchTerm: string;
   dealership: DealershipInfo | null;
   financeConfig: FinanceConfig | null;
+  buildInfo: BuildInfo | null;
 }
 
 interface MenuContextValue extends MenuState {
   setLocales: (locales: Locales) => void;
   setVehicles: (vehicles: Vehicle[] | Record<string, Vehicle>) => void;
   setDealership: (info: DealershipInfo | null) => void;
+  setBuildInfo: (info: BuildInfo | null) => void;
   setCategory: (category: string) => void;
   setVehicle: (vehicle: Vehicle) => void;
   setSearchTerm: (term: string) => void;
@@ -119,6 +121,7 @@ export function MenuProvider({ children }: { children: ReactNode }) {
   const [searchTerm, setSearchTerm]           = useState<string>('');
   const [dealership, setDealershipState]      = useState<DealershipInfo | null>(null);
   const [financeConfig, setFinanceConfig]     = useState<FinanceConfig | null>(null);
+  const [buildInfo, setBuildInfoState]        = useState<BuildInfo | null>(null);
   const [managementOpen, setManagementOpen]   = useState(false);
   const [managementBoot, setManagementBoot]   = useState<MgmtBootPayload | null>(null);
   const [adminOpen, setAdminOpen]             = useState(false);
@@ -159,6 +162,10 @@ export function MenuProvider({ children }: { children: ReactNode }) {
 
   const setDealership = useCallback((info: DealershipInfo | null) => {
     setDealershipState(info);
+  }, []);
+
+  const setBuildInfo = useCallback((info: BuildInfo | null) => {
+    setBuildInfoState(info);
   }, []);
 
   const toggleMenu = useCallback((next: boolean) => {
@@ -327,9 +334,11 @@ export function MenuProvider({ children }: { children: ReactNode }) {
     searchTerm,
     dealership,
     financeConfig,
+    buildInfo,
     setLocales,
     setVehicles,
     setDealership,
+    setBuildInfo,
     setCategory,
     setVehicle,
     setSearchTerm,
@@ -348,8 +357,8 @@ export function MenuProvider({ children }: { children: ReactNode }) {
   }), [
     open, closing, financeOpen, financeClosing, managementOpen, managementClosing, managementBoot,
     adminOpen, adminClosing, sellOpen, sellClosing, placementMode, vehicles, categories, activeCategory, activeVehicle,
-    vehicleData, locales, searchTerm, dealership, financeConfig,
-    setLocales, setVehicles, setDealership, setCategory, setVehicle, toggleMenu, close,
+    vehicleData, locales, searchTerm, dealership, financeConfig, buildInfo,
+    setLocales, setVehicles, setDealership, setBuildInfo, setCategory, setVehicle, toggleMenu, close,
     openFinance, closeFinance, refreshFinanceConfig, openManagement, closeManagement, openAdmin, closeAdmin,
     openSell, closeSell,
   ]);

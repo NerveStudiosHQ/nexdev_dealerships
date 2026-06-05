@@ -9,13 +9,15 @@ interface Props {
   categories: string[];
   dealerships: string[];
   lotCategories: Record<string, string[]>;     // lot key -> categories it sells
+  knownBuilds: Array<{ build: number; label: string }>;
+  serverBuild: number;
   onClose: () => void;
   onSaved: () => Promise<void> | void;
 }
 
 const blank = (cat: string): AdminVehicleRow => ({
   model: '', name: '', brand: 'Generic',
-  price: 25000, category: cat, dealerships: [], origin: 'override',
+  price: 25000, category: cat, dealerships: [], minBuildOverride: 0, origin: 'override',
 });
 
 const computeEligible = (
@@ -36,7 +38,7 @@ const setEqual = (a: string[], b: string[]) => {
   return true;
 };
 
-export default function AddVehicleModal({ categories, dealerships, lotCategories, onClose, onSaved }: Props) {
+export default function AddVehicleModal({ categories, dealerships, lotCategories, knownBuilds, serverBuild, onClose, onSaved }: Props) {
   const [r, setR]       = useState<AdminVehicleRow>(blank(categories[0] || 'sedans'));
   const [busy, setBusy] = useState(false);
   const [err, setErr]   = useState<string>('');
@@ -74,6 +76,10 @@ export default function AddVehicleModal({ categories, dealerships, lotCategories
     const payload: Record<string, unknown> = {
       ...r,
       model: r.model.trim().toLowerCase(),
+      // The server reads `minBuild` as the per-vehicle override (0 = use the
+      // built-in map). r.minBuild is the *effective* value, so send the
+      // override explicitly.
+      minBuild: r.minBuildOverride || 0,
     };
     if (setEqual(selected, eligible)) {
       delete payload.dealerships;
@@ -108,6 +114,9 @@ export default function AddVehicleModal({ categories, dealerships, lotCategories
         <Field label="Price ($)">
           <Number value={r.price} onChange={(v) => setR({ ...r, price: v })} />
         </Field>
+        <BuildField value={r.minBuildOverride ?? 0}
+                    onChange={(v) => setR({ ...r, minBuildOverride: v })}
+                    knownBuilds={knownBuilds} serverBuild={serverBuild} />
       </div>
 
       <Field label="Sold at"
@@ -228,6 +237,42 @@ export function Number({ value, onChange }:
     <input type="number" min={0} value={value}
            onChange={(e) => onChange(parseInt(e.target.value, 10) || 0)}
            className="ox-input-slim font-mono font-bold tabular-nums" />
+  );
+}
+
+// Minimum-game-build picker. `value` is the per-vehicle OVERRIDE (0 = "use the
+// built-in shared/vehicle_builds.lua map"). `autoBuild` is the map-derived build
+// for this model when no override is set, shown so the admin knows the default.
+export function BuildField({ value, onChange, knownBuilds, serverBuild, autoBuild }:
+  { value: number; onChange: (v: number) => void;
+    knownBuilds: Array<{ build: number; label: string }>; serverBuild: number; autoBuild?: number }) {
+  const effective   = value > 0 ? value : (autoBuild || 0);
+  const unsupported = effective > 0 && serverBuild > 0 && serverBuild < effective;
+  const isCustom    = value > 0 && !knownBuilds.some((b) => b.build === value);
+  return (
+    <Field label="Minimum game build"
+           hint={
+             value > 0
+               ? 'Forced override. Set to “Auto” to fall back to the built-in DLC list.'
+               : autoBuild && autoBuild > 0
+                 ? `Auto — the built-in list marks this as b${autoBuild}.`
+                 : 'Auto — most vehicles need no override (base game / addon = always available).'
+           }>
+      <select value={value}
+              onChange={(e) => onChange(parseInt(e.target.value, 10) || 0)}
+              className="bg-black border border-white/15 rounded-md px-2 py-2 text-[13px] font-semibold text-ox-bright outline-none focus:border-white/40">
+        <option value={0}>Auto (built-in list)</option>
+        {isCustom && <option value={value}>b{value} (custom)</option>}
+        {knownBuilds.map((b) => (
+          <option key={b.build} value={b.build}>b{b.build} — {b.label}</option>
+        ))}
+      </select>
+      {unsupported && (
+        <span className="text-[10px] font-bold text-amber-300 leading-snug">
+          ⚠ This server runs b{serverBuild}; this vehicle won’t spawn until sv_enforceGameBuild is raised.
+        </span>
+      )}
+    </Field>
   );
 }
 
