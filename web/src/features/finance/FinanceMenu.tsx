@@ -1,17 +1,22 @@
 /**
  * FinanceMenu - the /financemenu screen.
  *
- * Lists every loan attached to the calling player (active first, then paid /
- * repossessed history), and lets them pay the next installment or wipe the
- * balance entirely. Same Inter B&W styling as the dealership UI.
+ * Lists every financed vehicle attached to the calling player as a COMPACT row
+ * (active first, then paid / repossessed history). Each row is a dropdown: click
+ * it to expand the full loan breakdown — remaining, per-payment, term progress,
+ * down payment, interest, totals, next due — plus the pay actions for active
+ * loans. Same Inter B&W styling as the dealership UI.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   FaCar, FaWallet, FaClock, FaTriangleExclamation, FaCheck, FaBan, FaXmark,
+  FaChevronDown,
 } from 'react-icons/fa6';
 import { useMenu } from '@/store/MenuContext';
 import { fetchNui } from '@/utils/fetchNui';
 import Aurora from '@/components/Aurora';
+import { EASE } from '@/utils/motion';
 import type { FinanceListResponse, Loan, PaymentType } from '@/types';
 
 const formatPrice = (n: number) =>
@@ -33,6 +38,11 @@ export default function FinanceMenu() {
   const [data, setData]       = useState<FinanceListResponse>({ enabled: true, loans: [] });
   const [busyId, setBusyId]   = useState<number | null>(null);
   const [account, setAccount] = useState<PaymentType>('bank');
+  const [open, setOpen]       = useState<Record<number, boolean>>({});
+
+  const toggle = useCallback((id: number) => {
+    setOpen((o) => ({ ...o, [id]: !o[id] }));
+  }, []);
 
   const reload = useCallback(async () => {
     const resp = await fetchNui<FinanceListResponse>('finance:list');
@@ -45,6 +55,11 @@ export default function FinanceMenu() {
   useEffect(() => {
     if (financeOpen) reload();
   }, [financeOpen, reload]);
+
+  // Reset the open/closed dropdown state each time the menu opens fresh.
+  useEffect(() => {
+    if (!financeOpen) setOpen({});
+  }, [financeOpen]);
 
   // ESC closes the menu
   useEffect(() => {
@@ -66,6 +81,8 @@ export default function FinanceMenu() {
 
   const methods: PaymentType[] =
     (data.payMethods && data.payMethods.length > 0) ? data.payMethods : ['bank', 'cash'];
+
+  const serverNow = data.serverNow || Math.floor(Date.now() / 1000);
 
   const onPayNext = async (loan: Loan) => {
     setBusyId(loan.id);
@@ -101,7 +118,7 @@ export default function FinanceMenu() {
                   {locales.finance_menu_title || 'My Vehicles'}
                 </h1>
                 <p className="text-[13px] font-medium text-ox-subtle leading-snug max-w-[40ch]">
-                  {locales.finance_menu_subtitle || 'Active loans and payment schedule.'}
+                  {locales.finance_menu_subtitle || 'Select a vehicle to view its loan details.'}
                 </p>
                 <div className="flex items-center gap-2 pt-1 flex-wrap">
                   <span className="ox-pill ox-pill-muted">
@@ -141,9 +158,9 @@ export default function FinanceMenu() {
 
           <div className="ox-divider" />
 
-          {/* Body — grows with content; caps at ~62vh so many loans scroll
-              while the panel itself stays compact for short lists. */}
-          <div className="overflow-y-auto pr-1 -mr-1 flex flex-col gap-4 max-h-[62vh]">
+          {/* Body — a list of vehicle rows; each is a dropdown. Grows with
+              content, caps at ~62vh so long lists scroll. */}
+          <div className="overflow-y-auto pr-1 -mr-1 flex flex-col gap-2.5 max-h-[62vh]">
             {data.enabled === false && (
               <div className="text-[15px] text-ox-subtle font-semibold">
                 {locales.finance_disabled || 'Vehicle financing is disabled on this server.'}
@@ -157,11 +174,13 @@ export default function FinanceMenu() {
             )}
 
             {split.active.map((loan) => (
-              <LoanCard
+              <LoanRow
                 key={loan.id}
                 loan={loan}
-                serverNow={data.serverNow || Math.floor(Date.now() / 1000)}
+                serverNow={serverNow}
                 busy={busyId === loan.id}
+                expanded={!!open[loan.id]}
+                onToggle={() => toggle(loan.id)}
                 onPayNext={() => onPayNext(loan)}
                 onPayInFull={() => onPayInFull(loan)}
                 locales={locales}
@@ -173,7 +192,17 @@ export default function FinanceMenu() {
                 <div className="ox-divider" />
                 <span className="text-[12px] font-bold text-ox-subtle">History</span>
                 {split.history.map((loan) => (
-                  <HistoryCard key={loan.id} loan={loan} />
+                  <LoanRow
+                    key={loan.id}
+                    loan={loan}
+                    serverNow={serverNow}
+                    busy={false}
+                    expanded={!!open[loan.id]}
+                    onToggle={() => toggle(loan.id)}
+                    onPayNext={() => {}}
+                    onPayInFull={() => {}}
+                    locales={locales}
+                  />
                 ))}
               </>
             )}
@@ -184,117 +213,158 @@ export default function FinanceMenu() {
   );
 }
 
-interface LoanCardProps {
+interface LoanRowProps {
   loan: Loan;
   serverNow: number;
   busy: boolean;
+  expanded: boolean;
+  onToggle: () => void;
   onPayNext: () => void;
   onPayInFull: () => void;
   locales: Record<string, string | undefined>;
 }
 
-function LoanCard({ loan, serverNow, busy, onPayNext, onPayInFull, locales }: LoanCardProps) {
-  const overdue = loan.next_due_at <= serverNow;
-  const paid    = loan.payments_made;
+/**
+ * A single financed vehicle. Collapsed: just the car, plate, status and the
+ * headline figure. Expanded (dropdown): the complete loan breakdown + actions.
+ */
+function LoanRow({
+  loan, serverNow, busy, expanded, onToggle, onPayNext, onPayInFull, locales,
+}: LoanRowProps) {
+  const history = loan.status !== 'active';
+  const overdue = !history && loan.next_due_at <= serverNow;
+  const paid    = loan.status === 'paid';
   const total   = loan.term;
-  const pct     = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : 0;
+  const done    = loan.payments_made;
+  const pct     = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
+
+  const accent = history
+    ? (paid ? 'rgba(16,185,129,0.55)' : 'rgba(239,68,68,0.55)')
+    : (overdue ? 'rgba(239,68,68,0.65)' : 'rgb(var(--nex-accent-rgb) / 0.30)');
 
   return (
-    <div className="ox-card p-4 flex flex-col gap-3 relative overflow-hidden"
-         style={{ borderLeft: overdue ? '3px solid rgba(239, 68, 68, 0.65)' : '3px solid rgb(var(--nex-accent-rgb) / 0.30)' }}>
-      {overdue && (
-        <span aria-hidden
-              className="pointer-events-none absolute -right-10 -top-10 w-40 h-40 rounded-full opacity-20"
-              style={{ background: '#ff5050', filter: 'blur(60px)' }} />
-      )}
+    <div className={`ox-card overflow-hidden ${expanded ? 'is-active' : ''} ${history ? 'opacity-90' : ''}`}
+         style={{ borderLeft: `3px solid ${accent}` }}>
+      {/* Collapsed header — the dropdown toggle */}
+      <button type="button" onClick={onToggle}
+              aria-expanded={expanded}
+              className="w-full flex items-center gap-3 px-3.5 py-3 text-left">
+        <div className="w-9 h-9 rounded-[10px] bg-white/8 border border-white/10 flex items-center justify-center shrink-0">
+          <FaCar size={14} className="text-ox-bright" />
+        </div>
 
-      {/* Top row: name + status */}
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex flex-col gap-1 min-w-0">
-          <span className="text-[18px] font-bold text-ox-bright leading-tight truncate">
+        <div className="flex flex-col min-w-0 flex-1">
+          <span className="text-[15px] font-bold text-ox-bright leading-tight truncate">
             {loan.vehicle_name || loan.vehicle_model}
           </span>
-          <span className="text-[12px] font-mono font-medium text-ox-subtle truncate">
+          <span className="text-[11px] font-mono font-medium text-ox-subtle truncate">
             <span className="opacity-70">plate</span> {loan.plate}
           </span>
         </div>
-        {overdue ? (
-          <span className="ox-pill ox-pill-danger">
+
+        {/* Status */}
+        {history ? (
+          <span className={`ox-pill ${paid ? 'ox-pill-success' : 'ox-pill-danger'} shrink-0`}>
+            {paid ? <><FaCheck size={9} /> Paid</> : <><FaBan size={9} /> Repo</>}
+          </span>
+        ) : overdue ? (
+          <span className="ox-pill ox-pill-danger shrink-0">
             <FaTriangleExclamation size={9} /> Overdue
           </span>
         ) : (
-          <span className="ox-pill ox-pill-muted">Active</span>
+          <span className="ox-pill ox-pill-muted shrink-0">Active</span>
         )}
-      </div>
 
-      {/* Stats grid */}
-      <div className="grid grid-cols-3 gap-2 text-[13px]">
-        <Stat label={locales.finance_remaining || 'Remaining'} value={`$${formatPrice(loan.remaining)}`} accent />
-        <Stat label={locales.finance_per_payment || 'Per payment'} value={`$${formatPrice(loan.payment_amount)}`} />
-        <Stat label={locales.finance_term || 'Term'} value={`${paid}/${total}`} />
-      </div>
-
-      {/* Progress bar */}
-      <div className="ox-stat-bar">
-        <div className="ox-stat-bar-fill" style={{ width: `${pct}%` }} />
-      </div>
-
-      <div className="flex items-center justify-between text-[12px]">
-        <span className="inline-flex items-center gap-1.5 text-ox-subtle font-semibold">
-          <FaClock size={10} />
-          {locales.finance_next_due || 'Next due'}:
-          <span className="text-ox-bright font-bold">
-            {relativeWhen(loan.next_due_at, serverNow)}
+        {/* Headline figure */}
+        <div className="hidden sm:flex flex-col items-end shrink-0 min-w-[84px]">
+          <span className="text-[9px] font-bold uppercase tracking-[0.06em] text-ox-subtle">
+            {history ? 'Financed' : (locales.finance_remaining || 'Remaining')}
           </span>
-        </span>
-        {loan.late_count > 0 && (
-          <span className="ox-pill ox-pill-danger">
-            <FaTriangleExclamation size={9} /> {loan.late_count} late
+          <span className="text-[14px] font-mono font-bold tabular-nums text-ox-bright">
+            ${formatPrice(history ? loan.total_with_interest : loan.remaining)}
           </span>
+        </div>
+
+        <FaChevronDown
+          size={12}
+          className={`text-ox-subtle shrink-0 transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`}
+        />
+      </button>
+
+      {/* Dropdown body — every detail about this vehicle's loan */}
+      <AnimatePresence initial={false}>
+        {expanded && (
+          <motion.div
+            key="body"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.26, ease: EASE }}
+            className="overflow-hidden">
+            <div className="px-3.5 pb-4 pt-0.5 flex flex-col gap-3">
+              <div className="ox-divider" />
+
+              {/* Full breakdown */}
+              <div className="grid grid-cols-3 gap-x-3 gap-y-3 text-[13px]">
+                {!history && (
+                  <Stat label={locales.finance_remaining || 'Remaining'} value={`$${formatPrice(loan.remaining)}`} accent />
+                )}
+                <Stat label={locales.finance_per_payment || 'Per payment'} value={`$${formatPrice(loan.payment_amount)}`} />
+                <Stat label={locales.finance_term || 'Term'} value={`${done}/${total}`} />
+                <Stat label={locales.finance_down_payment || 'Down payment'} value={`$${formatPrice(loan.down_payment)}`} />
+                <Stat label={locales.finance_financed || 'Financed'} value={`$${formatPrice(loan.financed_amount)}`} />
+                <Stat label={locales.finance_interest || 'Interest'} value={`${loan.interest_percent}%`} />
+                <Stat label={locales.finance_total_cost || 'Total cost'} value={`$${formatPrice(loan.total_with_interest)}`} />
+                {!history && (
+                  <Stat label={locales.finance_next_due || 'Next due'} value={relativeWhen(loan.next_due_at, serverNow)} />
+                )}
+                {loan.late_count > 0 && (
+                  <Stat label={locales.finance_late || 'Late payments'} value={`${loan.late_count}`} danger />
+                )}
+              </div>
+
+              {/* Progress */}
+              <div className="flex flex-col gap-1.5">
+                <div className="ox-stat-bar">
+                  <div className="ox-stat-bar-fill" style={{ width: `${pct}%` }} />
+                </div>
+                <span className="text-[11px] text-ox-subtle font-semibold inline-flex items-center gap-1.5">
+                  {!history && <FaClock size={9} />}
+                  {history
+                    ? (paid ? 'Loan fully repaid.' : 'Vehicle repossessed.')
+                    : `${pct}% paid off · ${total - done} payment${total - done === 1 ? '' : 's'} left`}
+                </span>
+              </div>
+
+              {/* Actions (active only) */}
+              {!history && (
+                <div className="grid grid-cols-2 gap-2.5 pt-0.5">
+                  <button type="button" disabled={busy} onClick={onPayNext} className="ox-btn !py-2.5">
+                    {busy ? '...' : `${locales.finance_pay_next || 'Pay Next'} ($${formatPrice(Math.min(loan.payment_amount, loan.remaining))})`}
+                  </button>
+                  <button type="button" disabled={busy} onClick={onPayInFull} className="ox-btn-primary !py-2.5">
+                    {busy ? '...' : `${locales.finance_pay_off || 'Pay Off'} ($${formatPrice(loan.remaining)})`}
+                  </button>
+                </div>
+              )}
+            </div>
+          </motion.div>
         )}
-      </div>
-
-      {/* Action row */}
-      <div className="grid grid-cols-2 gap-2.5">
-        <button type="button" disabled={busy} onClick={onPayNext} className="ox-btn !py-2.5">
-          {busy ? '...' : `${locales.finance_pay_next || 'Pay Next'} ($${formatPrice(Math.min(loan.payment_amount, loan.remaining))})`}
-        </button>
-        <button type="button" disabled={busy} onClick={onPayInFull} className="ox-btn-primary !py-2.5">
-          {busy ? '...' : `${locales.finance_pay_off || 'Pay Off'} ($${formatPrice(loan.remaining)})`}
-        </button>
-      </div>
+      </AnimatePresence>
     </div>
   );
 }
 
-function Stat({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
+function Stat({ label, value, accent, danger }: { label: string; value: string; accent?: boolean; danger?: boolean }) {
   return (
-    <div className="flex flex-col gap-0.5">
-      <span className="text-[10px] font-bold text-ox-subtle">{label}</span>
-      <span className={`font-mono font-bold tabular-nums ${
-        accent ? 'text-ox-bright text-[16px]' : 'text-ox-text text-[14px]'
+    <div className="flex flex-col gap-0.5 min-w-0">
+      <span className="text-[10px] font-bold text-ox-subtle truncate">{label}</span>
+      <span className={`font-mono font-bold tabular-nums truncate ${
+        danger ? 'text-red-300 text-[14px]'
+        : accent ? 'text-ox-bright text-[16px]'
+        : 'text-ox-text text-[14px]'
       }`}>
         {value}
-      </span>
-    </div>
-  );
-}
-
-function HistoryCard({ loan }: { loan: Loan }) {
-  const paid = loan.status === 'paid';
-  return (
-    <div className="ox-card p-3 flex items-center justify-between gap-3 opacity-80"
-         style={{ borderLeft: paid ? '3px solid rgba(16,185,129,0.55)' : '3px solid rgba(239,68,68,0.55)' }}>
-      <div className="flex flex-col min-w-0">
-        <span className="text-[14px] font-bold text-ox-bright truncate">
-          {loan.vehicle_name || loan.vehicle_model}
-        </span>
-        <span className="text-[11px] font-mono text-ox-subtle truncate">
-          {loan.plate} · ${formatPrice(loan.total_with_interest)} financed
-        </span>
-      </div>
-      <span className={`ox-pill ${paid ? 'ox-pill-success' : 'ox-pill-danger'}`}>
-        {paid ? <><FaCheck size={9} /> Paid Off</> : <><FaBan size={9} /> Repossessed</>}
       </span>
     </div>
   );
