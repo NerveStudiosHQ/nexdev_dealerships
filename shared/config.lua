@@ -107,25 +107,41 @@ Config.Fuel = {
 -- Garage - where the purchased vehicle gets persisted
 --
 -- This script writes the new vehicle to whichever table the active framework
--- expects, so any garage script that reads from that table picks the vehicle
--- up automatically. There is no per-garage API to call.
+-- expects, AND fills every garage-routing column that table happens to have,
+-- so ANY garage script picks the car up automatically - no per-garage API,
+-- no column-name matching. (See integrations/garage.lua for the column list.)
 --
 --   ESX  -> owned_vehicles  (esx_garage / esx_advancedgarage / wasabi_advgarage
---                            / cgarage / loaf_garage / brutal_advancedgarage)
+--                            / cgarage / loaf_garage / brutal_advancedgarage /
+--                            ZSX_Garages)
 --   QB   -> player_vehicles (qb-garages / jg-advancedgarages / okokGarage /
---                            cd_garage / qs-advancedgarages)
+--                            cd_garage / qs-advancedgarages / ZSX_Garages)
 --   QBox -> player_vehicles via qbx_vehicles:CreatePlayerVehicle when present,
 --          otherwise the same direct insert as QB.
 --
 -- DefaultGarage just needs to be a garage name that exists in your garage
--- script's config. State 1 = parked at garage (vehicle in storage), state 0
--- = OUT (in the player's pocket). For ESX this maps to the `stored` column.
+-- script's config (it's written to `parking`/`garage`). For ZSX_Garages a
+-- freshly-bought car is left "garage_not_defined" so it shows up in whatever
+-- garage the player opens until they park it somewhere specific - so even a
+-- mismatched DefaultGarage still works on ZSX.
+--
+-- State: 1 = IN garage (stored / retrievable from the garage), 0 = OUT (handed
+-- to the player). For ESX this maps to the `stored` column, for QB to `state`.
+--
+-- OnGiven (optional): some garage scripts cache the player's vehicle list in
+-- memory and only refresh on reconnect, so a just-bought car may not appear
+-- until the player rejoins. If your garage exposes a refresh export, wire it
+-- here to make the car show instantly. Example for ZSX_Garages:
+--   OnGiven = function(src, player, model, plate, ctx)
+--       exports.ZSX_Garages:RefreshListForPlayer(src)  -- if your build exposes it
+--   end
 --
 -- For non-standard schemas, override Config.GiveVehicleFn at the bottom.
 -- ───────────────────────────────────────────────────────────────────────────
 Config.Garage = {
     DefaultGarage = 'pillboxgarage',
-    State         = 1,   -- 1 = OUT (with the player), 0 = IN (parked at garage)
+    State         = 1,   -- 1 = IN garage (stored), 0 = OUT (with the player)
+    OnGiven       = nil, -- optional function(src, player, model, plate, ctx)
 }
 
 -- ───────────────────────────────────────────────────────────────────────────

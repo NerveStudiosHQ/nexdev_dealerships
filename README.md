@@ -25,7 +25,7 @@ running framework — no flag to flip.
 | Notify | `ox_lib`, `qb-core`, `esx`, `okok` |
 | Keys | `qb-vehiclekeys`, `wasabi_carlock`, `qs-vehiclekeys`, `mk_vehiclekeys`, `t1ger_keys`, `vehicles_keys` |
 | Fuel | `ox_fuel`, `LegacyFuel`, `cdn-fuel`, `ps-fuel`, `lj-fuel`, `rcore_fuel` |
-| Garages | Any garage that reads from `owned_vehicles` (ESX) or `player_vehicles` (QB / Qbox) |
+| Garages | Any garage reading `owned_vehicles` (ESX) / `player_vehicles` (QB / Qbox) — incl. `esx_advancedgarage`, `wasabi`, `qb-garages`, `jg`, `cd_garage`, `okokGarage`, `ZSX_Garages` (every routing column it has is filled automatically) |
 
 If yours isn't on the list, every integration has a `Config.*Fn` hook so you
 can plug it in without touching the core.
