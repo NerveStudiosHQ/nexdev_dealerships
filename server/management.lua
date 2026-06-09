@@ -711,6 +711,11 @@ lib.callback.register('mgmt:cancelLoan', function(src, key, loanId)
             { os.time(), id }
         )
     end)
+    -- Evict the repossessed car from cache-based garages (ZSX_Garages).
+    if NexGarage and NexGarage.Refresh and NexFinance and NexFinance.OnlineSourceFor then
+        local src = NexFinance.OnlineSourceFor(loan.identifier)
+        if src then NexGarage.Refresh(src) end
+    end
     return true
 end)
 

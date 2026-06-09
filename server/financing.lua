@@ -430,6 +430,12 @@ local function repoVehicle(loan)
             MySQL.query.await('DELETE FROM player_vehicles WHERE plate = ?', { loan.plate })
         end
     end)
+    -- Evict the repossessed car from cache-based garages (ZSX_Garages) so it
+    -- leaves the player's garage now instead of after a reconnect.
+    if NexGarage and NexGarage.Refresh then
+        local src = NexFinance.OnlineSourceFor(loan.identifier)
+        if src then NexGarage.Refresh(src) end
+    end
     -- 'relist' is intentionally a no-op for now (the dealership pool is
     -- defined statically in shared/locations.lua); leaving the door open for
     -- a future Phase 2 change to push relisted models back into the catalog.

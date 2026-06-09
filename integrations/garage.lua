@@ -380,6 +380,31 @@ local function giveQbox(player, model, plate, ctx)
     return giveQB(player, model, plate, ctx)
 end
 
+-- ── Cache-based garage sync ──────────────────────────────────────────────────
+-- We write and delete vehicle rows straight in the DB. Garage scripts that keep
+-- an in-memory list (ZSX_Garages) don't re-read the DB on their own, so a
+-- just-financed car is missing from the garage and a just-repossessed one
+-- lingers until the player reconnects. Calling this after any give/remove
+-- re-syncs that player's list. Used by purchases, financing, repo and sell.
+-- Best-effort; never throws.
+--
+-- NOTE: ZSX's RefreshVehiclesListForPlayer can't evict a player's *last*
+-- vehicle (its query returns nothing, so it skips the cache update). The common
+-- case — player still owns at least one other vehicle — is handled correctly.
+function NexGarage.Refresh(src)
+    if not src then return end
+    local id = tonumber(src) or src
+
+    -- ZSX_Garages: re-read this player's vehicles into its in-memory cache.
+    if GetResourceState('ZSX_Garages') == 'started' then
+        pcall(function() exports.ZSX_Garages:RefreshVehiclesListForPlayer(id) end)
+    end
+
+    -- Escape hatch for any other cache-based garage resource.
+    local hook = Config.Garage and Config.Garage.OnRefresh
+    if type(hook) == 'function' then pcall(hook, id) end
+end
+
 function NexGarage.Give(src, player, model, plate, dealership, extras)
     local ctx = {
         garage     = (Config.Garage and Config.Garage.DefaultGarage) or 'pillboxgarage',
@@ -401,11 +426,11 @@ function NexGarage.Give(src, player, model, plate, dealership, extras)
     elseif fw == 'qb'   then ok = giveQB(player, model, plate, ctx)
     elseif fw == 'qbox' then ok = giveQbox(player, model, plate, ctx) end
 
-    -- The row is now correct in the DB. Some garage scripts cache the player's
-    -- vehicle list in memory and won't see it until a reconnect/refresh
-    -- (ZSX_Garages is one). If the operator wired Config.Garage.OnGiven, call it
-    -- so the car appears immediately. Best-effort, never fails the sale.
+    -- The row is now correct in the DB. Push it into any cache-based garage so
+    -- the freshly financed/purchased car appears without a reconnect, then run
+    -- the optional operator hook. Best-effort, never fails the sale.
     if ok then
+        NexGarage.Refresh(src)
         local hook = Config.Garage and Config.Garage.OnGiven
         if type(hook) == 'function' then
             pcall(hook, src, player, model, plate, ctx)

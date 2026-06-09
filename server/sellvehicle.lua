@@ -162,6 +162,10 @@ lib.callback.register('nex_dealerships:sell:confirm', function(src, dealershipKe
     local ok = deleteVehicleRow(player, plate)
     if not ok then return false end
 
+    -- Drop the sold car from cache-based garages (ZSX_Garages) so it no longer
+    -- shows in the player's garage.
+    if NexGarage and NexGarage.Refresh then NexGarage.Refresh(src) end
+
     if payout > 0 then
         ServerBridge.AddMoney(player, account, payout, 'dealership-buyback')
     end

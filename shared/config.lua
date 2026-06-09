@@ -128,20 +128,28 @@ Config.Fuel = {
 -- State: 1 = IN garage (stored / retrievable from the garage), 0 = OUT (handed
 -- to the player). For ESX this maps to the `stored` column, for QB to `state`.
 --
--- OnGiven (optional): some garage scripts cache the player's vehicle list in
--- memory and only refresh on reconnect, so a just-bought car may not appear
--- until the player rejoins. If your garage exposes a refresh export, wire it
--- here to make the car show instantly. Example for ZSX_Garages:
---   OnGiven = function(src, player, model, plate, ctx)
---       exports.ZSX_Garages:RefreshListForPlayer(src)  -- if your build exposes it
+-- Cache-based garages: some garage scripts keep the player's vehicle list in
+-- memory and only refresh on reconnect, so a just-financed car wouldn't appear
+-- and a just-repossessed one wouldn't leave until rejoin. ZSX_Garages is
+-- auto-detected and re-synced after every give/repo/sell (no config needed).
+--
+-- OnRefresh (optional): if you run a DIFFERENT cache-based garage, wire its
+-- refresh export here. Called with the player's server id after any
+-- give/repo/sell. Example:
+--   OnRefresh = function(src)
+--       exports.your_garage:RefreshPlayer(src)
 --   end
+--
+-- OnGiven (optional): extra callback fired only after a successful give
+-- (purchase / finance). function(src, player, model, plate, ctx).
 --
 -- For non-standard schemas, override Config.GiveVehicleFn at the bottom.
 -- ───────────────────────────────────────────────────────────────────────────
 Config.Garage = {
     DefaultGarage = 'pillboxgarage',
-    State         = 1,   -- 1 = IN garage (stored), 0 = OUT (with the player)
-    OnGiven       = nil, -- optional function(src, player, model, plate, ctx)
+    State         = 1,    -- 1 = IN garage (stored), 0 = OUT (with the player)
+    OnRefresh     = nil,  -- optional function(src) — sync other cache-based garages
+    OnGiven       = nil,  -- optional function(src, player, model, plate, ctx)
 }
 
 -- ───────────────────────────────────────────────────────────────────────────
