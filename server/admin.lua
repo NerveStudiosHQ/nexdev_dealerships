@@ -195,6 +195,10 @@ CreateThread(function()
     Wait(200)
     broadcastCatalog()
 
+    -- Mirror the catalog into ZSX_Garages' vehicle list (custom/addon models
+    -- it doesn't know never show in its garage list). Debounced + best-effort.
+    if NexZSX then NexZSX.QueueSync() end
+
     -- One-line console summary so operators can see what build the catalog was
     -- gated against and how many vehicles that leaves unsupported.
     if Config.GameBuild and Config.GameBuild.Enabled ~= false then
@@ -430,6 +434,7 @@ lib.callback.register('admin:save', function(src, entry)
     applyBuildInfo(Vehicles[clean.model], clean.minBuildOverride)
     persistOne(clean)
     broadcastOne(clean.model)
+    if NexZSX then NexZSX.QueueSync() end
 
     -- For brand-new entries, auto-seed stock at every dealership whose
     -- Categories include this vehicle's category. (Edits don't reseed —
@@ -731,6 +736,7 @@ lib.callback.register('admin:importApply', function(src, source, defaults, mode)
     if processed > 0 then
         rebuildVehicles()
         broadcastCatalog()
+        if NexZSX then NexZSX.QueueSync() end
         dprint(('imported %d models, seeded %d dealership-stock rows'):format(processed, seeded))
     end
     return processed

@@ -150,6 +150,13 @@ Config.Fuel = {
 -- and a just-repossessed one wouldn't leave until rejoin. ZSX_Garages is
 -- auto-detected and re-synced after every give/repo/sell (no config needed).
 --
+-- SyncZSXVehicleList: ZSX_Garages only LISTS vehicles whose model is in its
+-- own catalogue (ZSX_Garages/shared/config_vehicles.lua) — a custom/addon car
+-- missing from that file parks fine but never shows in the garage list. When
+-- true (default), every model in the dealership catalog is mirrored into that
+-- file automatically (appended between marker comments; ZSX's own entries are
+-- never touched). Restart ZSX_Garages after the console says it synced.
+--
 -- OnRefresh (optional): if you run a DIFFERENT cache-based garage, wire its
 -- refresh export here. Called with the player's server id after any
 -- give/repo/sell. Example:
@@ -176,6 +183,10 @@ Config.Garage = {
     OnRefresh     = nil,  -- optional function(src) — sync other cache-based garages
     OnGiven       = nil,  -- optional function(src, player, model, plate, ctx)
     ExtraColumns  = nil,  -- optional { column = value } forced into the vehicle row
+
+    SyncZSXVehicleList = true,  -- mirror catalog models into ZSX_Garages'
+                                -- config_vehicles.lua so custom cars show in
+                                -- its garage list (see comment above)
 }
 
 -- ───────────────────────────────────────────────────────────────────────────

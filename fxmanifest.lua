@@ -5,7 +5,7 @@ lua54 'yes'
 name 'nex_dealerships'
 author 'NEX Development | Donk'
 description 'Multi-framework vehicle dealership (ESX / QBCore / Qbox) with React + Tailwind UI'
-version '1.0.8'
+version '1.0.9'
 
 ui_page 'web/build/index.html'
 
@@ -45,6 +45,7 @@ client_scripts {
 server_scripts {
     '@oxmysql/lib/MySQL.lua',
     'integrations/garage.lua',
+    'integrations/zsx_vehicles.lua',
     'server/utils.lua',
     'server/financing.lua',
     'server/management.lua',
@@ -75,4 +76,5 @@ escrow_ignore {
     'integrations/keys.lua',
     'integrations/fuel.lua',
     'integrations/garage.lua',
+    'integrations/zsx_vehicles.lua',
 }
