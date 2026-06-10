@@ -190,11 +190,91 @@ lib.callback.register('nex_dealerships:purchase', function(src, dealershipKey, m
     return purchase(src, dealershipKey, model, account, kind, term, rgb)
 end)
 
--- wasabi_carlock's GiveKey is a SERVER export (takes the source as the first
--- arg). The client triggers this event to hop the keys hand-off over.
+-- ── Vehicle-keys server dispatcher ──────────────────────────────────────────
+-- Several key scripts only expose their give-keys API as a SERVER export
+-- (wasabi_carlock, jaksam's vehicles_keys, MrNewbVehicleKeys, qbx_vehiclekeys,
+-- Renewed-Vehiclekeys). integrations/keys.lua hops those hand-offs over here.
+--
+-- Because any client can fire a net event, the plate is validated first:
+-- a test-drive grant must use the configured temp plate, and a purchase
+-- grant must reference a vehicle the caller actually owns in the DB (the
+-- row is inserted before the spawn event reaches the client, so a real
+-- buyer always passes). Operators using Config.GiveVehicleFn persist to
+-- their own store, so the DB check is skipped for them.
+
+local function plateBelongsTo(src, plate)
+    if not _G.MySQL then return true end   -- no DB to check against
+    local player = ServerBridge.GetPlayer(src)
+    if not player then return false end
+
+    if Bridge.Framework == 'esx' then
+        local id = (player.getIdentifier and player:getIdentifier()) or player.identifier
+        if not id then return false end
+        local ok, hit = pcall(function()
+            return MySQL.scalar.await(
+                'SELECT 1 FROM owned_vehicles WHERE plate = ? AND owner = ?', { plate, id })
+        end)
+        return ok and hit ~= nil
+    end
+
+    local citizenid = player.PlayerData and player.PlayerData.citizenid
+    if not citizenid then return false end
+    local ok, hit = pcall(function()
+        return MySQL.scalar.await(
+            'SELECT 1 FROM player_vehicles WHERE plate = ? AND citizenid = ?', { plate, citizenid })
+    end)
+    return ok and hit ~= nil
+end
+
+RegisterNetEvent('nex_dealerships:keys:give', function(data)
+    local src = source
+    if type(data) ~= 'table' then return end
+
+    local plate = data.plate
+    if type(plate) ~= 'string' or plate == '' or #plate > 16 then return end
+    local kind = data.kind == 'testdrive' and 'testdrive' or 'purchase'
+
+    if kind == 'testdrive' then
+        local temp = (Config.TestDrive and Config.TestDrive.TempPlate) or 'TESTDRV'
+        if plate ~= temp then return end
+    elseif type(Config.GiveVehicleFn) ~= 'function' and not plateBelongsTo(src, plate) then
+        return
+    end
+
+    local system = data.system
+    if system == 'wasabi_carlock' and GetResourceState('wasabi_carlock') == 'started' then
+        pcall(function() exports.wasabi_carlock:GiveKey(src, plate) end)
+
+    elseif system == 'jaksam' and GetResourceState('vehicles_keys') == 'started' then
+        pcall(function()
+            exports['vehicles_keys']:giveVehicleKeysToPlayerId(
+                src, plate, kind == 'testdrive' and 'temporary' or 'owned')
+        end)
+
+    elseif system == 'mrnewb' and GetResourceState('MrNewbVehicleKeys') == 'started' then
+        pcall(function() exports.MrNewbVehicleKeys:GiveKeysByPlate(src, plate) end)
+
+    elseif system == 'renewed' and GetResourceState('Renewed-Vehiclekeys') == 'started' then
+        pcall(function() exports['Renewed-Vehiclekeys']:addKey(src, plate) end)
+
+    elseif system == 'qbx_vehiclekeys' and GetResourceState('qbx_vehiclekeys') == 'started' then
+        local netId = tonumber(data.netId)
+        local veh = netId and NetworkGetEntityFromNetworkId(netId) or 0
+        if veh ~= 0 and DoesEntityExist(veh) then
+            pcall(function() exports.qbx_vehiclekeys:GiveKeys(src, veh) end)
+        end
+    end
+end)
+
+-- Back-compat alias: older copies of the user-editable integrations/keys.lua
+-- fired this wasabi-specific event. Same validation path as above.
 RegisterNetEvent('nex_dealerships:keys:wasabi', function(plate)
     local src = source
-    if not plate or plate == '' then return end
+    if type(plate) ~= 'string' or plate == '' or #plate > 16 then return end
+    local temp = (Config.TestDrive and Config.TestDrive.TempPlate) or 'TESTDRV'
+    if plate ~= temp
+        and type(Config.GiveVehicleFn) ~= 'function'
+        and not plateBelongsTo(src, plate) then return end
     pcall(function()
         exports.wasabi_carlock:GiveKey(src, plate)
     end)

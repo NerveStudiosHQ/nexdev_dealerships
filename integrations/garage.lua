@@ -14,10 +14,15 @@
     Every garage resource bolts its OWN routing columns onto these tables and
     refuses to show a row that doesn't speak its dialect:
 
-      esx_garage / esx_advancedgarage / wasabi / cgarage / loaf / brutal
+      esx_garage / esx_advancedgarage / wasabi / cgarage / loaf / brutal / okok
                           -> `parking` (garage name) + `stored` (1 = in garage)
-      qb-garages / jg / okok / cd / qs
+      qb-garages / jg / okok / qs
                           -> `garage`  (garage name) + `state`  (1 = garaged)
+      cd_garage           -> `in_garage` (1 = garaged) + `garage_id`
+                             (cd's own ID, default 'A' — deliberately LEFT to
+                             its column default; writing our garage name there
+                             would route the car to a nonexistent cd garage.
+                             Use Config.Garage.ExtraColumns to pin another ID.)
       ZSX_Garages         -> `parked_state` (garage name / sentinel)
                              + `disabled` = 0 + `is_impounded` = 0
                              + `impounded_time` = 0
@@ -197,6 +202,27 @@ local function tableColumns(tableName)
     return result
 end
 
+-- Merge Config.Garage.ExtraColumns ({ column = value }) into a candidate
+-- list: known columns get their value overridden, unknown ones are appended.
+-- This is the operator escape hatch for garage scripts with a routing column
+-- we don't know about (or to pin cd_garage's `garage_id` to a specific ID).
+local function applyExtraColumns(candidates)
+    local extra = Config.Garage and Config.Garage.ExtraColumns
+    if type(extra) ~= 'table' then return candidates end
+
+    local byName = {}
+    for _, c in ipairs(candidates) do byName[c[1]] = c end
+    for col, val in pairs(extra) do
+        local name = string.lower(tostring(col))
+        if byName[name] then
+            byName[name][2] = val
+        else
+            candidates[#candidates + 1] = { name, val }
+        end
+    end
+    return candidates
+end
+
 -- Build + run an INSERT that contains ONLY the columns this server's table
 -- actually has. `candidates` is an ordered { {column, value}, ... } list; any
 -- entry whose column is absent is silently dropped. Returns true on success,
@@ -204,6 +230,7 @@ end
 local function dynamicInsert(tableName, candidates)
     local cols = tableColumns(tableName)
     if not cols then return nil end
+    candidates = applyExtraColumns(candidates)
 
     local names, marks, params = {}, {}, {}
     for _, c in ipairs(candidates) do
@@ -227,11 +254,19 @@ local function routeExistingRow(tableName, plate, garage)
     local cols = tableColumns(tableName)
     if not cols then return end
 
-    local sets, params = {}, {}
+    local sets, params, taken = {}, {}, {}
     local function setIf(name, value)
-        if cols[name] then
+        if cols[name] and not taken[name] then
+            taken[name]         = true
             sets[#sets + 1]     = '`' .. name .. '` = ?'
             params[#params + 1] = value
+        end
+    end
+    -- ExtraColumns first so an operator-pinned value wins over the built-ins.
+    local extra = Config.Garage and Config.Garage.ExtraColumns
+    if type(extra) == 'table' then
+        for col, value in pairs(extra) do
+            setIf(string.lower(tostring(col)), value)
         end
     end
     setIf('parked_state',   ZSX_INITIAL_STATE)
@@ -240,6 +275,7 @@ local function routeExistingRow(tableName, plate, garage)
     setIf('last_garage',    garage)
     setIf('stored',         1)
     setIf('state',          1)
+    setIf('in_garage',      1)     -- cd_garage
     setIf('disabled',       0)
     setIf('is_impounded',   0)
     setIf('impounded_time', 0)
@@ -276,6 +312,7 @@ local function giveESX(player, model, plate, ctx)
         { 'job',            job },
         { 'stored',         stored },            -- ESX: 1 = in garage
         { 'state',          stored },            -- some ESX forks mirror QB
+        { 'in_garage',      stored },            -- cd_garage
         { 'parking',        garage },            -- esx_advancedgarage et al.
         { 'garage',         garage },            -- misc forks
         { 'last_garage',    garage },
@@ -339,6 +376,7 @@ local function giveQB(player, model, plate, ctx)
         { 'parked_state',   ZSX_INITIAL_STATE },  -- ZSX_Garages
         { 'state',          ctx.state },          -- qb: 1 = garaged
         { 'stored',         stored },             -- some QB forks
+        { 'in_garage',      stored },             -- cd_garage
         { 'fuel',           100 },
         { 'engine',         1000.0 },
         { 'body',           1000.0 },
@@ -398,6 +436,13 @@ function NexGarage.Refresh(src)
     -- ZSX_Garages: re-read this player's vehicles into its in-memory cache.
     if GetResourceState('ZSX_Garages') == 'started' then
         pcall(function() exports.ZSX_Garages:RefreshVehiclesListForPlayer(id) end)
+    end
+
+    -- jaksam's vehicles_keys mirrors the player's OWNED vehicles from the DB
+    -- into its own cache, so a just-bought car's keys wouldn't work (and a
+    -- just-sold/repossessed car's keys would linger) until reconnect.
+    if GetResourceState('vehicles_keys') == 'started' then
+        pcall(function() exports['vehicles_keys']:refreshPlayerOwnedVehicles(id, true) end)
     end
 
     -- Escape hatch for any other cache-based garage resource.

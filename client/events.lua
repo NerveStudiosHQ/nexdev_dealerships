@@ -56,8 +56,10 @@ RegisterNetEvent('nex_dealerships:spawnPurchased', function(model, plate, dealer
     -- (the game can momentarily turn it off when a ped is forced into a seat)
     Wait(150)
 
-    -- Hand over the keys via the configured integration
-    NexKeys.Apply(veh, plate, model)
+    -- Hand over the keys via the configured integration. 'purchase' grants
+    -- permanent/owned keys (the DB row was inserted before this event fired,
+    -- which DB-backed key scripts like t1ger require).
+    NexKeys.Apply(veh, plate, model, 'purchase')
 
     -- Fill the tank
     NexFuel.Apply(veh, (Config.Fuel and Config.Fuel.SpawnLevel) or 100)

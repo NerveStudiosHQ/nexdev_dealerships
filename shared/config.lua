@@ -72,15 +72,32 @@ Config.Notify = {
 -- ───────────────────────────────────────────────────────────────────────────
 -- Vehicle keys - hand the new vehicle's keys to the player
 --
---   'auto'             pick the first installed integration
---   'qb-vehiclekeys'   qb-core stock; fires vehiclekeys:client:SetOwner
---   'wasabi_carlock'   server export GiveKey(source, plate)
---   'qs-vehiclekeys'   Quasar; server event qs-vehiclekeys:server:GiveKeys
---   'mk_vehiclekeys'   server event mk_vehiclekeys:server:RegisterKey
---   't1ger_keys'       T1GER; server event t1ger_keys:addNew
---   'jaksam'           jaksam vehicles_keys; client event vehicles_keys:setOwner
---   'none'             do nothing (e.g. paid script handles it via DB triggers)
---   'custom'           use Config.KeyFn(vehicle, plate, model)
+--   'auto'              pick the first installed integration (recommended)
+--   'qbx_vehiclekeys'   Qbox; server export GiveKeys(src, vehicle)
+--   'qb-vehiclekeys'    qb-core stock; fires vehiclekeys:client:SetOwner
+--   'wasabi_carlock'    Wasabi; server export GiveKey(source, plate)
+--   'qs-vehiclekeys'    Quasar; client export GiveKeys(plate, model)
+--                       (falls back to the legacy qs server event)
+--   'renewed'           Renewed-Vehiclekeys; export addKey(plate)
+--   'mrnewb'            MrNewbVehicleKeys; export GiveKeysByPlate(plate)
+--   'mk_vehiclekeys'    MK; client export AddKey(vehicle)
+--   't1ger_keys'        T1GER; t1ger_keys:updateOwnedKeys (purchases) +
+--                       GiveTemporaryKeys (test drives)
+--   'jaksam'            jaksam vehicles_keys; server export
+--                       giveVehicleKeysToPlayerId ('owned' on purchase,
+--                       'temporary' on test drives; owned-vehicle cache is
+--                       auto-refreshed after buy/finance/repo/sell)
+--   'f_realcarkeys'     F_RealCarKeysSystem; generateVehicleKeys event
+--   'cd_garage'         Codesign garage built-in keys; cd_garage:AddKeys +
+--                       AddKeysOwnedVehicle (auto-picked only when no
+--                       dedicated keys script is running)
+--   'none'              do nothing (e.g. paid script handles it via DB triggers)
+--   'custom'            use Config.KeyFn(vehicle, plate, model)
+--
+-- Test drives hand out TEMPORARY keys where the script distinguishes and
+-- revoke them when the drive ends. Purchases grant owned/permanent keys —
+-- the vehicle row is already in the DB by the time keys are issued, so
+-- DB-backed key scripts (t1ger, jaksam, F_Real) work out of the box.
 -- ───────────────────────────────────────────────────────────────────────────
 Config.Keys = {
     System = 'auto',
@@ -143,6 +160,14 @@ Config.Fuel = {
 -- OnGiven (optional): extra callback fired only after a successful give
 -- (purchase / finance). function(src, player, model, plate, ctx).
 --
+-- ExtraColumns (optional): { column = value } pairs forced into the insert
+-- (and the post-insert routing update) on top of the auto-filled ones —
+-- the escape hatch for a garage script whose routing column we don't know
+-- about. Columns that don't exist on the table are ignored, and a column
+-- that's also auto-filled takes YOUR value. Example for pinning cd_garage's
+-- garage id (left at its DB default 'A' otherwise):
+--   ExtraColumns = { garage_id = 'B' }
+--
 -- For non-standard schemas, override Config.GiveVehicleFn at the bottom.
 -- ───────────────────────────────────────────────────────────────────────────
 Config.Garage = {
@@ -150,6 +175,7 @@ Config.Garage = {
     State         = 1,    -- 1 = IN garage (stored), 0 = OUT (with the player)
     OnRefresh     = nil,  -- optional function(src) — sync other cache-based garages
     OnGiven       = nil,  -- optional function(src, player, model, plate, ctx)
+    ExtraColumns  = nil,  -- optional { column = value } forced into the vehicle row
 }
 
 -- ───────────────────────────────────────────────────────────────────────────

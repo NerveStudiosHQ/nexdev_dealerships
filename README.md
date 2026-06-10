@@ -23,9 +23,9 @@ running framework — no flag to flip.
 | Target | `ox_target`, `qb-target`, `qtarget` |
 | TextUI | `ox_lib`, `qb-core`, `esx` |
 | Notify | `ox_lib`, `qb-core`, `esx`, `okok` |
-| Keys | `qb-vehiclekeys`, `wasabi_carlock`, `qs-vehiclekeys`, `mk_vehiclekeys`, `t1ger_keys`, `vehicles_keys` |
+| Keys | `qbx_vehiclekeys`, `qb-vehiclekeys`, `wasabi_carlock`, `qs-vehiclekeys`, `Renewed-Vehiclekeys`, `MrNewbVehicleKeys`, `mk_vehiclekeys`, `t1ger_keys`, jaksam's `vehicles_keys`, `F_RealCarKeysSystem`, `cd_garage` built-in keys — test drives get temporary keys (revoked at the end), purchases get owned keys |
 | Fuel | `ox_fuel`, `LegacyFuel`, `cdn-fuel`, `ps-fuel`, `lj-fuel`, `rcore_fuel` |
-| Garages | Any garage reading `owned_vehicles` (ESX) / `player_vehicles` (QB / Qbox) — incl. `esx_advancedgarage`, `wasabi`, `qb-garages`, `jg`, `cd_garage`, `okokGarage`, `ZSX_Garages` (every routing column it has is filled automatically) |
+| Garages | Any garage reading `owned_vehicles` (ESX) / `player_vehicles` (QB / Qbox) — incl. `esx_advancedgarage`, `esx_garage`, `wasabi_advgarage`, `loaf_garage`, `cgarage`, `brutal`, `qb-garages`, `jg-advancedgarages`, `cd_garage`, `okokGarage`, `qs-advancedgarages`, `ZSX_Garages` (every routing column the table has — `parking`/`stored`, `garage`/`state`, `in_garage`, `parked_state`… — is filled automatically; `Config.Garage.ExtraColumns` covers anything exotic) |
 
 If yours isn't on the list, every integration has a `Config.*Fn` hook so you
 can plug it in without touching the core.

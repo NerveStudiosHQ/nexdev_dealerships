@@ -53,9 +53,11 @@ function StartTestDrive(dealershipKey, model)
     -- scripts (mk_vehiclekeys, qb-vehiclekeys, etc.) refuse to let the player
     -- drive even though they're seated with the engine running. Wait a tick so
     -- the warp completes before the keys script resolves the vehicle/seat.
+    -- 'testdrive' hands out TEMPORARY keys on systems that distinguish
+    -- (jaksam, t1ger) and is revoked again via NexKeys.Release below.
     Wait(150)
     if DoesEntityExist(veh) then
-        NexKeys.Apply(veh, plate, model)
+        NexKeys.Apply(veh, plate, model, 'testdrive')
     end
 
     if td.DisableDamage then
@@ -104,6 +106,9 @@ function StartTestDrive(dealershipKey, model)
         if exited then
             NexNotify.Send(_L('info'), _L('test_drive_exited'), 'inform')
         end
+
+        -- Revoke the test keys on systems that persist them past despawn.
+        NexKeys.Release(veh, plate)
 
         if DoesEntityExist(veh) and (td.DespawnOnExit ~= false) then
             SetEntityAsMissionEntity(veh, true, true)
