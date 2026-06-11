@@ -143,10 +143,9 @@ local function freshVehicleProps(model, plate)
     }
 end
 
--- Serialise a fresh property set (with the optional player-picked RGB) to the
--- single-encoded JSON STRING that gets stored. Passed straight to oxmysql as a
--- bound `?` value, so it is stored verbatim — never double-encoded.
-local function buildPropsJSON(model, plate, ctx)
+-- A fresh property set (with the optional player-picked RGB) as a Lua TABLE —
+-- handed as-is to APIs that take a properties table (qbx_vehicles).
+local function buildProps(model, plate, ctx)
     local props = freshVehicleProps(model, plate)
     local rgb = ctx and ctx.rgb
     if type(rgb) == 'table' and rgb[1] and rgb[2] and rgb[3] then
@@ -163,7 +162,14 @@ local function buildPropsJSON(model, plate, ctx)
         props.customPrimaryColor    = { r, g, b }
         props.customSecondaryColor  = { r, g, b }
     end
-    return json.encode(props)
+    return props
+end
+
+-- The same property set as the single-encoded JSON STRING that gets stored.
+-- Passed straight to oxmysql as a bound `?` value, so it is stored verbatim —
+-- never double-encoded.
+local function buildPropsJSON(model, plate, ctx)
+    return json.encode(buildProps(model, plate, ctx))
 end
 
 -- ZSX_Garages sentinel. A brand-new car has not been parked in any specific
@@ -400,15 +406,21 @@ end
 
 local function giveQbox(player, model, plate, ctx)
     if GetResourceState('qbx_vehicles') == 'started' then
-        local ok = pcall(function()
-            exports.qbx_vehicles:CreatePlayerVehicle({
+        local ok, vehicleId = pcall(function()
+            -- CreatePlayerVehicle has NO top-level `plate` field — the stored
+            -- plate comes from props.plate, and qbx generates a RANDOM one
+            -- when it's absent. Passing the full props table keeps OUR plate
+            -- (the one on the spawned car, the keys, the loan row) on the DB
+            -- row, and gives garages a complete property set instead of
+            -- qbx's minimal default.
+            return exports.qbx_vehicles:CreatePlayerVehicle({
                 model     = model,
                 citizenid = player.PlayerData.citizenid,
-                plate     = plate,
                 garage    = ctx.garage,
+                props     = buildProps(model, plate, ctx),
             })
         end)
-        if ok then
+        if ok and vehicleId then
             -- qbx_vehicles inserts the row but doesn't speak ZSX's dialect;
             -- backfill parked_state / disabled / etc. so ZSX can see it too.
             routeExistingRow('player_vehicles', plate, ctx.garage)

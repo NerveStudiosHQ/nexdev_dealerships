@@ -7,7 +7,7 @@
  * down payment, interest, totals, next due — plus the pay actions for active
  * loans. Same Inter B&W styling as the dealership UI.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   FaCar, FaWallet, FaClock, FaTriangleExclamation, FaCheck, FaBan, FaXmark,
@@ -40,8 +40,10 @@ export default function FinanceMenu() {
   const [account, setAccount] = useState<PaymentType>('bank');
   const [open, setOpen]       = useState<Record<number, boolean>>({});
 
+  // Accordion: opening a vehicle's dropdown closes the others. Several open
+  // dropdowns used to pile up taller than the scroller and read as "overflow".
   const toggle = useCallback((id: number) => {
-    setOpen((o) => ({ ...o, [id]: !o[id] }));
+    setOpen((o) => (o[id] ? {} : { [id]: true }));
   }, []);
 
   const reload = useCallback(async () => {
@@ -103,12 +105,14 @@ export default function FinanceMenu() {
       {/* Living backdrop */}
       <Aurora variant="center" />
 
-      {/* Center column — sized to content; the inner scroller caps its own height
-          so the panel only grows when there are more loans to show. */}
+      {/* Center column — sized to content but hard-capped at 90vh as a WHOLE.
+          Capping only the list (the old 62vh) let header + paddings push the
+          panel past the viewport on smaller resolutions; since the panel is
+          translate-centered it then clipped at BOTH the top and the bottom. */}
       <section className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[34vw] min-w-[480px]">
-        <div className="ox-panel flex flex-col px-8 py-7 gap-5 w-full">
+        <div className="ox-panel flex flex-col px-8 py-7 gap-5 w-full max-h-[90vh]">
           {/* Header */}
-          <header className="flex items-start justify-between gap-3">
+          <header className="flex items-start justify-between gap-3 shrink-0">
             <div className="flex items-start gap-3 min-w-0 flex-1">
               <div className="w-12 h-12 rounded-[12px] bg-white/8 border border-white/10 flex items-center justify-center shrink-0">
                 <FaCar size={20} className="text-ox-bright" />
@@ -139,7 +143,7 @@ export default function FinanceMenu() {
           </header>
 
           {/* Account picker */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <FaWallet size={11} className="text-ox-subtle" />
             <span className="text-[10px] font-bold uppercase tracking-[0.06em] text-ox-subtle">Pay from</span>
             <div className="flex gap-1.5">
@@ -156,11 +160,13 @@ export default function FinanceMenu() {
             </div>
           </div>
 
-          <div className="ox-divider" />
+          <div className="ox-divider shrink-0" />
 
-          {/* Body — a list of vehicle rows; each is a dropdown. Grows with
-              content, caps at ~62vh so long lists scroll. */}
-          <div className="overflow-y-auto pr-1 -mr-1 flex flex-col gap-2.5 max-h-[62vh]">
+          {/* Body — a list of vehicle rows; each is a dropdown. Sized to
+              content; when the panel hits its 90vh cap this is the only child
+              allowed to shrink (min-h-0), so the list scrolls and the header
+              and actions always stay on screen. */}
+          <div className="overflow-y-auto min-h-0 pr-1 -mr-1 flex flex-col gap-2.5">
             {data.enabled === false && (
               <div className="text-[15px] text-ox-subtle font-semibold">
                 {locales.finance_disabled || 'Vehicle financing is disabled on this server.'}
@@ -231,6 +237,19 @@ interface LoanRowProps {
 function LoanRow({
   loan, serverNow, busy, expanded, onToggle, onPayNext, onPayInFull, locales,
 }: LoanRowProps) {
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  // Bring the whole expanded dropdown into view once its height animation has
+  // finished (260ms) — without this, expanding a row near the bottom of the
+  // scroller left the breakdown and the pay buttons cut off out of sight.
+  useEffect(() => {
+    if (!expanded) return;
+    const t = setTimeout(() => {
+      cardRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }, 290);
+    return () => clearTimeout(t);
+  }, [expanded]);
+
   const history = loan.status !== 'active';
   const overdue = !history && loan.next_due_at <= serverNow;
   const paid    = loan.status === 'paid';
@@ -243,7 +262,8 @@ function LoanRow({
     : (overdue ? 'rgba(239,68,68,0.65)' : 'rgb(var(--nex-accent-rgb) / 0.30)');
 
   return (
-    <div className={`ox-card overflow-hidden ${expanded ? 'is-active' : ''} ${history ? 'opacity-90' : ''}`}
+    <div ref={cardRef}
+         className={`ox-card overflow-hidden shrink-0 ${expanded ? 'is-active' : ''} ${history ? 'opacity-90' : ''}`}
          style={{ borderLeft: `3px solid ${accent}` }}>
       {/* Collapsed header — the dropdown toggle */}
       <button type="button" onClick={onToggle}

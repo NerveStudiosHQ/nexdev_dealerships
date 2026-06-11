@@ -5,7 +5,7 @@ lua54 'yes'
 name 'nex_dealerships'
 author 'NEX Development | Donk'
 description 'Multi-framework vehicle dealership (ESX / QBCore / Qbox) with React + Tailwind UI'
-version '1.0.9'
+version '1.1.0'
 
 ui_page 'web/build/index.html'
 
