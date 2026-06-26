@@ -7,7 +7,7 @@
  */
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import {
-  FaArrowLeft, FaBuilding, FaCar, FaEyeSlash, FaImages, FaUserTie,
+  FaArrowLeft, FaCar, FaEyeSlash, FaImages, FaUserTie,
   FaChartLine, FaBoxesStacked, FaTruckRampBox, FaFileInvoiceDollar,
   FaReceipt, FaGear, FaPeopleGroup,
 } from 'react-icons/fa6';
@@ -15,6 +15,7 @@ import type { IconType } from 'react-icons';
 import { useMenu } from '@/store/MenuContext';
 import { fetchNui } from '@/utils/fetchNui';
 import Aurora from '@/components/Aurora';
+import Select from '@/components/Select';
 import type {
   MgmtDealershipListItem,
   MgmtDealershipSnapshot,
@@ -146,10 +147,6 @@ export default function ManagementMenu() {
                 >
                   <FaArrowLeft size={14} />
                 </button>
-                {/* Building icon plate */}
-                <div className="w-12 h-12 rounded-[12px] bg-white/8 border border-white/10 flex items-center justify-center shrink-0">
-                  <FaBuilding size={20} className="text-ox-bright" />
-                </div>
 
                 <div className="flex flex-col gap-1 min-w-0 flex-1">
                   {/* Title + lot picker */}
@@ -163,26 +160,15 @@ export default function ManagementMenu() {
                         {items[0].name}
                       </h1>
                     ) : (
-                      <select
+                      <Select
+                        size="lg"
                         value={activeKey}
-                        onChange={(e) => setActiveKey(e.target.value)}
-                        className="bg-transparent border border-white/15 rounded-md px-2 py-1 text-[20px] font-bold tracking-tight text-ox-bright outline-none focus:border-white/40 hover:border-white/30 cursor-pointer"
-                      >
-                        {items.map((it) => (
-                          <option key={it.key} value={it.key}>{it.name}</option>
-                        ))}
-                      </select>
+                        onChange={setActiveKey}
+                        className="tracking-tight"
+                        aria-label="Select dealership"
+                        options={items.map((it) => ({ value: it.key, label: it.name }))}
+                      />
                     )}
-
-                    {/* Lot id chip + status */}
-                    {activeKey && (
-                      <span className="text-[10px] font-mono font-bold uppercase text-ox-subtle bg-white/5 border border-white/10 rounded-md px-2 py-0.5 tracking-wider">
-                        {activeKey}
-                      </span>
-                    )}
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-400/30 rounded-full px-2 py-0.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" /> Active
-                    </span>
                   </div>
 
                   {/* Stats row */}

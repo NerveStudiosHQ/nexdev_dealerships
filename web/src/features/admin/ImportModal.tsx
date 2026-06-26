@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { fetchNui } from '@/utils/fetchNui';
 import type { AdminImportPreview } from '@/types';
 import { Modal, Field } from './AddVehicleModal';
+import Select from '@/components/Select';
 
 type Source = 'auto' | 'qb' | 'qbox' | 'esx';
 type Mode   = 'append' | 'overwrite';
@@ -52,14 +53,15 @@ export default function ImportModal({ framework, onClose, onImported }: Props) {
   return (
     <Modal onClose={onClose} title="Import vehicles" wide>
       <Field label="Import from">
-        <select value={source} onChange={(e) => setSource(e.target.value as Source)}
-                className="bg-black border border-white/15 rounded-md px-2 py-2 text-[13px] font-semibold text-ox-bright outline-none focus:border-white/40">
-          {SOURCES.map((s) => (
-            <option key={s.value} value={s.value}>
-              {s.value === 'auto' && framework ? `${s.label} (current: ${framework})` : s.label}
-            </option>
-          ))}
-        </select>
+        <Select<Source>
+          size="md" className="w-full"
+          value={source} onChange={setSource}
+          aria-label="Import from"
+          options={SOURCES.map((s) => ({
+            value: s.value,
+            label: s.value === 'auto' && framework ? `${s.label} (current: ${framework})` : s.label,
+          }))}
+        />
       </Field>
 
       <Field label="Import behaviour">

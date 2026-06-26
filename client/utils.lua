@@ -125,6 +125,23 @@ function GetDealershipVehicles(dealershipKey)
         if type(resp) == 'table' then priceOverrides = resp end
     end)
 
+    -- In-stock filter. When the server enforces stock for this lot (owned lot +
+    -- EnforceOnOwned, or public lot + EnforceOnPublic) and Config.Stock.HideOutOfStock
+    -- is on, only surface models with a positive on-hand count so players never
+    -- see — or try to buy — a sold-out car. `applies = false` (self-service lots
+    -- or stock disabled) leaves the full catalog visible. Defaults on; existing
+    -- installs without the config key still get the new behaviour.
+    local stockLevels, hideOutOfStock = {}, false
+    if (Config.Stock and Config.Stock.HideOutOfStock) ~= false then
+        pcall(function()
+            local resp = lib.callback.await('nex_dealerships:stockLevels', false, dealershipKey)
+            if type(resp) == 'table' and resp.applies then
+                hideOutOfStock = true
+                stockLevels = (type(resp.levels) == 'table' and resp.levels) or {}
+            end
+        end)
+    end
+
     local list = {}
     for _, v in pairs(Vehicles) do
         if v.category and cats[v.category] and not hidden[v.model] then
@@ -146,7 +163,10 @@ function GetDealershipVehicles(dealershipKey)
             local supported = v.supported ~= false
             local hideIt    = gb.Enabled ~= false and gb.Mode == 'hide' and not supported
 
-            if ok and not hideIt then
+            -- Drop sold-out models when this lot enforces stock (see above).
+            local outOfStock = hideOutOfStock and (tonumber(stockLevels[v.model]) or 0) <= 0
+
+            if ok and not hideIt and not outOfStock then
                 -- Shallow-copy so we don't mutate the shared Vehicles entry
                 -- with a per-dealership price override.
                 local entry = { model = v.model, name = v.name, brand = v.brand,

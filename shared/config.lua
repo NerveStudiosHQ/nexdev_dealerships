@@ -389,6 +389,7 @@ Config.Stock = {
     Enabled         = true,
     EnforceOnOwned  = true,                 -- owned lots can't sell at zero stock
     EnforceOnPublic = false,                -- self-service lots ignore stock
+    HideOutOfStock  = true,                 -- hide sold-out models from the browse menu (only enforced lots; non-enforced lots always show everything)
     StartingStock   = 0,                    -- initial qty for a fresh model
     LowStockWarn    = 3,                    -- show a "low stock" badge under this
     Restock = {

@@ -7,6 +7,7 @@ import { useMenu } from '@/store/MenuContext';
 import { fetchNui } from '@/utils/fetchNui';
 import Aurora from '@/components/Aurora';
 import ConfirmDialog from '@/components/ConfirmDialog';
+import Select from '@/components/Select';
 
 interface SellVehicle {
   plate: string;
@@ -89,12 +90,16 @@ export default function SellMenu() {
           {data?.dealerships && data.dealerships.length > 0 && (
             <div className="flex items-center gap-2">
               <span className="text-[12px] font-bold text-ox-subtle">Sell to</span>
-              <select value={dealership} onChange={(e) => setDealership(e.target.value)}
-                      className="bg-black border border-white/15 rounded-md px-3 py-1.5 text-[13px] font-semibold text-ox-bright outline-none focus:border-white/40">
-                {data.dealerships.map((d) => (
-                  <option key={d.key} value={d.key}>{d.name} ({d.type})</option>
-                ))}
-              </select>
+              <Select
+                size="sm"
+                value={dealership}
+                onChange={setDealership}
+                aria-label="Sell to dealership"
+                options={data.dealerships.map((d) => ({
+                  value: d.key,
+                  label: `${d.name} (${d.type})`,
+                }))}
+              />
             </div>
           )}
 

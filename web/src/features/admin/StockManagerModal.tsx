@@ -10,6 +10,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { FaBoxesStacked, FaArrowRotateRight, FaSeedling } from 'react-icons/fa6';
 import { fetchNui } from '@/utils/fetchNui';
 import { Modal } from './AddVehicleModal';
+import Select from '@/components/Select';
 import type { AdminDealershipRow } from '@/types';
 
 interface StockRow {
@@ -111,18 +112,24 @@ export default function StockManagerModal({ dealership, onClose }: Props) {
             <input type="text" placeholder="Filter by name / model / brand"
                    value={q} onChange={(e) => setQ(e.target.value)}
                    className="flex-1 min-w-[200px] bg-black border border-white/15 rounded-md px-3 py-2 text-[13px] font-semibold text-ox-bright placeholder:text-ox-subtle outline-none focus:border-white/40" />
-            <select value={cat} onChange={(e) => setCat(e.target.value)}
-                    className="bg-black border border-white/15 rounded-md px-2 py-2 text-[12px] font-bold text-ox-bright outline-none focus:border-white/40 capitalize">
-              <option value="all">All categories</option>
-              {categories.map((c) => <option key={c} value={c}>{c}</option>)}
-            </select>
-            <select value={status} onChange={(e) => setStatus(e.target.value as Status)}
-                    className="bg-black border border-white/15 rounded-md px-2 py-2 text-[12px] font-bold text-ox-bright outline-none focus:border-white/40">
-              <option value="all">Any stock</option>
-              <option value="out">Out</option>
-              <option value="low">Low</option>
-              <option value="stocked">Stocked</option>
-            </select>
+            <Select
+              size="sm" capitalize className="font-bold"
+              value={cat} onChange={setCat}
+              aria-label="Filter by category"
+              options={[{ value: 'all', label: 'All categories' },
+                        ...categories.map((c) => ({ value: c, label: c }))]}
+            />
+            <Select<Status>
+              size="sm" className="font-bold"
+              value={status} onChange={setStatus}
+              aria-label="Filter by stock status"
+              options={[
+                { value: 'all', label: 'Any stock' },
+                { value: 'out', label: 'Out' },
+                { value: 'low', label: 'Low' },
+                { value: 'stocked', label: 'Stocked' },
+              ]}
+            />
             <button type="button" onClick={reload}
                     className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-[12px] font-bold text-ox-bright border border-white/15 hover:border-white/40 whitespace-nowrap"
                     title="Reload from server">

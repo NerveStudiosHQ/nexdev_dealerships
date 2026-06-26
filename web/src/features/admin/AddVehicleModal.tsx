@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { fetchNui } from '@/utils/fetchNui';
 import { overlayFade, dialogPop } from '@/utils/motion';
+import Select from '@/components/Select';
 import type { AdminVehicleRow } from '@/types';
 
 interface Props {
@@ -106,10 +107,12 @@ export default function AddVehicleModal({ categories, dealerships, lotCategories
           <Text value={r.brand} onChange={(v) => setR({ ...r, brand: v })} placeholder="Truffade" />
         </Field>
         <Field label="Category">
-          <select value={r.category} onChange={(e) => onCategoryChange(e.target.value)}
-                  className="bg-black border border-white/15 rounded-md px-2 py-2 text-[13px] font-semibold text-ox-bright capitalize outline-none focus:border-white/40">
-            {categories.map((c) => <option key={c} value={c}>{c}</option>)}
-          </select>
+          <Select
+            size="md" capitalize className="w-full"
+            value={r.category} onChange={onCategoryChange}
+            aria-label="Category"
+            options={categories.map((c) => ({ value: c, label: c }))}
+          />
         </Field>
         <Field label="Price ($)">
           <Number value={r.price} onChange={(v) => setR({ ...r, price: v })} />
@@ -258,15 +261,16 @@ export function BuildField({ value, onChange, knownBuilds, serverBuild, autoBuil
                  ? `Auto — the built-in list marks this as b${autoBuild}.`
                  : 'Auto — most vehicles need no override (base game / addon = always available).'
            }>
-      <select value={value}
-              onChange={(e) => onChange(parseInt(e.target.value, 10) || 0)}
-              className="bg-black border border-white/15 rounded-md px-2 py-2 text-[13px] font-semibold text-ox-bright outline-none focus:border-white/40">
-        <option value={0}>Auto (built-in list)</option>
-        {isCustom && <option value={value}>b{value} (custom)</option>}
-        {knownBuilds.map((b) => (
-          <option key={b.build} value={b.build}>b{b.build} — {b.label}</option>
-        ))}
-      </select>
+      <Select<number>
+        size="md" className="w-full"
+        value={value} onChange={onChange}
+        aria-label="Minimum game build"
+        options={[
+          { value: 0, label: 'Auto (built-in list)' },
+          ...(isCustom ? [{ value, label: `b${value} (custom)` }] : []),
+          ...knownBuilds.map((b) => ({ value: b.build, label: `b${b.build} — ${b.label}` })),
+        ]}
+      />
       {unsupported && (
         <span className="text-[10px] font-bold text-amber-300 leading-snug">
           ⚠ This server runs b{serverBuild}; this vehicle won’t spawn until sv_enforceGameBuild is raised.

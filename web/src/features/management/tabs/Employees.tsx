@@ -4,6 +4,7 @@ import { FaTrash, FaUserPlus, FaMagnifyingGlass } from 'react-icons/fa6';
 import { useMgmt } from '../ManagementMenu';
 import { fetchNui } from '@/utils/fetchNui';
 import { overlayFade, dialogPop } from '@/utils/motion';
+import Select from '@/components/Select';
 
 interface OnlinePlayer {
   identifier: string;
@@ -127,11 +128,12 @@ export default function Employees() {
             {e.role === 'owner' ? (
               <span className="ox-chip">Owner</span>
             ) : (
-              <select value={e.role} disabled={!data.canHire}
-                      onChange={(ev) => onChangeRole(e, ev.target.value)}
-                      className="bg-black border border-white/15 rounded-md px-2 py-1 text-[12px] font-semibold text-ox-bright outline-none focus:border-white/40 disabled:opacity-50">
-                {data.roles.map((r) => <option key={r} value={r}>{r}</option>)}
-              </select>
+              <Select
+                size="sm" disabled={!data.canHire}
+                value={e.role} onChange={(v) => onChangeRole(e, v)}
+                aria-label="Employee role"
+                options={data.roles.map((r) => ({ value: r, label: r }))}
+              />
             )}
             {e.role === 'owner' ? (
               <span className="text-ox-subtle/40 text-[12px]">—</span>
@@ -313,10 +315,12 @@ function HireModal(p: HireProps) {
 
         <div className="grid grid-cols-2 gap-3">
           <Field label="Role">
-            <select value={role} onChange={(e) => setRole(e.target.value)}
-                    className="bg-black border border-white/15 rounded-md px-2 py-2 text-[13px] font-semibold text-ox-bright outline-none focus:border-white/40">
-              {p.roles.map((r) => <option key={r} value={r}>{r}</option>)}
-            </select>
+            <Select
+              size="md" className="w-full"
+              value={role} onChange={setRole}
+              aria-label="Role"
+              options={p.roles.map((r) => ({ value: r, label: r }))}
+            />
           </Field>
           <Field label={`Commission (% — max ${p.maxPct})`}>
             <input type="number" min={0} max={p.maxPct} value={pct}

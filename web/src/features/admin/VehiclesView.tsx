@@ -10,6 +10,7 @@ import { useMenu } from '@/store/MenuContext';
 import { useNuiEvent } from '@/hooks/useNuiEvent';
 import { fetchNui } from '@/utils/fetchNui';
 import type { AdminListResponse, AdminVehicleRow } from '@/types';
+import Select from '@/components/Select';
 import VehicleTable from './VehicleTable';
 import AddVehicleModal from './AddVehicleModal';
 import ImportModal from './ImportModal';
@@ -159,14 +160,16 @@ export default function VehiclesView({ onBack }: Props) {
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <span className="text-[10px] font-bold text-ox-subtle">Sort by</span>
-                  <select value={sortBy}
-                          onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-                          className="bg-black border border-white/15 rounded-md px-2 py-1.5 text-[12px] font-semibold text-ox-bright outline-none focus:border-white/40">
-                    <option value="category">Category</option>
-                    <option value="name">Name (A → Z)</option>
-                    <option value="price-asc">Price (low → high)</option>
-                    <option value="price-desc">Price (high → low)</option>
-                  </select>
+                  <Select<typeof sortBy>
+                    size="sm" className="w-full" value={sortBy} onChange={setSortBy}
+                    aria-label="Sort by"
+                    options={[
+                      { value: 'category', label: 'Category' },
+                      { value: 'name', label: 'Name (A → Z)' },
+                      { value: 'price-asc', label: 'Price (low → high)' },
+                      { value: 'price-desc', label: 'Price (high → low)' },
+                    ]}
+                  />
                 </div>
                 <button type="button" onClick={() => setFilterOpen(false)}
                         className="ox-btn-blue !px-3 !py-1.5 !text-[12px]">
@@ -175,11 +178,12 @@ export default function VehiclesView({ onBack }: Props) {
               </div>
             )}
           </div>
-          <select value={category} onChange={(e) => setCategory(e.target.value)}
-                  className="bg-black border border-white/15 rounded-md px-3 py-2 text-[13px] font-semibold text-ox-bright outline-none focus:border-white/40 capitalize">
-            <option value="all">All Categories</option>
-            {cats.map((c) => <option key={c} value={c} className="capitalize">{c}</option>)}
-          </select>
+          <Select
+            size="md" capitalize value={category} onChange={setCategory}
+            aria-label="Filter by category"
+            options={[{ value: 'all', label: 'All Categories' },
+                      ...cats.map((c) => ({ value: c, label: c }))]}
+          />
           <button type="button" onClick={() => setImportOpen(true)}
                   className="px-3 py-2 rounded-md text-[13px] font-bold border border-amber-400/60 text-amber-300 hover:bg-amber-400/10 transition-colors whitespace-nowrap">
             Import vehicles
@@ -203,14 +207,16 @@ export default function VehiclesView({ onBack }: Props) {
             <span>Page <span className="text-ox-bright font-bold">{page}</span> of <span className="text-ox-bright font-bold">{totalPages}</span></span>
             <span className="flex items-center gap-1">
               Show
-              <select value={pageSize}
-                      onChange={(e) => setPageSize(parseInt(e.target.value, 10))}
-                      className="bg-black border border-white/15 rounded-md px-1.5 py-0.5 text-[12px] font-semibold text-ox-bright outline-none">
-                <option value={10}>10</option>
-                <option value={25}>25</option>
-                <option value={50}>50</option>
-                <option value={100}>100</option>
-              </select>
+              <Select<number>
+                size="xs" value={pageSize} onChange={setPageSize}
+                aria-label="Rows per page"
+                options={[
+                  { value: 10, label: '10' },
+                  { value: 25, label: '25' },
+                  { value: 50, label: '50' },
+                  { value: 100, label: '100' },
+                ]}
+              />
             </span>
             <span>{filtered.length} vehicle{filtered.length === 1 ? '' : 's'}</span>
           </div>

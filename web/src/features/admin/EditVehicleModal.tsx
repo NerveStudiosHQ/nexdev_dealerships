@@ -3,6 +3,7 @@ import { fetchNui } from '@/utils/fetchNui';
 import type { AdminVehicleRow } from '@/types';
 import { Modal, Field, Text, Number as NumberInput, BuildField } from './AddVehicleModal';
 import ConfirmDialog from '@/components/ConfirmDialog';
+import Select from '@/components/Select';
 
 interface Props {
   row: AdminVehicleRow;
@@ -101,20 +102,21 @@ export default function EditVehicleModal(p: Props) {
       </Field>
       <div className="grid grid-cols-2 gap-3">
         <Field label="Category">
-          <select value={r.category}
-                  onChange={(e) => {
-                    const next = e.target.value;
-                    // The eligible set changes with the category, so drop
-                    // selections that don't make sense anymore. Surviving
-                    // lots stay selected so the admin doesn't lose a
-                    // carefully curated subset to a typo'd category click.
-                    const nextEligible = computeEligible(next, undefined, p.lotCategories, p.dealerships);
-                    setR({ ...r, category: next });
-                    setSelected((cur) => cur.filter((k) => nextEligible.includes(k)));
-                  }}
-                  className="bg-black border border-white/15 rounded-md px-2 py-2 text-[13px] font-semibold text-ox-bright capitalize outline-none focus:border-white/40">
-            {p.categories.map((c) => <option key={c} value={c}>{c}</option>)}
-          </select>
+          <Select
+            size="md" capitalize className="w-full"
+            value={r.category}
+            onChange={(next) => {
+              // The eligible set changes with the category, so drop
+              // selections that don't make sense anymore. Surviving
+              // lots stay selected so the admin doesn't lose a
+              // carefully curated subset to a typo'd category click.
+              const nextEligible = computeEligible(next, undefined, p.lotCategories, p.dealerships);
+              setR({ ...r, category: next });
+              setSelected((cur) => cur.filter((k) => nextEligible.includes(k)));
+            }}
+            aria-label="Category"
+            options={p.categories.map((c) => ({ value: c, label: c }))}
+          />
         </Field>
         <Field label="Price ($)">
           <NumberInput value={r.price} onChange={(v) => setR({ ...r, price: v })} />

@@ -12,6 +12,7 @@ import {
 import { useMenu } from '@/store/MenuContext';
 import { fetchNui } from '@/utils/fetchNui';
 import ConfirmDialog from '@/components/ConfirmDialog';
+import Select from '@/components/Select';
 import SetOwnerModal from './SetOwnerModal';
 import StockManagerModal from './StockManagerModal';
 import type { AdminDealershipRow, AdminDealershipsResponse } from '@/types';
@@ -196,13 +197,15 @@ export default function DealershipsView({ onBack }: Props) {
           <span>Page <span className="text-ox-bright font-bold">{page}</span> of <span className="text-ox-bright font-bold">{totalPages}</span></span>
           <span className="flex items-center gap-1">
             Show
-            <select value={pageSize}
-                    onChange={(e) => setPageSize(parseInt(e.target.value, 10))}
-                    className="bg-black border border-white/15 rounded-md px-1.5 py-0.5 text-[12px] font-semibold text-ox-bright outline-none">
-              <option value={10}>10</option>
-              <option value={25}>25</option>
-              <option value={50}>50</option>
-            </select>
+            <Select<number>
+              size="xs" value={pageSize} onChange={setPageSize}
+              aria-label="Rows per page"
+              options={[
+                { value: 10, label: '10' },
+                { value: 25, label: '25' },
+                { value: 50, label: '50' },
+              ]}
+            />
           </span>
           <span>{filtered.length} dealer{filtered.length === 1 ? '' : 's'}</span>
         </div>

@@ -196,6 +196,29 @@ lib.callback.register('nex_dealerships:priceOverrides', function(_, key)
     return out
 end)
 
+-- On-hand stock per model for the in-game browse menu, so sold-out vehicles
+-- can be hidden before they ever reach the player (rather than letting them
+-- click through to an "out of stock" notify). Returns `applies = false` for
+-- lots where stock isn't enforced (self-service / stock disabled) so the
+-- client leaves the full catalog visible. Best-effort: an empty/failed query
+-- with applies=true simply hides nothing extra that has no row.
+lib.callback.register('nex_dealerships:stockLevels', function(_, key)
+    if type(key) ~= 'string' or key == '' then return { applies = false, levels = {} } end
+    if not applies(key) then return { applies = false, levels = {} } end
+    local levels = {}
+    if _G.MySQL then
+        pcall(function()
+            local rows = MySQL.query.await(
+                'SELECT model, stock FROM nex_dealership_stock WHERE dealership_key = ?', { key }
+            ) or {}
+            for _, r in ipairs(rows) do
+                levels[r.model] = tonumber(r.stock) or 0
+            end
+        end)
+    end
+    return { applies = true, levels = levels }
+end)
+
 lib.callback.register('mgmt:stock:list', function(src, key)
     if not canManage(src, key) then return { rows = {}, applies = applies(key) } end
     return {
