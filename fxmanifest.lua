@@ -3,7 +3,7 @@ game 'gta5'
 lua54 'yes'
 
 name 'nex_dealerships'
-author 'NEX Development | Donk'
+author 'NEX.dev (donk & wreckz)'
 description 'Multi-framework vehicle dealership (ESX / QBCore / Qbox) with React + Tailwind UI'
 version '1.1.1'
 
