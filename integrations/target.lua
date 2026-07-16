@@ -46,7 +46,7 @@ end
 -- canInteract :: function -> bool, the script provides this and it
 -- already accounts for "menu currently open" + RequiredItem checks.
 function NexTarget.Attach(key, data, ped, openFn, canInteract)
-    local label = ('Browse %s'):format((data.Blip and data.Blip.Name) or 'Vehicles')
+    local label = L('interact.browse', (data.Blip and data.Blip.Name) or L('interact.vehicles_fallback'))
     local sys   = pickSystem()
     local dist  = (Config.Target and Config.Target.Distance) or 2.5
     local icon  = (Config.Target and Config.Target.Icon) or 'fa-solid fa-car'

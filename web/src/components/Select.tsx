@@ -21,6 +21,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { FaChevronDown, FaCheck } from 'react-icons/fa6';
+import { t } from '@/locale';
 
 export interface SelectOption<T extends string | number> {
   value: T;
@@ -254,7 +255,7 @@ export default function Select<T extends string | number>({
           }}
         >
           {options.length === 0 && (
-            <div className="px-2.5 py-2 text-[12px] text-ox-subtle font-medium">No options</div>
+            <div className="px-2.5 py-2 text-[12px] text-ox-subtle font-medium">{t('common.no_options')}</div>
           )}
           {options.map((opt, i) => {
             const isSel = opt.value === value;

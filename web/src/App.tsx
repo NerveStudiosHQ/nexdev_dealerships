@@ -11,6 +11,7 @@ import { useNuiEvent } from '@/hooks/useNuiEvent';
 import { fetchNui } from '@/utils/fetchNui';
 import { domainFor } from '@/utils/vehicleType';
 import { applyAccent } from '@/utils/theme';
+import { t } from '@/locale';
 import type { BuildInfo, Locales, Vehicle } from '@/types';
 import type { DealershipInfo } from '@/store/MenuContext';
 
@@ -32,13 +33,8 @@ import type { MgmtBootPayload } from '@/types';
 
 // Default subtitle pulled from the dominant vehicle domain so a marina says
 // "Take a boat for a spin" rather than the generic car copy.
-const DEFAULT_SUBTITLE: Record<string, string> = {
-  car:     'Browse the showroom and take your pick.',
-  bike:    'Two wheels, your call - see what fits.',
-  boat:    'Stocked and fueled - cast off whenever you like.',
-  air:     'Pre-flight checked and ready on the apron.',
-  generic: 'Browse the showroom and take your pick.',
-};
+const subtitleFor = (domain: string) =>
+  t(domain === 'generic' ? 'header.subtitle' : `header.subtitle_${domain}`);
 
 export default function App() {
   const menu = useMenu();
@@ -49,7 +45,7 @@ export default function App() {
     adminOpen, adminClosing,
     sellOpen, sellClosing,
     placementMode, setPlacementMode,
-    locales, toggleMenu, vehicles,
+    toggleMenu, vehicles,
     openFinance, closeFinance, openManagement, closeManagement, openAdmin, closeAdmin,
     openSell, closeSell,
   } = menu;
@@ -146,10 +142,10 @@ export default function App() {
       <section className="absolute left-[2.5vw] top-[6vh] bottom-[6vh] w-[26vw]">
         <div className="ox-panel h-full flex flex-col gap-5 px-6 py-6">
           <HeaderText
-            title={menu.dealership?.name || locales.main_title || 'Vehicle Dealership'}
-            subtitle={locales.main_subtitle || DEFAULT_SUBTITLE[dominantDomain]}
+            title={menu.dealership?.name || t('header.title')}
+            subtitle={subtitleFor(dominantDomain)}
           />
-          <SearchInput placeholder={locales.search || 'Search by name'} />
+          <SearchInput placeholder={t('header.search')} />
           <CategoryList />
           <div className="flex-1 min-h-0">
             <VehicleList />
@@ -163,8 +159,8 @@ export default function App() {
           <VehicleSummary />
 
           <SectionTitle
-            title={locales.colors || 'Paint'}
-            desc={locales.colors_desc || 'Pick a primary paint colour for the live preview.'}
+            title={t('paint.title')}
+            desc={t('paint.desc')}
           />
           <ColorsList />
 

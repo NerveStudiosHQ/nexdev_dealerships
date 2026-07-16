@@ -5,6 +5,7 @@ import { useMenu } from '@/store/MenuContext';
 import { fetchNui } from '@/utils/fetchNui';
 import { domainFor, testDriveLabel } from '@/utils/vehicleType';
 import { useCountUp, overlayFade, dialogPop } from '@/utils/motion';
+import { t } from '@/locale';
 import type { PaymentType } from '@/types';
 
 const formatPrice = (n: number) =>
@@ -13,7 +14,7 @@ const formatPrice = (n: number) =>
 type Mode = 'idle' | 'full' | 'finance';
 
 export default function ButtonsList() {
-  const { activeVehicle, locales, close, financeConfig, refreshFinanceConfig, buildInfo } = useMenu();
+  const { activeVehicle, close, financeConfig, refreshFinanceConfig, buildInfo } = useMenu();
 
   // ── Game-build gating ──
   const gbOn        = buildInfo?.enabled !== false;
@@ -47,7 +48,7 @@ export default function ButtonsList() {
   const price     = activeVehicle?.price ?? 0;
   const animatedPrice = useCountUp(price, 650);
   const domain    = domainFor(activeVehicle?.category);
-  const testLabel = testDriveLabel(domain, locales);
+  const testLabel = testDriveLabel(domain);
 
   const showFull    = financeConfig?.allowFullPay !== false;
   const showFinance = financeConfig?.enabled === true && financeConfig?.allowFinance !== false;
@@ -91,7 +92,7 @@ export default function ButtonsList() {
           so this row stays focused on the actual number. */}
       <div className="flex flex-col gap-1 border-l-2 border-white/20 pl-3">
         <span className="text-[10px] tracking-[0.08em] text-ox-subtle font-bold uppercase">
-          {locales.total_price || 'Total price'}
+          {t('buttons.total_price')}
         </span>
         <span className="text-[26px] font-mono font-bold text-ox-bright leading-none tabular-nums">
           ${formatPrice(animatedPrice)}
@@ -105,9 +106,9 @@ export default function ButtonsList() {
         <div className="flex items-start gap-2 rounded-md border border-amber-400/30 bg-amber-500/10 px-3 py-2 text-amber-200">
           <span className="text-[14px] leading-none">⚠</span>
           <span className="text-[11px] font-semibold leading-snug">
-            Needs game build <span className="font-mono font-bold">b{reqBuild}</span>
-            {buildInfo?.serverBuild ? <> — this server runs <span className="font-mono font-bold">b{buildInfo.serverBuild}</span></> : null}.
-            {enforce ? ' Unavailable until the server upgrades.' : ' It may not spawn correctly.'}
+            {t('build.needs')} <span className="font-mono font-bold">b{reqBuild}</span>
+            {buildInfo?.serverBuild ? <> {t('build.server_runs')} <span className="font-mono font-bold">b{buildInfo.serverBuild}</span></> : null}.
+            {' '}{enforce ? t('build.unavailable') : t('build.may_not_spawn')}
           </span>
         </div>
       )}
@@ -119,14 +120,14 @@ export default function ButtonsList() {
             <button type="button" className="ox-btn flex-col !py-2.5 !gap-1"
                     disabled={!activeVehicle || buyBlocked} onClick={() => setMode('full')}>
               <FaCreditCard size={15} />
-              <span className="text-[12px] font-bold">{locales.pay_full || 'Pay in Full'}</span>
+              <span className="text-[12px] font-bold">{t('buttons.pay_full')}</span>
             </button>
           )}
           {showFinance && (
             <button type="button" className="ox-btn flex-col !py-2.5 !gap-1"
                     disabled={!activeVehicle || buyBlocked} onClick={() => setMode('finance')}>
               <FaMoneyBill1 size={15} />
-              <span className="text-[12px] font-bold">{locales.finance || 'Finance'}</span>
+              <span className="text-[12px] font-bold">{t('buttons.finance')}</span>
             </button>
           )}
           <button type="button" className="ox-btn-primary flex-col !py-2.5 !gap-1"
@@ -142,14 +143,14 @@ export default function ButtonsList() {
         {mode === 'full' && activeVehicle && (
           <PurchaseModal
             key="pm-full"
-            title={locales.pay_full || 'Pay in Full'}
+            title={t('buttons.pay_full')}
             subtitle={`${activeVehicle.brand && activeVehicle.brand !== 'Generic' ? activeVehicle.brand + ' ' : ''}${activeVehicle.name || activeVehicle.model}`}
             rows={[
-              { label: 'Vehicle price', value: `$${formatPrice(price)}` },
+              { label: t('purchase.vehicle_price'), value: `$${formatPrice(price)}` },
             ]}
             onCancel={() => setMode('idle')}
             onConfirm={onConfirmFull}
-            confirmLabel={`${locales.pay_full || 'Pay in Full'} — $${formatPrice(price)}`}
+            confirmLabel={t('purchase.pay_full_confirm', t('buttons.pay_full'), formatPrice(price))}
             account={account}
             setAccount={setAccount}
             payMethods={financeConfig?.payMethods}
@@ -159,17 +160,17 @@ export default function ButtonsList() {
         {mode === 'finance' && financeConfig?.enabled && activeVehicle && (
           <PurchaseModal
             key="pm-finance"
-            title={locales.finance || 'Finance'}
+            title={t('buttons.finance')}
             subtitle={`${activeVehicle.brand && activeVehicle.brand !== 'Generic' ? activeVehicle.brand + ' ' : ''}${activeVehicle.name || activeVehicle.model}`}
             rows={[
-              { label: 'Down payment',     value: `$${formatPrice(plan.dp)}`, hint: `${financeConfig.downPaymentPercent ?? 20}% upfront` },
-              { label: 'Interest rate',    value: `${financeConfig.interestPercent ?? 10}%` },
-              { label: 'Per payment',      value: `$${formatPrice(plan.perPayment)}`, hint: financeConfig.intervalLabel },
-              { label: 'Total over term',  value: `$${formatPrice(plan.dp + plan.totalWithInterest)}`, accent: true },
+              { label: t('finance.down_payment'),     value: `$${formatPrice(plan.dp)}`, hint: t('purchase.upfront', financeConfig.downPaymentPercent ?? 20) },
+              { label: t('purchase.interest_rate'),   value: `${financeConfig.interestPercent ?? 10}%` },
+              { label: t('finance.per_payment'),      value: `$${formatPrice(plan.perPayment)}`, hint: financeConfig.intervalLabel },
+              { label: t('purchase.total_over_term'), value: `$${formatPrice(plan.dp + plan.totalWithInterest)}`, accent: true },
             ]}
             onCancel={() => setMode('idle')}
             onConfirm={onConfirmFinance}
-            confirmLabel={`Finance — $${formatPrice(plan.dp)} now`}
+            confirmLabel={t('purchase.finance_now', formatPrice(plan.dp))}
             account={account}
             setAccount={setAccount}
             payMethods={financeConfig.payMethods}
@@ -235,7 +236,7 @@ function PurchaseModal(p: PurchaseModalProps) {
               {p.subtitle}
             </span>
           </div>
-          <button type="button" onClick={p.onCancel} aria-label="Close"
+          <button type="button" onClick={p.onCancel} aria-label={t('common.close')}
                   className="text-ox-subtle hover:text-ox-bright transition-colors leading-none">
             <FaXmark size={18} />
           </button>
@@ -244,7 +245,7 @@ function PurchaseModal(p: PurchaseModalProps) {
         {/* Term picker (finance only) */}
         {p.terms && p.setTerm && (
           <div className="flex flex-col gap-1.5">
-            <span className="text-[10px] font-bold text-ox-subtle uppercase tracking-[0.08em]">Term</span>
+            <span className="text-[10px] font-bold text-ox-subtle uppercase tracking-[0.08em]">{t('purchase.term')}</span>
             <div className="grid grid-cols-4 gap-1.5">
               {p.terms.map((t) => (
                 <button
@@ -260,14 +261,14 @@ function PurchaseModal(p: PurchaseModalProps) {
                 </button>
               ))}
             </div>
-            <span className="text-[10px] font-medium text-ox-subtle">payments</span>
+            <span className="text-[10px] font-medium text-ox-subtle">{t('purchase.payments')}</span>
           </div>
         )}
 
         {/* Account picker */}
         <div className="flex flex-col gap-1.5">
           <span className="text-[11px] font-bold text-ox-subtle uppercase tracking-wider">
-            Pay from
+            {t('purchase.pay_from')}
           </span>
           <div className="grid grid-cols-2 gap-1.5">
             {methods.map((m) => (
@@ -280,7 +281,7 @@ function PurchaseModal(p: PurchaseModalProps) {
                     ? 'bg-ox-bright text-ox-bg border-white'
                     : 'bg-transparent text-ox-text border-white/15 hover:border-white/40'
                 }`}>
-                {m}
+                {t(`account.${m}`)}
               </button>
             ))}
           </div>
@@ -308,7 +309,7 @@ function PurchaseModal(p: PurchaseModalProps) {
         <div className="flex gap-2 pt-1">
           <button type="button" onClick={p.onCancel}
                   className="px-4 py-2.5 rounded-md text-[13px] font-bold text-ox-text border border-white/15 hover:border-white/40 transition-colors">
-            Cancel
+            {t('common.cancel')}
           </button>
           <button type="button" onClick={p.onConfirm}
                   className="ox-btn-primary !py-2.5 !text-[14px] font-bold flex-1">

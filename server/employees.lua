@@ -253,24 +253,23 @@ lib.callback.register('mgmt:employees:hire', function(src, key, identifier, name
     local job, _ = dealershipJob(key)
     if not job then
         return { ok = true, jobSynced = false,
-                 message = 'Hired. Dealership has no Owner/Job config, so no framework job was assigned.' }
+                 message = L('employees.hired_no_job') }
     end
 
     local res = syncJob(key, identifier, role) or {}
     if res.ok then
         local msg
         if res.skipped then
-            msg = 'Hired.'
+            msg = L('employees.hired')
         elseif res.viaDB and res.online then
             -- Live setter refused (job missing from runtime shared table)
             -- but we wrote the DB anyway; surface so the operator knows to
             -- ask the player to relog OR to add the job to the shared list.
-            msg = ('Hired. Wrote %s job to the DB (active on relog) — framework runtime rejected the live update: %s'):format(
-                job, res.reason or 'unknown')
+            msg = L('employees.hired_db_only', job, res.reason or 'unknown')
         elseif res.online then
-            msg = ('Hired and granted %s job (live).'):format(job)
+            msg = L('employees.hired_live', job)
         else
-            msg = ('Hired and granted %s job (offline write — active on next login).'):format(job)
+            msg = L('employees.hired_offline', job)
         end
         return { ok = true, jobSynced = true, online = res.online, viaDB = res.viaDB, message = msg }
     end
@@ -278,7 +277,7 @@ lib.callback.register('mgmt:employees:hire', function(src, key, identifier, name
     -- tell the operator the framework side didn't take.
     return { ok = true, jobSynced = false,
              reason = res.reason,
-             message = ('Hired, but framework job sync failed: %s'):format(res.reason or 'unknown') }
+             message = L('employees.hired_sync_failed', res.reason or 'unknown') }
 end)
 
 lib.callback.register('mgmt:employees:fire', function(src, key, identifier)
@@ -305,8 +304,8 @@ end)
 lib.callback.register('mgmt:employees:setRole', function(src, key, identifier, role)
     if not isEnabled() then return false end
     if not NexEmployees.CanManageRoster(src, key) then
-        Bridge.NotifyServer(src, 'Error',
-            'You do not have permission to change employee roles here.', 'error')
+        Bridge.NotifyServer(src, L('notify.error'),
+            L('employees.no_role_permission'), 'error')
         return false
     end
     if not _G.MySQL then return false end
@@ -319,8 +318,8 @@ lib.callback.register('mgmt:employees:setRole', function(src, key, identifier, r
     end)
     if not ok then return false end
     if (tonumber(affected) or 0) == 0 then
-        Bridge.NotifyServer(src, 'Error',
-            'No employee row found for that identifier — hire them first.', 'error')
+        Bridge.NotifyServer(src, L('notify.error'),
+            L('employees.row_missing'), 'error')
         return false
     end
     -- Role change → re-sync the framework grade so a freshly-promoted
@@ -332,8 +331,8 @@ end)
 lib.callback.register('mgmt:employees:setCommission', function(src, key, identifier, pct)
     if not isEnabled() then return false end
     if not NexEmployees.CanSetCommission(src, key) then
-        Bridge.NotifyServer(src, 'Error',
-            'You do not have permission to change commission here.', 'error')
+        Bridge.NotifyServer(src, L('notify.error'),
+            L('employees.no_commission_permission'), 'error')
         return false
     end
     if not _G.MySQL then return false end
@@ -348,8 +347,8 @@ lib.callback.register('mgmt:employees:setCommission', function(src, key, identif
     end)
     if not ok then return false end
     if (tonumber(affected) or 0) == 0 then
-        Bridge.NotifyServer(src, 'Error',
-            'No employee row found for that identifier — hire them first.', 'error')
+        Bridge.NotifyServer(src, L('notify.error'),
+            L('employees.row_missing'), 'error')
         return false
     end
     return true

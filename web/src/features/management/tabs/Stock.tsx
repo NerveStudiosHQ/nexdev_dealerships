@@ -3,6 +3,7 @@ import { FaBoxesStacked, FaArrowRotateRight } from 'react-icons/fa6';
 import { useMgmt } from '../ManagementMenu';
 import { fetchNui } from '@/utils/fetchNui';
 import Select from '@/components/Select';
+import { t } from '@/locale';
 
 interface StockRow {
   dealership_key: string;
@@ -92,68 +93,68 @@ export default function Stock() {
     <div className="flex flex-col gap-3 pt-2">
       <div className="ox-section-head">
         <span className="ox-section-icon"><FaBoxesStacked size={12} /></span>
-        Inventory on hand
+        {t('mgmt.stock.title')}
         <span className="ox-section-sub">
-          Live stock + price overrides
+          {t('mgmt.stock.sub')}
         </span>
       </div>
 
       {!data.applies && (
         <div className="text-[12px] font-medium text-ox-subtle bg-white/5 border border-white/10 rounded-md px-3 py-2">
-          Stock isn't enforced for this dealership (config: <code>EnforceOnPublic</code> off, or this lot is self-service).
+          {t('mgmt.stock.not_enforced')}
         </div>
       )}
 
       <div className="text-[12px] font-medium text-amber-200 bg-amber-500/10 border border-amber-400/30 rounded-md px-3 py-2">
-        Place a <b>Restock</b> order to add inventory — the cost is debited from your society account.
+        {t('mgmt.stock.restock_note')}
       </div>
 
       {/* Filter row */}
       <div className="flex items-center gap-2 flex-wrap">
-        <input type="text" placeholder="Filter by name / model / brand"
+        <input type="text" placeholder={t('mgmt.stock.filter_ph')}
                value={q} onChange={(e) => setQ(e.target.value)}
                className="flex-1 min-w-[220px] bg-black border border-white/15 rounded-md px-3 py-2 text-[13px] font-semibold text-ox-bright placeholder:text-ox-subtle outline-none focus:border-white/40" />
         <Select
           size="sm" capitalize className="font-bold"
           value={cat} onChange={setCat}
-          aria-label="Filter by category"
-          options={[{ value: 'all', label: 'All categories' },
+          aria-label={t('filter.by_category')}
+          options={[{ value: 'all', label: t('filter.all_categories') },
                     ...categories.map((c) => ({ value: c, label: c }))]}
         />
         <Select<Status>
           size="sm" className="font-bold"
           value={status} onChange={setStatus}
-          aria-label="Filter by stock status"
+          aria-label={t('filter.by_stock')}
           options={[
-            { value: 'all', label: 'Any stock' },
-            { value: 'out', label: 'Out' },
-            { value: 'low', label: 'Low' },
-            { value: 'stocked', label: 'Stocked' },
+            { value: 'all', label: t('filter.any_stock') },
+            { value: 'out', label: t('status.out') },
+            { value: 'low', label: t('status.low') },
+            { value: 'stocked', label: t('filter.stocked') },
           ]}
         />
         <button type="button" onClick={reload}
                 className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-[12px] font-bold text-ox-bright border border-white/15 hover:border-white/40 whitespace-nowrap"
-                title="Reload stock + pending orders">
-          <FaArrowRotateRight size={11} /> Refresh
+                title={t('mgmt.stock.reload_title')}>
+          <FaArrowRotateRight size={11} /> {t('common.refresh')}
         </button>
       </div>
 
       <span className="text-[11px] font-bold text-ox-subtle px-1">
-        Showing <span className="text-ox-bright">{filtered.length}</span> / {data.rows.length} rows
+        {t('common.showing_rows', filtered.length, data.rows.length)}
       </span>
 
       <div className="ox-table-head grid grid-cols-[2fr_1fr_1fr_1fr] gap-2">
-        <span>Vehicle</span>
-        <span>Stock</span>
-        <span>Base price</span>
-        <span>Price override</span>
+        <span>{t('table.vehicle')}</span>
+        <span>{t('table.stock')}</span>
+        <span>{t('table.base_price')}</span>
+        <span>{t('table.price_override')}</span>
       </div>
 
       {filtered.length === 0 && (
         <div className="text-[13px] text-ox-subtle font-medium px-3 py-6 text-center">
           {data.rows.length === 0
-            ? 'No stock entries yet. They\'ll appear here as you place restock orders.'
-            : 'No matches for the current filters.'}
+            ? t('mgmt.stock.empty_seed')
+            : t('common.no_matches')}
         </div>
       )}
 
@@ -173,18 +174,18 @@ export default function Stock() {
                   : low ? 'text-amber-200'
                   : 'text-ox-bright'
                 }`}>{fmt(r.stock)}</span>
-                {out && <span className="ox-pill ox-pill-danger">Out</span>}
-                {low && <span className="ox-pill ox-pill-warn">Low</span>}
+                {out && <span className="ox-pill ox-pill-danger">{t('status.out')}</span>}
+                {low && <span className="ox-pill ox-pill-warn">{t('status.low')}</span>}
                 {pendingByModel[r.model] > 0 && (
                   <span className="ox-pill ox-pill-info"
-                        title={`${pendingByModel[r.model]} unit(s) on the way`}>
+                        title={t('mgmt.stock.on_the_way', pendingByModel[r.model])}>
                     +{pendingByModel[r.model]}
                   </span>
                 )}
               </div>
               <span className="font-mono text-ox-text">${fmt(r.basePrice || 0)}</span>
               <input type="number" min={0} defaultValue={r.price_override || ''}
-                     placeholder="(use base)"
+                     placeholder={t('mgmt.stock.use_base_ph')}
                      onBlur={(e) => {
                        const v = parseInt(e.target.value, 10);
                        onSetPrice(r, isNaN(v) || v <= 0 ? null : v);

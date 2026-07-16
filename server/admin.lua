@@ -902,7 +902,7 @@ end)
 -- field, so unauthorized players don't even see it in chat suggestions.
 -- ---------------------------------------------------------------------------
 lib.addCommand((ac() and ac().Command) or 'dealershipadmin', {
-    help       = 'Open the dealership admin / vehicle catalog panel',
+    help       = L('command.admin_help'),
     restricted = (ac() and ac().AcePermission) or 'nex_dealerships.admin',
 }, function(source)
     if not isEnabled() then return end
@@ -914,7 +914,7 @@ RegisterNetEvent('nex_dealerships:admin:requestOpen', function()
     local src = source
     if not isEnabled() then return end
     if not hasAccess(src) then
-        Bridge.NotifyServer(src, _L('error') or 'Error', _L('admin_no_access'), 'error')
+        Bridge.NotifyServer(src, L('notify.error'), L('admin.no_access'), 'error')
         return
     end
     TriggerClientEvent('nex_dealerships:admin:open', src, {})

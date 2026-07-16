@@ -1,21 +1,14 @@
 import { useMenu } from '@/store/MenuContext';
+import { t } from '@/locale';
 import type { VehicleStats } from '@/types';
 
-const STAT_KEYS: { key: keyof VehicleStats; localeKey: keyof typeof LABEL_FALLBACK; suffix?: string }[] = [
+const STAT_KEYS: { key: keyof VehicleStats; localeKey: string; suffix?: string }[] = [
   { key: 'speed',        localeKey: 'speed' },
   { key: 'acceleration', localeKey: 'acceleration' },
   { key: 'handling',     localeKey: 'handling' },
   { key: 'braking',      localeKey: 'braking' },
   { key: 'traction',     localeKey: 'traction' },
 ];
-
-const LABEL_FALLBACK = {
-  speed: 'Top Speed',
-  acceleration: 'Acceleration',
-  handling: 'Handling',
-  braking: 'Braking',
-  traction: 'Traction',
-} as const;
 
 const tierFor = (n: number) => {
   if (n >= 85) return { label: 'S', color: '#fafafa' };
@@ -26,7 +19,7 @@ const tierFor = (n: number) => {
 };
 
 export default function VehicleDataList() {
-  const { vehicleData, locales } = useMenu();
+  const { vehicleData } = useMenu();
   return (
     <div className="ox-panel p-5 flex flex-col gap-4">
       {STAT_KEYS.map(({ key, localeKey }) => {
@@ -43,7 +36,7 @@ export default function VehicleDataList() {
                   {tier.label}
                 </span>
                 <span className="text-[14px] font-semibold text-ox-bright">
-                  {locales[localeKey] || LABEL_FALLBACK[localeKey]}
+                  {t(`stats.${localeKey}`)}
                 </span>
               </div>
               <span className="text-[15px] font-mono font-semibold text-ox-bright tabular-nums">

@@ -5,16 +5,17 @@ import {
 import type { IconType } from 'react-icons';
 import { useMgmt } from '../ManagementMenu';
 import { fetchNui } from '@/utils/fetchNui';
+import { t } from '@/locale';
 import type { MgmtDashboardMetrics } from '@/types';
 
 const fmt = (n: number) => n.toLocaleString('en-US');
 
 function relTime(ts: number) {
   const diff = Math.floor(Date.now() / 1000) - ts;
-  if (diff < 60)    return 'just now';
-  if (diff < 3600)  return `${Math.round(diff / 60)}m ago`;
-  if (diff < 86400) return `${Math.round(diff / 3600)}h ago`;
-  return `${Math.round(diff / 86400)}d ago`;
+  if (diff < 60)    return t('time.just_now');
+  if (diff < 3600)  return t('time.m_ago', Math.round(diff / 60));
+  if (diff < 86400) return t('time.h_ago', Math.round(diff / 3600));
+  return t('time.d_ago', Math.round(diff / 86400));
 }
 
 export default function Dashboard() {
@@ -39,28 +40,28 @@ export default function Dashboard() {
     <div className="flex flex-col gap-5 pt-2">
       <div className="ox-section-head">
         <span className="ox-section-icon"><FaChartLine size={12} /></span>
-        Performance overview
-        <span className="ox-section-sub">All-time totals + today's deltas</span>
+        {t('mgmt.dashboard.title')}
+        <span className="ox-section-sub">{t('mgmt.dashboard.sub')}</span>
       </div>
 
       {/* Top row: 4 KPI cards */}
       <div className="grid grid-cols-4 gap-3">
-        <Kpi icon={FaReceipt}              label="Total Sales"   value={fmt(data.totalSales)}        hint={`${fmt(data.salesToday)} today`} />
-        <Kpi icon={FaSackDollar}           label="Total Revenue" value={`$${fmt(data.totalRevenue)}`} hint={`$${fmt(data.revenueToday)} today`} />
-        <Kpi icon={FaFileInvoiceDollar}    label="Active Loans"  value={fmt(data.activeLoans)}       hint={`$${fmt(data.outstandingDebt)} owed`} />
-        <Kpi icon={FaCarBurst}             label="Repossessions" value={fmt(data.repossessed)}       hint="all-time" warn={data.repossessed > 0} />
+        <Kpi icon={FaReceipt}              label={t('mgmt.dashboard.total_sales')}   value={fmt(data.totalSales)}        hint={t('mgmt.dashboard.today', fmt(data.salesToday))} />
+        <Kpi icon={FaSackDollar}           label={t('mgmt.dashboard.total_revenue')} value={`$${fmt(data.totalRevenue)}`} hint={t('mgmt.dashboard.today_money', fmt(data.revenueToday))} />
+        <Kpi icon={FaFileInvoiceDollar}    label={t('mgmt.dashboard.active_loans')}  value={fmt(data.activeLoans)}       hint={t('mgmt.dashboard.owed', fmt(data.outstandingDebt))} />
+        <Kpi icon={FaCarBurst}             label={t('mgmt.dashboard.repossessions')} value={fmt(data.repossessed)}       hint={t('mgmt.dashboard.all_time')} warn={data.repossessed > 0} />
       </div>
 
       <div className="ox-section-head">
         <span className="ox-section-icon"><FaClock size={12} /></span>
-        Recent sales
-        <span className="ox-section-sub">{data.recentSales.length} record{data.recentSales.length === 1 ? '' : 's'}</span>
+        {t('mgmt.dashboard.recent')}
+        <span className="ox-section-sub">{data.recentSales.length} {data.recentSales.length === 1 ? t('mgmt.dashboard.record_one') : t('mgmt.dashboard.record_many')}</span>
       </div>
 
       {/* Recent sales */}
       <div className="flex flex-col gap-3">
         {data.recentSales.length === 0 && (
-          <span className="text-[13px] text-ox-subtle font-medium px-3 py-4">No sales recorded yet.</span>
+          <span className="text-[13px] text-ox-subtle font-medium px-3 py-4">{t('mgmt.dashboard.no_sales')}</span>
         )}
         <div className="flex flex-col gap-2">
           {data.recentSales.map((s) => (
@@ -71,9 +72,9 @@ export default function Dashboard() {
                 <span className="text-[11px] font-mono text-ox-subtle truncate">{s.plate}</span>
               </div>
               <div className="flex flex-col min-w-0">
-                <span className="font-semibold text-ox-text truncate">{s.player_name || 'unknown'}</span>
+                <span className="font-semibold text-ox-text truncate">{s.player_name || t('common.unknown')}</span>
                 <span className={`ox-pill ${s.payment_kind === 'finance' ? 'ox-pill-info' : 'ox-pill-muted'} self-start mt-0.5`}>
-                  {s.payment_kind === 'finance' ? 'Financed' : 'Paid in full'}
+                  {s.payment_kind === 'finance' ? t('status.financed') : t('status.paid_full')}
                 </span>
               </div>
               <div className="flex flex-col items-end">

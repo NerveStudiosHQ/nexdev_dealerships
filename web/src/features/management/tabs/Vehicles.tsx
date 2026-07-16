@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { FaCar, FaEye, FaEyeSlash } from 'react-icons/fa6';
 import { useMgmt } from '../ManagementMenu';
 import { fetchNui } from '@/utils/fetchNui';
+import { t } from '@/locale';
 import type { MgmtVehicleRow } from '@/types';
 
 const fmt = (n: number) => n.toLocaleString('en-US');
@@ -43,21 +44,21 @@ export default function Vehicles() {
     <div className="flex flex-col gap-4 pt-2">
       <div className="ox-section-head">
         <span className="ox-section-icon"><FaCar size={12} /></span>
-        Catalog visibility
-        <span className="ox-section-sub">Toggle which models this lot sells</span>
+        {t('mgmt.vehicles.title')}
+        <span className="ox-section-sub">{t('mgmt.vehicles.sub')}</span>
       </div>
 
       <div className="flex items-center gap-3 flex-wrap">
         <input
           type="text"
-          placeholder="Search by name / brand / model"
+          placeholder={t('mgmt.vehicles.search')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="flex-1 min-w-[240px] bg-black border border-white/15 rounded-md px-3 py-2 text-[14px] font-semibold text-ox-bright placeholder:text-ox-subtle outline-none focus:border-white/40"
         />
         <label className="flex items-center gap-2 text-[12px] font-bold text-ox-subtle cursor-pointer">
           <input type="checkbox" checked={showHidden} onChange={(e) => setShowHidden(e.target.checked)} />
-          Show hidden
+          {t('mgmt.vehicles.show_hidden')}
         </label>
         <span className="text-[12px] font-mono font-semibold text-ox-text">
           {filtered.length} / {rows.length}
@@ -65,11 +66,11 @@ export default function Vehicles() {
       </div>
 
       <div className="ox-table-head grid grid-cols-[2fr_1fr_1fr_auto_auto] gap-2">
-        <span>Vehicle</span>
-        <span>Brand</span>
-        <span>Category</span>
-        <span className="text-right">Price</span>
-        <span className="text-right">Visible</span>
+        <span>{t('table.vehicle')}</span>
+        <span>{t('table.brand')}</span>
+        <span>{t('table.category')}</span>
+        <span className="text-right">{t('table.price')}</span>
+        <span className="text-right">{t('table.visible')}</span>
       </div>
 
       <div className="flex flex-col gap-1.5">
@@ -96,7 +97,7 @@ export default function Vehicles() {
               {busy === r.model ? '...' : (
                 <>
                   {r.hidden ? <FaEyeSlash size={10} /> : <FaEye size={10} />}
-                  {r.hidden ? 'Hidden' : 'Visible'}
+                  {r.hidden ? t('mgmt.vehicles.hidden') : t('mgmt.vehicles.visible')}
                 </>
               )}
             </button>

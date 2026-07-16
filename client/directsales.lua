@@ -13,15 +13,15 @@
 RegisterNetEvent('nex_dealerships:directsales:incoming', function(offer)
     local v = Vehicles and Vehicles[offer.model]
     local label = (v and v.name) or offer.model
-    local kind  = offer.kind == 'finance' and 'on finance' or 'in full'
+    local kind  = offer.kind == 'finance' and L('direct_sales.on_finance') or L('direct_sales.in_full')
 
     local accepted = lib.alertDialog and lib.alertDialog({
-        header     = 'Vehicle offer',
-        content    = ('A salesperson is offering you a %s (%s, paid by %s). Accept?'):format(label, kind, offer.account),
+        header     = L('direct_sales.offer_header'),
+        content    = L('direct_sales.offer_body', label, kind, offer.account),
         centered   = true,
         cancel     = true,
         size       = 'sm',
-        labels     = { confirm = 'Accept', cancel = 'Decline' },
+        labels     = { confirm = L('direct_sales.accept'), cancel = L('direct_sales.decline') },
     })
 
     local accept = (accepted == 'confirm')
@@ -29,11 +29,11 @@ RegisterNetEvent('nex_dealerships:directsales:incoming', function(offer)
 end)
 
 RegisterNetEvent('nex_dealerships:directsales:cancelled', function(_)
-    if NexNotify then NexNotify.Send('Direct Sale', 'Offer cancelled or expired.', 'inform') end
+    if NexNotify then NexNotify.Send(L('direct_sales.title'), L('direct_sales.cancelled'), 'inform') end
 end)
 
 RegisterNetEvent('nex_dealerships:directsales:completed', function(_)
-    if NexNotify then NexNotify.Send('Direct Sale', 'Sale completed.', 'success') end
+    if NexNotify then NexNotify.Send(L('direct_sales.title'), L('direct_sales.completed'), 'success') end
 end)
 
 -- Bridges used by the management Direct Sales tab

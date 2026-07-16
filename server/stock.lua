@@ -423,14 +423,14 @@ end)
 lib.callback.register('mgmt:orders:place', function(src, key, model, quantity)
     if not canManage(src, key) then return false end
     if type(model) ~= 'string' or model == '' then
-        Bridge.NotifyServer(src, 'Error', 'Pick a valid model.', 'error')
+        Bridge.NotifyServer(src, L('notify.error'), L('stock.pick_valid_model'), 'error')
         return false
     end
     quantity = math.max(1, math.floor(tonumber(quantity) or 1))
     local v = Vehicles and Vehicles[model]
     if not v then
-        Bridge.NotifyServer(src, 'Error',
-            ('Unknown model "%s" — check the spelling.'):format(model), 'error')
+        Bridge.NotifyServer(src, L('notify.error'),
+            L('stock.unknown_model', model), 'error')
         return false
     end
 
@@ -442,9 +442,9 @@ lib.callback.register('mgmt:orders:place', function(src, key, model, quantity)
         local ok, src_used = debitDealership(key, d, cost)
         if not ok then
             local society = resolveSociety(d)
-            local where = society and ('the %s society account'):format(society) or 'the dealership balance'
-            Bridge.NotifyServer(src, 'Error',
-                ('Not enough money in %s to cover $%d.'):format(where, cost), 'error')
+            local where = society and L('stock.society_account', society) or L('stock.dealership_balance')
+            Bridge.NotifyServer(src, L('notify.error'),
+                L('stock.not_enough_funds', where, cost), 'error')
             return false
         end
         source = src_used or 'society'
@@ -467,16 +467,16 @@ lib.callback.register('mgmt:orders:place', function(src, key, model, quantity)
         -- Couldn't write the order row — refund so the operator isn't out
         -- of pocket for an order that never made it onto the queue.
         refundDealership(key, d, cost, source)
-        Bridge.NotifyServer(src, 'Error',
-            'Order could not be saved. Money has been refunded.', 'error')
+        Bridge.NotifyServer(src, L('notify.error'),
+            L('stock.order_save_failed'), 'error')
         return false
     end
 
     local society = resolveSociety(d)
-    Bridge.NotifyServer(src, 'Success',
-        ('Order placed: %dx %s for $%d (from %s).'):format(
+    Bridge.NotifyServer(src, L('notify.success'),
+        L('stock.order_placed',
             quantity, v.name or model, cost,
-            source == 'internal' and 'dealership balance' or (society or 'society')),
+            source == 'internal' and L('stock.from_balance') or (society or 'society')),
         'success')
     return true
 end)

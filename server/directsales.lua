@@ -186,8 +186,8 @@ lib.callback.register('nex_dealerships:directsales:respond', function(src, id, a
                 local payout = math.floor(base * (pct / 100))
                 if payout > 0 and employeePlayer then
                     ServerBridge.AddMoney(employeePlayer, 'bank', payout, 'dealership-commission')
-                    Bridge.NotifyServer(offer.employeeSrc, 'Success',
-                        ('Commission earned: $%s'):format(payout), 'success')
+                    Bridge.NotifyServer(offer.employeeSrc, L('notify.success'),
+                        L('direct_sales.commission', payout), 'success')
                 end
             end
         end

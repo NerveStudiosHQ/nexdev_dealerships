@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useMgmt } from '../ManagementMenu';
 import { fetchNui } from '@/utils/fetchNui';
 import { overlayFade, dialogPop } from '@/utils/motion';
+import { t } from '@/locale';
 import type { MgmtDisplayEntry } from '@/types';
 
 const fmtCoord = (n: number) => Number(n).toFixed(2);
@@ -61,18 +62,18 @@ export default function DisplayVehicles() {
     <div className="flex flex-col gap-4 pt-2">
       <div className="flex items-center justify-between">
         <span className="text-[12px] font-bold text-ox-subtle">
-          {items.length} static vehicles on the lot · placements update live for everyone
+          {t('mgmt.display.count_line', items.length)}
         </span>
         <div className="flex gap-1.5">
           <button type="button"
                   onClick={() => setPlacing({ mode: 'new', index: -1, entry: { model: '', coords: { x: 0, y: 0, z: 0, w: 0 } } })}
                   className="ox-btn-primary !px-3 !py-1.5 !text-[12px]">
-            + Place in world
+            {t('mgmt.display.place_world')}
           </button>
           <button type="button"
                   onClick={() => setEdit({ index: -1, entry: { model: '', coords: { x: 0, y: 0, z: 0, w: 0 } } })}
                   className="ox-btn !px-3 !py-1.5 !text-[12px]">
-            + Add (manual)
+            {t('mgmt.display.add_manual')}
           </button>
         </div>
       </div>
@@ -82,8 +83,8 @@ export default function DisplayVehicles() {
           <div key={i} className="ox-card grid grid-cols-[1fr_2fr_auto_auto_auto] gap-3 items-center px-3 py-2.5 text-[13px]">
             <div className="flex flex-col min-w-0">
               <span className="font-mono font-bold text-ox-bright truncate">{e.model}</span>
-              {e.colour && <span className="text-[10px] text-ox-subtle">paint {e.colour[0]}/{e.colour[1]}</span>}
-              {e.rgb && <span className="text-[10px] text-ox-subtle">rgb {e.rgb.join(', ')}</span>}
+              {e.colour && <span className="text-[10px] text-ox-subtle">{t('mgmt.display.paint', e.colour[0], e.colour[1])}</span>}
+              {e.rgb && <span className="text-[10px] text-ox-subtle">{t('mgmt.display.rgb', e.rgb.join(', '))}</span>}
             </div>
             <span className="font-mono text-[11px] text-ox-text">
               {fmtCoord(e.coords.x)}, {fmtCoord(e.coords.y)}, {fmtCoord(e.coords.z)} h={fmtCoord(e.coords.w)}
@@ -91,18 +92,18 @@ export default function DisplayVehicles() {
             <button type="button"
                     onClick={() => setPlacing({ mode: 'reposition', index: i, entry: e })}
                     className="ox-btn-primary !px-2.5 !py-1 !text-[11px]">
-              Reposition
+              {t('mgmt.display.reposition')}
             </button>
             <button type="button" onClick={() => setEdit({ index: i, entry: e })}
-                    className="ox-btn !px-2.5 !py-1 !text-[11px]">Edit</button>
+                    className="ox-btn !px-2.5 !py-1 !text-[11px]">{t('common.edit')}</button>
             <button type="button" onClick={() => onRemove(i)}
                     className="px-2.5 py-1 rounded-[8px] text-[11px] font-bold border border-red-400/40 text-red-200 bg-red-500/10 hover:bg-red-500/20 transition-colors">
-              Remove
+              {t('common.remove')}
             </button>
           </div>
         ))}
         {items.length === 0 && (
-          <span className="text-[13px] text-ox-subtle font-medium">No display vehicles on this lot.</span>
+          <span className="text-[13px] text-ox-subtle font-medium">{t('mgmt.display.empty')}</span>
         )}
       </div>
 
@@ -115,13 +116,13 @@ export default function DisplayVehicles() {
           <motion.div className="ox-panel p-5 w-[440px] flex flex-col gap-4" {...dialogPop}>
             <div className="flex items-center justify-between">
               <span className="text-[16px] font-bold text-ox-bright">
-                {placing.mode === 'reposition' ? 'Reposition display vehicle' : 'Place display vehicle'}
+                {placing.mode === 'reposition' ? t('mgmt.display.reposition_title') : t('mgmt.display.place_title')}
               </span>
               <button type="button" onClick={() => setPlacing(null)}
-                      className="text-[12px] font-bold text-ox-subtle hover:text-ox-bright">Cancel</button>
+                      className="text-[12px] font-bold text-ox-subtle hover:text-ox-bright">{t('common.cancel')}</button>
             </div>
 
-            <Field label="Model">
+            <Field label={t('table.model')}>
               <input
                 type="text" placeholder="adder" autoFocus
                 disabled={placing.mode === 'reposition'}
@@ -132,26 +133,24 @@ export default function DisplayVehicles() {
             </Field>
 
             <span className="text-[11px] text-ox-subtle leading-relaxed">
-              The menu will close so you can walk to the spot. A holographic
-              {' '}<span className="font-mono text-ox-bright">{placing.entry.model || 'vehicle'}</span>
-              {' '}will follow you ~3m ahead.
+              {t('mgmt.display.place_hint', placing.entry.model || t('common.vehicle_lc'))}
               <br />
-              <span className="text-ox-text font-bold">WALK</span> to position ·
-              <span className="text-ox-text font-bold"> Q/E</span> rotate ·
-              <span className="text-ox-text font-bold"> ←/→</span> fine ·
-              <span className="text-ox-text font-bold"> ↑/↓</span> height ·
-              <span className="text-ox-text font-bold text-emerald-300"> ENTER</span> confirm ·
-              <span className="text-ox-text font-bold text-red-300"> BACKSPACE</span> cancel
+              <span className="text-ox-text font-bold">{t('placement.walk')}</span> {t('placement.to_position')} ·
+              <span className="text-ox-text font-bold"> Q/E</span> {t('placement.rotate_lc')} ·
+              <span className="text-ox-text font-bold"> ←/→</span> {t('placement.fine_lc')} ·
+              <span className="text-ox-text font-bold"> ↑/↓</span> {t('placement.height_lc')} ·
+              <span className="text-ox-text font-bold text-emerald-300"> ENTER</span> {t('placement.confirm_lc')} ·
+              <span className="text-ox-text font-bold text-red-300"> BACKSPACE</span> {t('placement.cancel_lc')}
             </span>
 
             <div className="flex justify-end gap-2 pt-1">
               <button type="button" onClick={() => setPlacing(null)}
-                      className="ox-btn !px-3 !py-2 !text-[13px]">Cancel</button>
+                      className="ox-btn !px-3 !py-2 !text-[13px]">{t('common.cancel')}</button>
               <button type="button"
                       disabled={placeBusy || !placing.entry.model}
                       onClick={onConfirmPlace}
                       className="ox-btn-primary !px-4 !py-2 !text-[13px]">
-                {placeBusy ? 'Placing…' : 'Place'}
+                {placeBusy ? t('mgmt.display.placing') : t('mgmt.display.place')}
               </button>
             </div>
           </motion.div>
@@ -167,13 +166,13 @@ export default function DisplayVehicles() {
           <motion.div className="ox-panel p-5 w-[440px] flex flex-col gap-4" {...dialogPop}>
             <div className="flex items-center justify-between">
               <span className="text-[16px] font-bold text-ox-bright">
-                {editing.index === -1 ? 'Add display vehicle' : 'Edit display vehicle'}
+                {editing.index === -1 ? t('mgmt.display.add_title') : t('mgmt.display.edit_title')}
               </span>
               <button type="button" onClick={() => setEdit(null)}
-                      className="text-[12px] font-bold text-ox-subtle hover:text-ox-bright">Cancel</button>
+                      className="text-[12px] font-bold text-ox-subtle hover:text-ox-bright">{t('common.cancel')}</button>
             </div>
 
-            <Field label="Model">
+            <Field label={t('table.model')}>
               <input
                 type="text" placeholder="adder"
                 value={editing.entry.model}
@@ -189,23 +188,23 @@ export default function DisplayVehicles() {
                           onChange={(v) => setEdit({ index: editing.index, entry: { ...editing.entry, coords: { ...editing.entry.coords, y: v } } })} />
               <CoordField label="Z" value={editing.entry.coords.z}
                           onChange={(v) => setEdit({ index: editing.index, entry: { ...editing.entry, coords: { ...editing.entry.coords, z: v } } })} />
-              <CoordField label="Heading" value={editing.entry.coords.w}
+              <CoordField label={t('mgmt.display.heading')} value={editing.entry.coords.w}
                           onChange={(v) => setEdit({ index: editing.index, entry: { ...editing.entry, coords: { ...editing.entry.coords, w: v } } })} />
             </div>
 
             <button type="button" onClick={onUseMyPos}
                     className="ox-btn !text-[12px] !py-2">
-              Use my current position
+              {t('mgmt.display.use_pos')}
             </button>
 
             <div className="flex justify-end gap-2 pt-1">
               <button type="button" onClick={() => setEdit(null)}
-                      className="ox-btn !px-3 !py-2 !text-[13px]">Cancel</button>
+                      className="ox-btn !px-3 !py-2 !text-[13px]">{t('common.cancel')}</button>
               <button type="button"
                       disabled={!editing.entry.model}
                       onClick={() => onSave(editing.index === -1 ? 0 : editing.index + 1, editing.entry)}
                       className="ox-btn-primary !px-4 !py-2 !text-[13px]">
-                {editing.index === -1 ? 'Add' : 'Save'}
+                {editing.index === -1 ? t('common.add') : t('common.save')}
               </button>
             </div>
           </motion.div>

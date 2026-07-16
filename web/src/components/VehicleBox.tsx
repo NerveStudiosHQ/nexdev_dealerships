@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { FaCar } from 'react-icons/fa6';
 import { useMenu } from '@/store/MenuContext';
 import { fadeUp, useTilt } from '@/utils/motion';
+import { t } from '@/locale';
 import type { Vehicle } from '@/types';
 
 // FiveM's official docs serve a webp per vanilla spawn code at
@@ -24,10 +25,10 @@ const formatPrice = (n: number) =>
   n.toLocaleString('en-US', { maximumFractionDigits: 0 });
 
 const tierFor = (price: number) => {
-  if (price >= 1_000_000) return 'Exotic';
-  if (price >=   250_000) return 'Premium';
-  if (price >=    75_000) return 'Standard';
-  return 'Budget';
+  if (price >= 1_000_000) return t('tier.exotic');
+  if (price >=   250_000) return t('tier.premium');
+  if (price >=    75_000) return t('tier.standard');
+  return t('tier.budget');
 };
 
 const VehicleBox = forwardRef<HTMLButtonElement, Props>(function VehicleBox({ vehicle }, ref) {
@@ -119,7 +120,7 @@ const VehicleBox = forwardRef<HTMLButtonElement, Props>(function VehicleBox({ ve
       type="button"
       onClick={() => { if (!blocked) setVehicle(vehicle); }}
       aria-disabled={blocked}
-      title={blocked ? `Requires game build ${minBuild} — not available on this server` : undefined}
+      title={blocked ? t('build.blocked_title', minBuild) : undefined}
       variants={fadeUp}
       whileTap={blocked ? undefined : { scale: 0.985 }}
       {...(blocked ? {} : tilt.handlers)}
@@ -174,12 +175,12 @@ const VehicleBox = forwardRef<HTMLButtonElement, Props>(function VehicleBox({ ve
           </span>
           {blocked ? (
             <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-amber-300 whitespace-nowrap">
-              🔒 Requires b{minBuild}
+              🔒 {t('build.requires', minBuild)}
             </span>
           ) : isActive && (
             <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-ox-bright animate-fade-in whitespace-nowrap">
               <span className="inline-block w-1.5 h-1.5 rounded-full bg-ox-bright" />
-              Selected
+              {t('list.selected')}
             </span>
           )}
         </div>

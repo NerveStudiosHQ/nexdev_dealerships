@@ -730,7 +730,7 @@ local function openForSource(src, selectedKey)
     if not isEnabled() then return end
     local keys = listAccessibleKeys(src)
     if #keys == 0 then
-        Bridge.NotifyServer(src, _L('error'), _L('mgmt_no_access'), 'error')
+        Bridge.NotifyServer(src, L('notify.error'), L('mgmt.no_access'), 'error')
         return
     end
     TriggerClientEvent('nex_dealerships:management:open', src, {
@@ -759,7 +759,7 @@ function NexManagement.OpenForAdmin(src, key)
 end
 
 lib.addCommand((mc() and mc().Command) or 'dealershipmgmt', {
-    help = 'Open the dealership management dashboard',
+    help = L('command.mgmt_help'),
 }, function(source)
     openForSource(source)
 end)

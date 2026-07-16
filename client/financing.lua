@@ -19,13 +19,13 @@ local function openFinanceMenu()
     if financeMenuOpen then return end
     if not (Config.Financing and Config.Financing.Enabled) then
         if NexNotify and NexNotify.Send then
-            NexNotify.Send(_L('info'), _L('finance_disabled'), 'inform')
+            NexNotify.Send(L('notify.info'), L('finance.disabled'), 'inform')
         end
         return
     end
 
     financeMenuOpen = true
-    SendNUIMessage({ action = 'setLocales', locales = Locales[Locale] or {} })
+    SendNUIMessage({ action = 'setLocales', locales = (Locale and Locale.ui) or {} })
     SendNUIMessage({ action = 'openFinanceMenu' })
     SetNuiFocus(true, true)
 end

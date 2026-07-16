@@ -3,6 +3,7 @@ import { FaFileInvoiceDollar, FaArrowRotateRight, FaCarBurst } from 'react-icons
 import { useMgmt } from '../ManagementMenu';
 import { fetchNui } from '@/utils/fetchNui';
 import ConfirmDialog from '@/components/ConfirmDialog';
+import { t } from '@/locale';
 import type { MgmtOrder } from '@/types';
 
 const fmt = (n: number) => n.toLocaleString('en-US');
@@ -10,10 +11,10 @@ const fmt = (n: number) => n.toLocaleString('en-US');
 function relTime(ts: number) {
   const diff = ts - Math.floor(Date.now() / 1000);
   const abs  = Math.abs(diff);
-  if (abs < 60)    return diff >= 0 ? 'now' : 'just now';
-  if (abs < 3600)  return `${Math.round(abs / 60)}m${diff < 0 ? ' ago' : ''}`;
-  if (abs < 86400) return `${Math.round(abs / 3600)}h${diff < 0 ? ' ago' : ''}`;
-  return `${Math.round(abs / 86400)}d${diff < 0 ? ' ago' : ''}`;
+  if (abs < 60)    return diff >= 0 ? t('time.now') : t('time.just_now');
+  if (abs < 3600)  return diff < 0 ? t('time.m_ago', Math.round(abs / 60))   : t('time.m', Math.round(abs / 60));
+  if (abs < 86400) return diff < 0 ? t('time.h_ago', Math.round(abs / 3600)) : t('time.h', Math.round(abs / 3600));
+  return diff < 0 ? t('time.d_ago', Math.round(abs / 86400)) : t('time.d', Math.round(abs / 86400));
 }
 
 export default function Orders() {
@@ -44,25 +45,25 @@ export default function Orders() {
     <div className="flex flex-col gap-3 pt-2">
       <div className="ox-section-head">
         <span className="ox-section-icon"><FaFileInvoiceDollar size={12} /></span>
-        Active financed loans
-        <span className="ox-section-sub">{rows.length} order{rows.length === 1 ? '' : 's'}</span>
+        {t('mgmt.orders.title')}
+        <span className="ox-section-sub">{rows.length} {rows.length === 1 ? t('mgmt.orders.order_one') : t('mgmt.orders.order_many')}</span>
         <button type="button" onClick={reload}
                 className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold text-ox-bright border border-white/15 hover:border-white/40 ml-2">
-          <FaArrowRotateRight size={10} /> Refresh
+          <FaArrowRotateRight size={10} /> {t('common.refresh')}
         </button>
       </div>
 
       {rows.length === 0 && (
-        <span className="text-[13px] text-ox-subtle font-medium px-3 py-4">No active orders.</span>
+        <span className="text-[13px] text-ox-subtle font-medium px-3 py-4">{t('mgmt.orders.empty')}</span>
       )}
 
       <div className="ox-table-head grid grid-cols-[2fr_1fr_1fr_1fr_auto_auto] gap-2">
-        <span>Vehicle</span>
-        <span>Customer</span>
-        <span>Progress</span>
-        <span>Remaining</span>
-        <span>Next due</span>
-        <span className="text-right">Action</span>
+        <span>{t('table.vehicle')}</span>
+        <span>{t('table.customer')}</span>
+        <span>{t('table.progress')}</span>
+        <span>{t('table.remaining')}</span>
+        <span>{t('table.next_due')}</span>
+        <span className="text-right">{t('table.action')}</span>
       </div>
 
       <div className="flex flex-col gap-1.5">
@@ -84,7 +85,7 @@ export default function Orders() {
               </div>
               <span className="font-mono font-bold text-ox-bright">${fmt(o.remaining)}</span>
               {overdue ? (
-                <span className="ox-pill ox-pill-danger">Overdue</span>
+                <span className="ox-pill ox-pill-danger">{t('status.overdue')}</span>
               ) : (
                 <span className="font-mono text-[11px] text-ox-subtle">{relTime(o.next_due_at)}</span>
               )}
@@ -92,7 +93,7 @@ export default function Orders() {
                       disabled={busy === o.id}
                       onClick={() => askRepo(o)}
                       className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[8px] text-[11px] font-bold border border-red-400/40 text-red-200 bg-red-500/10 hover:bg-red-500/20 transition-colors">
-                <FaCarBurst size={11} /> {busy === o.id ? '...' : 'Repo'}
+                <FaCarBurst size={11} /> {busy === o.id ? '...' : t('mgmt.orders.repo')}
               </button>
             </div>
           );
@@ -103,9 +104,9 @@ export default function Orders() {
         open={pendingRepo !== null}
         destructive
         busy={busy === pendingRepo?.id}
-        title={`Repossess ${pendingRepo?.vehicle_name || pendingRepo?.vehicle_model || 'vehicle'}?`}
-        message={`This deletes the loan and removes the vehicle (${pendingRepo?.plate ?? ''}) from the customer's garage. This cannot be undone.`}
-        confirmLabel="Repossess"
+        title={t('mgmt.orders.repo_title', pendingRepo?.vehicle_name || pendingRepo?.vehicle_model || t('common.vehicle_lc'))}
+        message={t('mgmt.orders.repo_msg', pendingRepo?.plate ?? '')}
+        confirmLabel={t('mgmt.orders.repossess')}
         onCancel={() => setPendingRepo(null)}
         onConfirm={confirmRepo}
       />

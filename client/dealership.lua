@@ -38,7 +38,7 @@ local function spawnPed(key, data)
     if handled then return end
 
     -- Otherwise fall through to the proximity prompt loop.
-    local label    = ('Browse %s'):format((data.Blip and data.Blip.Name) or 'Vehicles')
+    local label    = L('interact.browse', (data.Blip and data.Blip.Name) or L('interact.vehicles_fallback'))
     local hintKey  = (Config.TextUI and Config.TextUI.KeyLabel) or '[E]'
     local control  = (Config.TextUI and Config.TextUI.Key) or 38
     local distance = (Config.TextUI and Config.TextUI.Distance) or 2.0
@@ -104,7 +104,7 @@ local function spawnMarker(key, data)
         return true
     end
 
-    local label   = ('Browse %s'):format((data.Blip and data.Blip.Name) or 'Vehicles')
+    local label   = L('interact.browse', (data.Blip and data.Blip.Name) or L('interact.vehicles_fallback'))
     local hintKey = (Config.TextUI and Config.TextUI.KeyLabel) or '[E]'
     local control = (Config.TextUI and Config.TextUI.Key) or 38
     local hint    = ('%s %s'):format(hintKey, label)
@@ -253,7 +253,7 @@ local function spawnBlip(key, data)
         SetBlipAsShortRange(blip, b.ShortRange)
     end
     BeginTextCommandSetBlipName('STRING')
-    AddTextComponentSubstringPlayerName(b.Name or 'Dealership')
+    AddTextComponentSubstringPlayerName(b.Name or L('interact.dealership_fallback'))
     EndTextCommandSetBlipName(blip)
 
     Dealership.spawnedBlips[key] = blip
@@ -320,13 +320,13 @@ function OpenDealership(key)
     local runningBuild = (GetGameBuildNumber and GetGameBuildNumber()) or 0
     if runningBuild == 0 and NexBuilds then runningBuild = NexBuilds.ServerBuild() end
 
-    SendNUIMessage({ action = 'setLocales', locales = Locales[Locale] or {} })
+    SendNUIMessage({ action = 'setLocales', locales = (Locale and Locale.ui) or {} })
     SendNUIMessage({
         action = 'openMenu',
         vehicles = list,
         dealership = {
             key  = key,
-            name = (data.Blip and data.Blip.Name) or 'Dealership',
+            name = (data.Blip and data.Blip.Name) or L('interact.dealership_fallback'),
         },
         buildInfo = {
             enabled     = gb.Enabled ~= false,

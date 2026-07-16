@@ -8,6 +8,7 @@ import { useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { FaTriangleExclamation } from 'react-icons/fa6';
 import { overlayFade, dialogPop } from '@/utils/motion';
+import { t } from '@/locale';
 
 interface Props {
   open: boolean;
@@ -23,9 +24,11 @@ interface Props {
 
 export default function ConfirmDialog({
   open, title, message,
-  confirmLabel = 'Confirm', cancelLabel = 'Cancel',
+  confirmLabel, cancelLabel,
   destructive, busy, onConfirm, onCancel,
 }: Props) {
+  const confirmText = confirmLabel ?? t('common.confirm');
+  const cancelText  = cancelLabel  ?? t('common.cancel');
   // ESC closes; Enter confirms
   useEffect(() => {
     if (!open) return;
@@ -69,11 +72,11 @@ export default function ConfirmDialog({
             <div className="flex justify-end gap-2 pt-1">
               <button type="button" disabled={busy} onClick={onCancel}
                       className="ox-btn">
-                {cancelLabel}
+                {cancelText}
               </button>
               <button type="button" disabled={busy} onClick={onConfirm}
                       className={destructive ? 'ox-btn-danger' : 'ox-btn-blue'}>
-                {busy ? '…' : confirmLabel}
+                {busy ? '…' : confirmText}
               </button>
             </div>
           </motion.div>

@@ -1,4 +1,5 @@
 import { useMenu } from '@/store/MenuContext';
+import { t } from '@/locale';
 
 interface Props {
   title: string;
@@ -29,7 +30,7 @@ export default function HeaderText({ title, subtitle }: Props) {
             {activeCategory.charAt(0).toUpperCase() + activeCategory.slice(1)}
           </span>
           <span className="text-[11px] font-mono font-medium text-ox-subtle">
-            · {inCategory} model{inCategory === 1 ? '' : 's'}
+            · {inCategory} {inCategory === 1 ? t('header.model_one') : t('header.model_many')}
           </span>
         </div>
       )}

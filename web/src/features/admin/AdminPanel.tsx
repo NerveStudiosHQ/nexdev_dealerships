@@ -15,6 +15,7 @@ import { useTilt } from '@/utils/motion';
 import Aurora from '@/components/Aurora';
 import VehiclesView from './VehiclesView';
 import DealershipsView from './DealershipsView';
+import { t } from '@/locale';
 
 type View = 'landing' | 'vehicles' | 'dealerships';
 
@@ -50,17 +51,17 @@ export default function AdminPanel() {
           <div className="ox-panel flex flex-col animate-scale-in">
             <div className="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-white/10">
               <div className="flex flex-col">
-                <span className="text-[15px] font-bold text-ox-bright tracking-tight">Admin Panel</span>
+                <span className="text-[15px] font-bold text-ox-bright tracking-tight">{t('admin.landing_title')}</span>
               </div>
               <button type="button" onClick={closeAdmin}
-                      aria-label="Close"
+                      aria-label={t('common.close')}
                       className="w-7 h-7 rounded-md flex items-center justify-center text-ox-subtle hover:text-ox-bright hover:bg-white/10 transition-colors">
                 <FaXmark size={16} />
               </button>
             </div>
             <div className="grid grid-cols-2 gap-3 px-5 py-5">
-              <LandingCard label="Dealerships" desc="Owners, balances, stock" onClick={() => setView('dealerships')} icon={<FaDollarSign size={20} />} />
-              <LandingCard label="Vehicles"    desc="Catalog editor"           onClick={() => setView('vehicles')}    icon={<FaCar        size={20} />} />
+              <LandingCard label={t('admin.card_dealerships')} desc={t('admin.card_dealerships_desc')} onClick={() => setView('dealerships')} icon={<FaDollarSign size={20} />} />
+              <LandingCard label={t('admin.card_vehicles')}    desc={t('admin.card_vehicles_desc')}    onClick={() => setView('vehicles')}    icon={<FaCar        size={20} />} />
             </div>
           </div>
         </section>

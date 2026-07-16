@@ -76,8 +76,8 @@ local function purchase(src, dealershipKey, model, account, kind, term, rgb)
     -- they're covered. `vehicle.supported` is stamped at catalog build time.
     local gb = Config.GameBuild or {}
     if gb.Enabled ~= false and gb.Mode ~= 'badge' and vehicle.supported == false then
-        Bridge.NotifyServer(src, _L('error') or 'Error',
-            ('That vehicle needs game build %d — this server runs %d.'):format(
+        Bridge.NotifyServer(src, L('notify.error'),
+            L('notify.needs_build_server',
                 vehicle.minBuild or 0, (NexBuilds and NexBuilds.ServerBuild()) or 0), 'error')
         return false, 'unsupported game build'
     end
@@ -101,7 +101,7 @@ local function purchase(src, dealershipKey, model, account, kind, term, rgb)
     -- Stock gate (owned dealerships, configurable). Returns infinity when
     -- stock isn't enforced for this lot, so a normal sale is unaffected.
     if NexStock and NexStock.Available(dealershipKey, vehicle.model) <= 0 then
-        Bridge.NotifyServer(src, _L('error') or 'Error', 'Out of stock at this dealership.', 'error')
+        Bridge.NotifyServer(src, L('notify.error'), L('notify.out_of_stock'), 'error')
         return false, 'out of stock'
     end
 
@@ -118,10 +118,10 @@ local function purchase(src, dealershipKey, model, account, kind, term, rgb)
     -- ── Financed purchase branch ───────────────────────────────────────────
     if kind == 'finance' then
         if not (Config.Financing and Config.Financing.Enabled and Config.Financing.AllowFinance) then
-            return false, _L('finance_disabled')
+            return false, L('finance.disabled')
         end
         if Bridge.Framework == 'standalone' then
-            return false, _L('finance_unavailable')
+            return false, L('finance.unavailable')
         end
         return NexFinance.CreateLoan({
             src = src, player = player, vehicle = vehicle,
@@ -132,7 +132,7 @@ local function purchase(src, dealershipKey, model, account, kind, term, rgb)
 
     -- ── Pay-in-full branch (original flow) ─────────────────────────────────
     if ServerBridge.GetMoney(player, account) < price then
-        Bridge.NotifyServer(src, _L('error'), _L('not_enough_money'), 'error')
+        Bridge.NotifyServer(src, L('notify.error'), L('notify.not_enough_money'), 'error')
         return false, 'broke'
     end
 
@@ -160,8 +160,8 @@ local function purchase(src, dealershipKey, model, account, kind, term, rgb)
         NexStock.Decrement(dealershipKey, vehicle.model, 1)
     end
 
-    Bridge.NotifyServer(src, _L('success'),
-        ('Purchased %s for $%s'):format(vehicle.name or vehicle.model, price), 'success')
+    Bridge.NotifyServer(src, L('notify.success'),
+        L('notify.purchased', vehicle.name or vehicle.model, price), 'success')
 
     TriggerClientEvent('nex_dealerships:spawnPurchased', src, vehicle.model, plate, dealershipKey, rgb)
 

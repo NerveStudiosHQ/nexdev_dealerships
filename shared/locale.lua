@@ -1,106 +1,73 @@
-Locale = 'en'
+-- ════════════════════════════════════════════════════════════════════════════
+--   NEX Dealerships — Localization
+-- ════════════════════════════════════════════════════════════════════════════
+--   Loads locales/<Config.Locale>.json and exposes:
+--     * the global `Locale` table (the decoded JSON; `Locale.ui` is shipped to
+--       the NUI via the setLocales message), and
+--     * a global L(key, ...) accessor used throughout the resource.
+--   English (en) is always loaded as the fallback so any key missing from a
+--   translation still resolves to readable text.
+--
+--   Add a language by dropping a new locales/<code>.json next to en.json and
+--   pointing Config.Locale (shared/config.lua) at its code.
+-- ════════════════════════════════════════════════════════════════════════════
 
-Locales = {
-    ["en"] = {
-        -- Header (used as a fallback when the dealership doesn't pass a name)
-        ["main_title"]          = 'Vehicle Dealership',
-        ["main_subtitle"]       = 'Browse the showroom and take your pick.',
+local Locale_Active   = {}
+local Locale_Fallback = {}
 
-        -- Section labels
-        ["search"]              = 'Search by name',
-        ["car_name"]            = 'Vehicle name',
-        ["total_price"]         = 'Total price',
-        ["specification"]       = 'Performance',
-        ["specification_desc"]  = 'Live performance metrics for the selected vehicle.',
-        ["colors"]              = 'Paint',
-        ["colors_desc"]         = 'Pick a primary paint colour for the live preview.',
-
-        -- Stat labels (generic; apply to cars, bikes, boats, aircraft alike)
-        ["speed"]               = 'Top Speed',
-        ["acceleration"]        = 'Acceleration',
-        ["handling"]            = 'Handling',
-        ["braking"]             = 'Braking',
-        ["traction"]            = 'Traction',
-
-        -- Buttons
-        ["pay_card"]            = 'Pay by Card',
-        ["pay_cash"]            = 'Pay by Cash',
-        ["test_drive"]          = 'Test Drive',
-        ["test_drive_air"]      = 'Test Flight',     -- planes / helicopters
-        ["test_drive_water"]    = 'Take it Out',     -- boats
-        ["test_drive_bike"]     = 'Test Ride',       -- bikes / cycles
-
-        -- Toasts
-        ["error"]               = 'Error',
-        ["success"]             = 'Success',
-        ["info"]                = 'Info',
-        ["not_enough_money"]    = 'You do not have enough money to purchase this vehicle.',
-        ["test_drive_cooldown"] = 'You must wait %s seconds before testing another vehicle.',
-        ["test_drive_time"]     = 'You have %s seconds to test the vehicle.',
-        ["test_drive_time_left"]= 'You have %s seconds remaining.',
-        ["test_drive_exited"]   = 'Test drive ended — you left the vehicle.',
-
-        -- Financing
-        ["pay_full"]                = 'Pay in Full',
-        ["finance"]                 = 'Finance',
-        ["finance_menu_title"]      = 'My Vehicles',
-        ["finance_menu_subtitle"]   = 'Select a vehicle to view its loan details.',
-        ["finance_no_loans"]        = 'You do not have any active loans.',
-        ["finance_pay_next"]        = 'Pay Next',
-        ["finance_pay_off"]         = 'Pay Off',
-        ["finance_term"]            = 'Term',
-        ["finance_payments"]        = 'payments',
-        ["finance_down_payment"]    = 'Down payment',
-        ["finance_per_payment"]     = 'Per payment',
-        ["finance_remaining"]       = 'Remaining',
-        ["finance_next_due"]        = 'Next due',
-        ["finance_financed"]        = 'Financed',
-        ["finance_interest"]        = 'Interest',
-        ["finance_total_cost"]      = 'Total cost',
-        ["finance_late"]            = 'Late payments',
-        ["finance_paid_off"]        = 'Loan paid off!',
-        ["finance_payment_made"]    = 'Payment of $%s applied.',
-        ["finance_payment_failed"]  = 'Payment failed - insufficient funds.',
-        ["finance_late_fee"]        = 'Late fee of $%s added to your loan.',
-        ["finance_repossessed"]     = 'Your %s has been repossessed for missed payments.',
-        ["finance_disabled"]        = 'Vehicle financing is disabled on this server.',
-        ["finance_unavailable"]     = 'Financing is not available for this account type.',
-
-        -- Management dashboard
-        ["mgmt_title"]               = 'Dealership Management',
-        ["mgmt_no_access"]           = 'You are not authorised to manage any dealership.',
-        ["mgmt_no_dealership"]       = 'Dealership not found.',
-        ["mgmt_save_ok"]             = 'Saved.',
-        ["mgmt_save_failed"]         = 'Save failed.',
-        ["mgmt_tab_dashboard"]       = 'Dashboard',
-        ["mgmt_tab_vehicles"]        = 'Vehicles',
-        ["mgmt_tab_display"]         = 'Display Vehicles',
-        ["mgmt_tab_orders"]          = 'Orders',
-        ["mgmt_tab_sales"]           = 'Sales',
-        ["mgmt_tab_settings"]        = 'Settings',
-
-        -- Admin panel
-        ["admin_title"]             = 'Vehicle Catalog Admin',
-        ["admin_no_access"]         = 'You do not have permission to use the admin panel.',
-        ["admin_tab_catalog"]       = 'Catalog',
-        ["admin_tab_add"]           = 'Add Vehicle',
-        ["admin_tab_import"]        = 'Import',
-        ["admin_save_ok"]           = 'Vehicle saved.',
-        ["admin_delete_ok"]         = 'Vehicle removed.',
-        ["admin_import_done"]       = 'Imported %s new vehicles.',
-        ["admin_import_none"]       = 'Nothing new to import.',
-        ["admin_import_unsupported"]= 'Import is not supported for the active framework.',
-    }
-}
-
-function _L(key)
-    if Locales[Locale] == nil then
-        return "Locale not found"
+local function LoadLocale(code)
+    if not code or code == "" then return nil end
+    local raw = LoadResourceFile(GetCurrentResourceName(), ("locales/%s.json"):format(code))
+    if not raw then return nil end
+    local ok, decoded = pcall(json.decode, raw)
+    if not ok or type(decoded) ~= "table" then
+        print(("^1[nex_dealerships]^7 locales/%s.json is not valid JSON."):format(tostring(code)))
+        return nil
     end
+    return decoded
+end
 
-    if Locales[Locale][key] == nil then
-        return "Key not found"
+Locale_Fallback = LoadLocale("en") or {}
+
+local requested = (Config and Config.Locale) or "en"
+Locale_Active   = LoadLocale(requested)
+if not Locale_Active then
+    if requested ~= "en" then
+        print(("^1[nex_dealerships]^7 Locale '%s' not found in locales/ — falling back to 'en'."):format(tostring(requested)))
     end
+    Locale_Active = Locale_Fallback
+end
 
-    return Locales[Locale][key]
+if not next(Locale_Active) then
+    print("^1[nex_dealerships]^7 WARNING: no locale loaded — check that locales/en.json exists and is valid JSON.")
+end
+
+-- The active locale table. `Locale.ui` is the subtree the NUI receives.
+Locale = Locale_Active
+
+-- Resolve a dot-separated key ("finance.paid_off") against a decoded table.
+local function Lookup(tbl, key)
+    local node = tbl
+    for part in string.gmatch(key, "[^.]+") do
+        if type(node) ~= "table" then return nil end
+        node = node[part]
+    end
+    return node
+end
+
+-- Global translation accessor.
+--   L("notify.error")             → "Error"
+--   L("test_drive.cooldown", 30)  → "You must wait 30 seconds..." (string.format)
+--   L("finance.units")            → { real_minutes = "minutes", ... } (raw passthrough)
+-- Missing keys fall back to English, then to the key string itself so nothing
+-- ever renders as nil.
+function L(key, ...)
+    local val = Lookup(Locale_Active, key)
+    if val == nil then val = Lookup(Locale_Fallback, key) end
+    if val == nil then return key end
+    if type(val) == "string" and select("#", ...) > 0 then
+        local ok, formatted = pcall(string.format, val, ...)
+        if ok then return formatted end
+    end
+    return val
 end

@@ -10,6 +10,7 @@
  * click even if focus were re-acquired.
  */
 import { FaArrowLeft, FaArrowRight, FaArrowUp, FaArrowDown, FaArrowsRotate, FaCheck, FaXmark, FaCrosshairs } from 'react-icons/fa6';
+import { t } from '@/locale';
 
 export default function PlacementHUD() {
   return (
@@ -23,46 +24,46 @@ export default function PlacementHUD() {
         <div className="ox-panel nex-edge-light relative overflow-hidden px-5 py-2.5 flex items-center gap-2.5">
           <FaCrosshairs size={14} className="text-ox-bright" />
           <span className="text-[12px] font-bold uppercase tracking-[0.18em] text-ox-bright">
-            Placing Display Vehicle
+            {t('placement.title')}
           </span>
         </div>
         <span className="text-[11px] font-semibold text-white/60">
-          Aim with your mouse — the car snaps to wherever the camera points
+          {t('placement.subtitle')}
         </span>
       </div>
 
       {/* Bottom keybind dock */}
       <div className="absolute bottom-[5vh] left-1/2 -translate-x-1/2">
         <div className="ox-panel px-6 py-4 flex items-center gap-5">
-          <Group label="Rotate">
+          <Group label={t('placement.rotate')}>
             <Key>Q</Key>
             <Key>E</Key>
           </Group>
 
           <Sep />
 
-          <Group label="Fine rotate">
+          <Group label={t('placement.fine_rotate')}>
             <Key><FaArrowLeft size={11} /></Key>
             <Key><FaArrowRight size={11} /></Key>
           </Group>
 
           <Sep />
 
-          <Group label="Height">
+          <Group label={t('placement.height')}>
             <Key><FaArrowUp size={11} /></Key>
             <Key><FaArrowDown size={11} /></Key>
           </Group>
 
           <Sep tall />
 
-          <Group label="Confirm" tone="confirm">
+          <Group label={t('placement.confirm')} tone="confirm">
             <Key tone="confirm" wide>
               <FaCheck size={11} />
               <span className="text-[10px] font-bold tracking-wider">ENTER</span>
             </Key>
           </Group>
 
-          <Group label="Cancel" tone="cancel">
+          <Group label={t('placement.cancel')} tone="cancel">
             <Key tone="cancel" wide>
               <FaXmark size={11} />
               <span className="text-[10px] font-bold tracking-wider">BACKSPACE</span>

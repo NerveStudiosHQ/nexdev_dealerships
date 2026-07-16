@@ -15,6 +15,7 @@ import ConfirmDialog from '@/components/ConfirmDialog';
 import Select from '@/components/Select';
 import SetOwnerModal from './SetOwnerModal';
 import StockManagerModal from './StockManagerModal';
+import { t } from '@/locale';
 import type { AdminDealershipRow, AdminDealershipsResponse } from '@/types';
 
 const fmt = (n: number) => n.toLocaleString('en-US');
@@ -71,10 +72,10 @@ export default function DealershipsView({ onBack }: Props) {
       <header className="flex items-center justify-between gap-4">
         <button type="button" onClick={onBack}
                 className="flex items-center gap-1.5 text-[13px] font-bold text-ox-subtle hover:text-ox-bright transition-colors">
-          <FaArrowLeft size={12} /> Back
+          <FaArrowLeft size={12} /> {t('common.back')}
         </button>
-        <h1 className="text-[20px] font-bold text-ox-bright">Dealerships Admin</h1>
-        <button type="button" onClick={closeAdmin} aria-label="Close"
+        <h1 className="text-[20px] font-bold text-ox-bright">{t('admin.dealerships_title')}</h1>
+        <button type="button" onClick={closeAdmin} aria-label={t('common.close')}
                 className="text-ox-subtle hover:text-ox-bright transition-colors leading-none">
           <FaXmark size={20} />
         </button>
@@ -83,15 +84,13 @@ export default function DealershipsView({ onBack }: Props) {
       <div className="relative">
         <FaMagnifyingGlass size={12}
           className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-ox-subtle" />
-        <input type="text" placeholder="Search"
+        <input type="text" placeholder={t('common.search_ph')}
                value={q} onChange={(e) => setQ(e.target.value)}
                className="w-full bg-black border border-white/15 rounded-md pl-9 pr-3 py-2 text-[13px] font-semibold text-ox-bright placeholder:text-ox-subtle outline-none focus:border-white/40" />
       </div>
 
       <div className="text-[12px] font-medium text-ox-subtle bg-white/5 border border-white/10 rounded-md px-3 py-2 leading-snug">
-        New dealerships are created in the config file. They will appear here after a script restart.
-        Dealerships removed from the config will show as <span className="font-bold">Removed</span>,
-        and you can erase all their database data from here.
+        {t('admin.dealerships_notice')}
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto pr-1 -mr-1">
@@ -109,12 +108,12 @@ export default function DealershipsView({ onBack }: Props) {
           </colgroup>
           <thead>
             <tr className="border-b border-dashed border-white/10 text-[10px] font-bold uppercase tracking-[0.08em] text-ox-subtle/80">
-              <th className="text-left px-3 py-2">ID</th>
-              <th className="text-left px-3 py-2">Type</th>
-              <th className="text-left px-3 py-2">Name</th>
-              <th className="text-left px-3 py-2">Owner</th>
-              <th className="text-left px-3 py-2">Bank balance</th>
-              <th className="text-left px-3 py-2">Status</th>
+              <th className="text-left px-3 py-2">{t('table.id')}</th>
+              <th className="text-left px-3 py-2">{t('table.type')}</th>
+              <th className="text-left px-3 py-2">{t('table.name')}</th>
+              <th className="text-left px-3 py-2">{t('table.owner')}</th>
+              <th className="text-left px-3 py-2">{t('table.bank_balance')}</th>
+              <th className="text-left px-3 py-2">{t('table.status')}</th>
               <th />
               <th />
               <th />
@@ -123,13 +122,13 @@ export default function DealershipsView({ onBack }: Props) {
           <tbody>
             {pageRows.length === 0 && (
               <tr><td colSpan={9} className="text-[13px] text-ox-subtle font-medium px-3 py-6 text-center">
-                No dealerships found.
+                {t('admin.no_dealerships_found')}
               </td></tr>
             )}
             {pageRows.map((r) => (
               <tr key={r.key} className="border-b border-white/5 hover:bg-white/[0.03] text-[13px]">
                 <td className="px-3 py-2.5 truncate font-mono font-bold text-ox-bright">{r.key}</td>
-                <td className="px-3 py-2.5 truncate text-ox-subtle">{r.type}</td>
+                <td className="px-3 py-2.5 truncate text-ox-subtle">{r.type === 'owned' ? t('mgmt.settings.owned') : t('mgmt.settings.self_service')}</td>
                 <td className="px-3 py-2.5 truncate font-bold text-ox-bright">
                   {r.name || <span className="text-ox-subtle/40">—</span>}
                 </td>
@@ -144,11 +143,11 @@ export default function DealershipsView({ onBack }: Props) {
                 <td className="px-3 py-2.5 truncate">
                   {r.status === 'active' ? (
                     <span className="ox-pill ox-pill-success">
-                      <FaCheck size={9} /> Active
+                      <FaCheck size={9} /> {t('status.active')}
                     </span>
                   ) : (
                     <span className="ox-pill ox-pill-warn">
-                      <FaXmark size={9} /> Removed
+                      <FaXmark size={9} /> {t('status.removed')}
                     </span>
                   )}
                 </td>
@@ -156,12 +155,12 @@ export default function DealershipsView({ onBack }: Props) {
                   {r.status === 'removed' ? (
                     <button type="button" onClick={() => setErasing(r)}
                             className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold bg-red-500/15 border border-red-400/40 text-red-200 hover:bg-red-500/25 transition-colors whitespace-nowrap">
-                      <FaTrash size={10} /> Erase
+                      <FaTrash size={10} /> {t('admin.erase')}
                     </button>
                   ) : r.type === 'owned' ? (
                     <button type="button" onClick={() => setSetting(r)}
                             className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold bg-white/10 text-ox-bright border border-white/15 hover:border-white/40 transition-colors whitespace-nowrap">
-                      <FaKey size={10} /> Set Owner
+                      <FaKey size={10} /> {t('admin.set_owner')}
                     </button>
                   ) : null}
                 </td>
@@ -169,7 +168,7 @@ export default function DealershipsView({ onBack }: Props) {
                   {r.status === 'active' && (
                     <button type="button" onClick={() => setStocking(r)}
                             className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold bg-white/10 text-ox-bright border border-white/15 hover:border-white/40 transition-colors whitespace-nowrap">
-                      <FaBoxesStacked size={10} /> Stock
+                      <FaBoxesStacked size={10} /> {t('admin.stock_btn')}
                     </button>
                   )}
                 </td>
@@ -178,7 +177,7 @@ export default function DealershipsView({ onBack }: Props) {
                     <button type="button"
                             onClick={() => fetchNui<boolean>('admin:openManagement', { key: r.key })}
                             className="ox-btn-blue !px-2.5 !py-1 !text-[11px]">
-                      <FaWrench size={10} /> Manage
+                      <FaWrench size={10} /> {t('admin.manage')}
                     </button>
                   )}
                 </td>
@@ -191,15 +190,15 @@ export default function DealershipsView({ onBack }: Props) {
       <footer className="flex items-center justify-between gap-3 pt-1 border-t border-white/10 mt-1">
         <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)}
                 className="px-3 py-1.5 rounded-md text-[12px] font-bold border border-white/15 text-ox-text disabled:opacity-30 hover:border-white/40 transition-colors">
-          ← Previous
+          ← {t('common.previous')}
         </button>
         <div className="flex items-center gap-3 text-[12px] text-ox-subtle font-semibold">
-          <span>Page <span className="text-ox-bright font-bold">{page}</span> of <span className="text-ox-bright font-bold">{totalPages}</span></span>
+          <span>{t('common.page_of', page, totalPages)}</span>
           <span className="flex items-center gap-1">
-            Show
+            {t('common.show')}
             <Select<number>
               size="xs" value={pageSize} onChange={setPageSize}
-              aria-label="Rows per page"
+              aria-label={t('common.rows_per_page')}
               options={[
                 { value: 10, label: '10' },
                 { value: 25, label: '25' },
@@ -207,11 +206,11 @@ export default function DealershipsView({ onBack }: Props) {
               ]}
             />
           </span>
-          <span>{filtered.length} dealer{filtered.length === 1 ? '' : 's'}</span>
+          <span>{filtered.length} {filtered.length === 1 ? t('common.dealer_one') : t('common.dealer_many')}</span>
         </div>
         <button type="button" disabled={page >= totalPages} onClick={() => setPage(page + 1)}
                 className="px-3 py-1.5 rounded-md text-[12px] font-bold border border-white/15 text-ox-text disabled:opacity-30 hover:border-white/40 transition-colors">
-          Next →
+          {t('common.next')} →
         </button>
       </footer>
 
@@ -239,9 +238,9 @@ export default function DealershipsView({ onBack }: Props) {
         open={erasing !== null}
         destructive
         busy={busy}
-        title={`Erase ${erasing?.key} data?`}
-        message={`This wipes all per-dealership database state (settings, hidden models, display vehicles, owner, bank balance) for "${erasing?.key}". The config file is untouched. This cannot be undone.`}
-        confirmLabel="Erase"
+        title={t('admin.erase_title', erasing?.key ?? '')}
+        message={t('admin.erase_msg', erasing?.key ?? '')}
+        confirmLabel={t('admin.erase')}
         onCancel={() => setErasing(null)}
         onConfirm={onErase}
       />

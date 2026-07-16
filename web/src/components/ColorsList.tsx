@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { COLOR_PALETTE } from '@/store/MenuContext';
 import { fetchNui } from '@/utils/fetchNui';
+import { t } from '@/locale';
 
 const clamp = (n: number) => Math.max(0, Math.min(255, n | 0));
 
@@ -78,20 +79,20 @@ export default function ColorsList() {
         <label
           className="relative w-9 h-9 rounded-[8px] border border-white/10 shrink-0 cursor-pointer overflow-hidden"
           style={{ background: hex }}
-          title="Open colour picker"
+          title={t('paint.open_picker')}
         >
           <input
             type="color"
             value={hex}
             onChange={(e) => applyHex(e.target.value)}
             className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-            aria-label="Pick a custom colour"
+            aria-label={t('paint.pick_custom')}
           />
         </label>
 
         <div className="flex-1 min-w-0 flex flex-col gap-0.5">
           <span className="text-[11px] font-bold tracking-normal text-ox-bright">
-            Hex
+            {t('paint.hex')}
           </span>
           <div className="flex items-center gap-1">
             <span className="text-[13px] font-mono font-bold text-ox-subtle">#</span>
@@ -107,7 +108,7 @@ export default function ColorsList() {
         </div>
 
         <div className="flex flex-col items-end gap-0.5">
-          <span className="text-[11px] font-bold tracking-normal text-ox-bright">Rgb</span>
+          <span className="text-[11px] font-bold tracking-normal text-ox-bright">{t('paint.rgb')}</span>
           <span className="text-[12px] font-mono font-semibold text-ox-text tabular-nums whitespace-nowrap">
             {r}, {g}, {b}
           </span>
@@ -159,7 +160,7 @@ export default function ColorsList() {
       {/* Presets grid */}
       <div className="flex flex-col gap-2">
         <span className="text-[11px] font-bold tracking-normal text-ox-bright">
-          Presets
+          {t('paint.presets')}
         </span>
         <div className="grid grid-cols-7 gap-2">
           {COLOR_PALETTE.map((presetHex, i) => {
@@ -175,7 +176,7 @@ export default function ColorsList() {
                     : 'border-white/10 hover:border-white/40'
                 }`}
                 style={{ background: presetHex }}
-                aria-label={`Set colour ${presetHex}`}
+                aria-label={t('paint.set_colour', presetHex)}
               />
             );
           })}

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { FaReceipt, FaChevronLeft, FaChevronRight } from 'react-icons/fa6';
 import { useMgmt } from '../ManagementMenu';
 import { fetchNui } from '@/utils/fetchNui';
+import { t } from '@/locale';
 import type { MgmtSalesPage } from '@/types';
 
 const fmt = (n: number) => n.toLocaleString('en-US');
@@ -34,33 +35,33 @@ export default function Sales() {
     <div className="flex flex-col gap-3 pt-2">
       <div className="ox-section-head">
         <span className="ox-section-icon"><FaReceipt size={12} /></span>
-        Sales ledger
+        {t('mgmt.sales.title')}
         <span className="ox-section-sub">
-          {fmt(data?.total || 0)} total · page {page}/{totalPages}
+          {t('mgmt.sales.meta', fmt(data?.total || 0), page, totalPages)}
         </span>
       </div>
 
       <div className="flex items-center justify-end gap-2">
         <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)}
                 className="ox-btn !px-3 !py-1.5 !text-[12px]">
-          <FaChevronLeft size={10} /> Prev
+          <FaChevronLeft size={10} /> {t('common.prev')}
         </button>
         <button type="button" disabled={page >= totalPages} onClick={() => setPage(page + 1)}
                 className="ox-btn !px-3 !py-1.5 !text-[12px]">
-          Next <FaChevronRight size={10} />
+          {t('common.next')} <FaChevronRight size={10} />
         </button>
       </div>
 
       {rows.length === 0 && (
-        <span className="text-[13px] text-ox-subtle font-medium px-3 py-4">No sales recorded.</span>
+        <span className="text-[13px] text-ox-subtle font-medium px-3 py-4">{t('mgmt.sales.empty')}</span>
       )}
 
       <div className="ox-table-head grid grid-cols-[2fr_1fr_1fr_1fr_auto] gap-2">
-        <span>Vehicle</span>
-        <span>Customer</span>
-        <span>Type</span>
-        <span>When</span>
-        <span className="text-right">Price</span>
+        <span>{t('table.vehicle')}</span>
+        <span>{t('table.customer')}</span>
+        <span>{t('table.type')}</span>
+        <span>{t('table.when')}</span>
+        <span className="text-right">{t('table.price')}</span>
       </div>
 
       <div className="flex flex-col gap-1.5">
@@ -71,11 +72,11 @@ export default function Sales() {
               <span className="text-[10px] font-mono text-ox-subtle truncate">{s.plate}</span>
             </div>
             <div className="flex flex-col min-w-0">
-              <span className="text-ox-text font-semibold truncate">{s.player_name || 'unknown'}</span>
+              <span className="text-ox-text font-semibold truncate">{s.player_name || t('common.unknown')}</span>
               <span className="text-[10px] font-mono text-ox-subtle truncate">{s.identifier}</span>
             </div>
             <span className={`ox-pill ${s.payment_kind === 'finance' ? 'ox-pill-info' : 'ox-pill-success'} w-fit`}>
-              {s.payment_kind === 'finance' ? 'Financed' : 'Full'}
+              {s.payment_kind === 'finance' ? t('status.financed') : t('status.full')}
             </span>
             <span className="text-[11px] font-mono text-ox-subtle">{dateStr(s.created_at)}</span>
             <span className="font-mono font-bold text-ox-bright text-right">${fmt(s.final_price)}</span>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useMgmt } from '../ManagementMenu';
 import { fetchNui } from '@/utils/fetchNui';
+import { t } from '@/locale';
 
 export default function Settings() {
   const { snapshot, reloadSnapshot } = useMgmt();
@@ -34,31 +35,31 @@ export default function Settings() {
     <div className="flex flex-col gap-5 pt-2 max-w-[520px]">
       {/* Read-only context (where the lot lives, who owns it) */}
       <div className="ox-card p-4 flex flex-col gap-1.5">
-        <span className="text-[11px] font-bold text-ox-subtle">Read-only</span>
+        <span className="text-[11px] font-bold text-ox-subtle">{t('mgmt.settings.readonly')}</span>
 
-        <Row label="Dealership ID" value={
+        <Row label={t('mgmt.settings.id')} value={
           <span className="font-mono font-bold text-ox-bright">{snapshot.key}</span>
         } />
 
-        <Row label="Type" value={
+        <Row label={t('table.type')} value={
           <span className={`font-bold capitalize ${snapshot.ownership.type === 'owned' ? 'text-ox-bright' : 'text-ox-text'}`}>
-            {snapshot.ownership.type === 'owned' ? 'Owned' : 'Self-service'}
+            {snapshot.ownership.type === 'owned' ? t('mgmt.settings.owned') : t('mgmt.settings.self_service')}
           </span>
         } />
 
         {snapshot.ownership.type === 'owned' && (
           <>
             {snapshot.ownership.ownerJob && (
-              <Row label="Owner job" value={
+              <Row label={t('mgmt.settings.owner_job')} value={
                 <span className="font-bold text-ox-bright capitalize">
                   {snapshot.ownership.ownerJob}
-                  {snapshot.ownership.ownerGrade > 0 ? ` · grade ${snapshot.ownership.ownerGrade}+` : ''}
+                  {snapshot.ownership.ownerGrade > 0 ? ` · ${t('mgmt.grade_plus', snapshot.ownership.ownerGrade)}` : ''}
                 </span>
               } />
             )}
 
             {snapshot.ownership.ownerIdentifier && (
-              <Row label="Owner player" value={
+              <Row label={t('mgmt.settings.owner_player')} value={
                 <span className="font-bold text-ox-bright text-right">
                   {snapshot.ownership.ownerName || snapshot.ownership.ownerIdentifier}
                   {snapshot.ownership.ownerName && (
@@ -72,18 +73,18 @@ export default function Settings() {
           </>
         )}
 
-        <Row label="Categories" value={
+        <Row label={t('mgmt.settings.categories')} value={
           <span className="font-bold text-ox-bright">{snapshot.categories.length}</span>
         } />
 
         <span className="text-[10px] font-medium text-ox-subtle leading-snug pt-1">
-          Manage your catalog from the Vehicles tab and your showroom spawns from the Display Vehicles tab.
+          {t('mgmt.settings.hint')}
         </span>
       </div>
 
       {/* Editable: just the display name */}
       <div className="flex flex-col gap-1.5">
-        <span className="text-[12px] font-bold text-ox-subtle">Dealership name</span>
+        <span className="text-[12px] font-bold text-ox-subtle">{t('mgmt.settings.name_label')}</span>
         <input
           type="text"
           value={name}
@@ -93,18 +94,17 @@ export default function Settings() {
           className="bg-black border border-white/15 rounded-md px-3 py-2 text-[14px] font-bold text-ox-bright outline-none focus:border-white/40"
         />
         <span className="text-[10px] font-medium text-ox-subtle leading-snug">
-          Shown on the map blip and the buy menu header. The change is saved
-          immediately and persists across resource restarts.
+          {t('mgmt.settings.name_hint')}
         </span>
       </div>
 
       <div className="flex items-center gap-3">
         <button type="button" disabled={busy || !dirty || !name.trim()} onClick={onSave}
                 className="ox-btn-blue !text-[14px]">
-          {busy ? 'Saving…' : 'Save'}
+          {busy ? t('common.saving') : t('common.save')}
         </button>
-        {status === 'saved'  && <span className="text-[13px] font-bold text-emerald-300 animate-fade-in">Saved.</span>}
-        {status === 'failed' && <span className="text-[13px] font-bold text-red-300 animate-fade-in">Save failed.</span>}
+        {status === 'saved'  && <span className="text-[13px] font-bold text-emerald-300 animate-fade-in">{t('mgmt.save_ok')}</span>}
+        {status === 'failed' && <span className="text-[13px] font-bold text-red-300 animate-fade-in">{t('mgmt.save_failed')}</span>}
       </div>
     </div>
   );

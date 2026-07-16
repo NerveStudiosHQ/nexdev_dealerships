@@ -7,7 +7,7 @@ local sellOpen = false
 RegisterNetEvent('nex_dealerships:sell:open', function()
     if sellOpen then return end
     sellOpen = true
-    SendNUIMessage({ action = 'setLocales', locales = Locales[Locale] or {} })
+    SendNUIMessage({ action = 'setLocales', locales = (Locale and Locale.ui) or {} })
     SendNUIMessage({ action = 'openSellMenu' })
     SetNuiFocus(true, true)
 end)

@@ -16,6 +16,7 @@ import { useMenu } from '@/store/MenuContext';
 import { fetchNui } from '@/utils/fetchNui';
 import Aurora from '@/components/Aurora';
 import Select from '@/components/Select';
+import { t } from '@/locale';
 import type {
   MgmtDealershipListItem,
   MgmtDealershipSnapshot,
@@ -49,20 +50,20 @@ export function useMgmt(): MgmtCtx {
   return c;
 }
 
-const TABS: Array<{ id: TabId; label: string; key: keyof MgmtTabsConfig; icon: IconType }> = [
-  { id: 'dashboard', label: 'Dashboard',        key: 'Dashboard',        icon: FaChartLine },
-  { id: 'vehicles',  label: 'Vehicles',         key: 'Vehicles',         icon: FaCar },
-  { id: 'employees', label: 'Employees',        key: 'Vehicles',         icon: FaPeopleGroup },   // gated by mgmt access
-  { id: 'stock',     label: 'Stock',            key: 'Vehicles',         icon: FaBoxesStacked },
-  { id: 'restock',   label: 'Restock',          key: 'Vehicles',         icon: FaTruckRampBox },
-  { id: 'display',   label: 'Display',          key: 'DisplayVehicles',  icon: FaImages },
-  { id: 'orders',    label: 'Loans',            key: 'Orders',           icon: FaFileInvoiceDollar }, // financed loans
-  { id: 'sales',     label: 'Sales',            key: 'Sales',            icon: FaReceipt },
-  { id: 'settings',  label: 'Settings',         key: 'Settings',         icon: FaGear },
+const TABS: Array<{ id: TabId; labelKey: string; key: keyof MgmtTabsConfig; icon: IconType }> = [
+  { id: 'dashboard', labelKey: 'mgmt.tabs.dashboard', key: 'Dashboard',        icon: FaChartLine },
+  { id: 'vehicles',  labelKey: 'mgmt.tabs.vehicles',  key: 'Vehicles',         icon: FaCar },
+  { id: 'employees', labelKey: 'mgmt.tabs.employees', key: 'Vehicles',         icon: FaPeopleGroup },   // gated by mgmt access
+  { id: 'stock',     labelKey: 'mgmt.tabs.stock',     key: 'Vehicles',         icon: FaBoxesStacked },
+  { id: 'restock',   labelKey: 'mgmt.tabs.restock',   key: 'Vehicles',         icon: FaTruckRampBox },
+  { id: 'display',   labelKey: 'mgmt.tabs.display',   key: 'DisplayVehicles',  icon: FaImages },
+  { id: 'orders',    labelKey: 'mgmt.tabs.loans',     key: 'Orders',           icon: FaFileInvoiceDollar }, // financed loans
+  { id: 'sales',     labelKey: 'mgmt.tabs.sales',     key: 'Sales',            icon: FaReceipt },
+  { id: 'settings',  labelKey: 'mgmt.tabs.settings',  key: 'Settings',         icon: FaGear },
 ];
 
 export default function ManagementMenu() {
-  const { managementOpen, managementClosing, managementBoot, closeManagement, locales } = useMenu();
+  const { managementOpen, managementClosing, managementBoot, closeManagement } = useMenu();
   const [items, setItems]               = useState<MgmtDealershipListItem[]>([]);
   const [activeKey, setActiveKey]       = useState<string>('');
   const [snapshot, setSnapshot]         = useState<MgmtDealershipSnapshot | null>(null);
@@ -123,7 +124,7 @@ export default function ManagementMenu() {
     }
   };
 
-  const visibleTabs = TABS.filter((t) => managementBoot?.tabs?.[t.key] !== false);
+  const visibleTabs = TABS.filter((tb) => managementBoot?.tabs?.[tb.key] !== false);
 
   const ctxValue: MgmtCtx = { dealershipKey: activeKey, snapshot, reloadSnapshot };
 
@@ -142,7 +143,7 @@ export default function ManagementMenu() {
                 <button
                   type="button"
                   onClick={onBack}
-                  title="Back"
+                  title={t('common.back')}
                   className="shrink-0 mt-0.5 w-9 h-9 rounded-[10px] flex items-center justify-center text-ox-subtle hover:text-ox-bright hover:bg-white/10 border border-white/10 transition-colors"
                 >
                   <FaArrowLeft size={14} />
@@ -153,7 +154,7 @@ export default function ManagementMenu() {
                   <div className="flex items-center gap-2 flex-wrap min-w-0">
                     {items.length === 0 ? (
                       <h1 className="text-[24px] font-bold tracking-tight text-ox-bright">
-                        {locales.mgmt_title || 'Dealership Management'}
+                        {t('mgmt.title')}
                       </h1>
                     ) : items.length === 1 ? (
                       <h1 className="text-[24px] font-bold tracking-tight text-ox-bright truncate">
@@ -165,7 +166,7 @@ export default function ManagementMenu() {
                         value={activeKey}
                         onChange={setActiveKey}
                         className="tracking-tight"
-                        aria-label="Select dealership"
+                        aria-label={t('mgmt.select_dealership')}
                         options={items.map((it) => ({ value: it.key, label: it.name }))}
                       />
                     )}
@@ -178,10 +179,10 @@ export default function ManagementMenu() {
                         <>
                           <span className="inline-flex items-center gap-1.5">
                             <FaUserTie size={11} className="text-ox-bright" />
-                            <span className="text-ox-text">Job:</span>
+                            <span className="text-ox-text">{t('mgmt.job')}</span>
                             <span className="text-ox-bright font-bold capitalize">
                               {snapshot.ownership.ownerJob}
-                              {snapshot.ownership.ownerGrade > 0 ? ` (grade ${snapshot.ownership.ownerGrade}+)` : ''}
+                              {snapshot.ownership.ownerGrade > 0 ? ` (${t('mgmt.grade_plus', snapshot.ownership.ownerGrade)})` : ''}
                             </span>
                           </span>
                           <Bullet />
@@ -191,7 +192,7 @@ export default function ManagementMenu() {
                         <>
                           <span className="inline-flex items-center gap-1.5">
                             <FaUserTie size={11} className="text-emerald-300" />
-                            <span className="text-ox-text">Owner:</span>
+                            <span className="text-ox-text">{t('mgmt.owner')}</span>
                             <span className="text-emerald-300 font-bold">
                               {snapshot.ownership.ownerName || snapshot.ownership.ownerIdentifier}
                             </span>
@@ -202,13 +203,13 @@ export default function ManagementMenu() {
                       <span className="inline-flex items-center gap-1.5">
                         <FaCar size={11} className="text-ox-bright" />
                         <span className="text-ox-bright font-bold">{snapshot.categories.length}</span>
-                        <span>{snapshot.categories.length === 1 ? 'category' : 'categories'}</span>
+                        <span>{snapshot.categories.length === 1 ? t('mgmt.category_one') : t('mgmt.category_many')}</span>
                       </span>
                       <Bullet />
                       <span className="inline-flex items-center gap-1.5">
                         <FaImages size={11} className="text-ox-bright" />
                         <span className="text-ox-bright font-bold">{snapshot.displayVehicles.length}</span>
-                        <span>display</span>
+                        <span>{t('mgmt.display_count')}</span>
                       </span>
                       {snapshot.hiddenModels.length > 0 && (
                         <>
@@ -216,7 +217,7 @@ export default function ManagementMenu() {
                           <span className="inline-flex items-center gap-1.5">
                             <FaEyeSlash size={11} className="text-amber-300" />
                             <span className="text-amber-300 font-bold">{snapshot.hiddenModels.length}</span>
-                            <span>hidden</span>
+                            <span>{t('mgmt.hidden_count')}</span>
                           </span>
                         </>
                       )}
@@ -226,21 +227,21 @@ export default function ManagementMenu() {
               </div>
 
               <button type="button" onClick={closeManagement}
-                      className="ox-btn !px-3 !py-2 !text-[13px] shrink-0">Close</button>
+                      className="ox-btn !px-3 !py-2 !text-[13px] shrink-0">{t('common.close')}</button>
             </header>
 
             {/* Tab strip — single row. Compact padding + the wider panel keep
                 all tabs (incl. Settings) on one line; on a very narrow screen it
                 scrolls horizontally rather than wrapping to a second row. */}
             <div className="flex gap-1 border-b border-white/10 -mx-1 px-1 overflow-x-auto scrollbar-hide">
-              {visibleTabs.map((t) => {
-                const Icon = t.icon;
-                const active = tab === t.id;
+              {visibleTabs.map((tb) => {
+                const Icon = tb.icon;
+                const active = tab === tb.id;
                 return (
                   <button
-                    key={t.id}
+                    key={tb.id}
                     type="button"
-                    onClick={() => setTab(t.id)}
+                    onClick={() => setTab(tb.id)}
                     className={`inline-flex items-center gap-1.5 px-2.5 py-2.5 text-[12.5px] font-bold border-b-2 transition-colors whitespace-nowrap rounded-t-md ${
                       active
                         ? 'border-ox-bright text-ox-bright bg-white/[0.06]'
@@ -248,7 +249,7 @@ export default function ManagementMenu() {
                     }`}
                   >
                     <Icon size={13} className={active ? 'text-ox-bright' : 'text-ox-subtle'} />
-                    {t.label}
+                    {t(tb.labelKey)}
                   </button>
                 );
               })}
@@ -259,7 +260,7 @@ export default function ManagementMenu() {
             <div className="flex-1 min-h-0 overflow-y-auto pr-1 -mr-1">
               {items.length === 0 && (
                 <div className="text-[15px] text-ox-subtle font-medium animate-fade-in">
-                  {locales.mgmt_no_access || 'You are not authorised to manage any dealership.'}
+                  {t('mgmt.no_access')}
                 </div>
               )}
 

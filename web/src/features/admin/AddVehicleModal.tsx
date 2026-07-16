@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { fetchNui } from '@/utils/fetchNui';
 import { overlayFade, dialogPop } from '@/utils/motion';
 import Select from '@/components/Select';
+import { t } from '@/locale';
 import type { AdminVehicleRow } from '@/types';
 
 interface Props {
@@ -69,7 +70,7 @@ export default function AddVehicleModal({ categories, dealerships, lotCategories
 
   const onSave = async () => {
     setErr('');
-    if (!r.model.trim()) { setErr('Spawn code is required.'); return; }
+    if (!r.model.trim()) { setErr(t('admin.spawn_required')); return; }
     setBusy(true);
     // "selected matches every eligible lot" → no restriction, omit the field
     // (server treats absent as "sell everywhere"). Otherwise send an explicit
@@ -89,32 +90,32 @@ export default function AddVehicleModal({ categories, dealerships, lotCategories
     }
     const ok = await fetchNui<boolean>('admin:save', payload);
     setBusy(false);
-    if (ok) await onSaved(); else setErr('Save failed.');
+    if (ok) await onSaved(); else setErr(t('mgmt.save_failed'));
   };
 
   return (
-    <Modal onClose={onClose} title="Add vehicle" wide>
+    <Modal onClose={onClose} title={t('admin.add_title')} wide>
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Spawn code">
+        <Field label={t('admin.spawn_code')}>
           <Text value={r.model}
                 onChange={(v) => setR({ ...r, model: v.toLowerCase().replace(/\s/g, '') })}
                 placeholder="adder" mono />
         </Field>
-        <Field label="Display name">
+        <Field label={t('admin.display_name')}>
           <Text value={r.name} onChange={(v) => setR({ ...r, name: v })} placeholder="Adder" />
         </Field>
-        <Field label="Brand">
+        <Field label={t('table.brand')}>
           <Text value={r.brand} onChange={(v) => setR({ ...r, brand: v })} placeholder="Truffade" />
         </Field>
-        <Field label="Category">
+        <Field label={t('table.category')}>
           <Select
             size="md" capitalize className="w-full"
             value={r.category} onChange={onCategoryChange}
-            aria-label="Category"
+            aria-label={t('table.category')}
             options={categories.map((c) => ({ value: c, label: c }))}
           />
         </Field>
-        <Field label="Price ($)">
+        <Field label={t('admin.price_label')}>
           <Number value={r.price} onChange={(v) => setR({ ...r, price: v })} />
         </Field>
         <BuildField value={r.minBuildOverride ?? 0}
@@ -122,11 +123,11 @@ export default function AddVehicleModal({ categories, dealerships, lotCategories
                     knownBuilds={knownBuilds} serverBuild={serverBuild} />
       </div>
 
-      <Field label="Sold at"
-             hint="Toggle off any lots that shouldn't sell this vehicle. Greyed-out chips don't carry this category.">
+      <Field label={t('admin.sold_at')}
+             hint={t('admin.sold_at_hint')}>
         <div className="flex flex-wrap gap-1.5">
           {dealerships.length === 0 && (
-            <span className="text-[12px] text-ox-subtle">No dealerships configured.</span>
+            <span className="text-[12px] text-ox-subtle">{t('admin.no_dealerships')}</span>
           )}
           {dealerships.map((k) => {
             const isEligible = eligible.includes(k);
@@ -144,11 +145,11 @@ export default function AddVehicleModal({ categories, dealerships, lotCategories
       <div className="flex justify-end gap-2 pt-1">
         <button type="button" onClick={onClose}
                 className="ox-btn">
-          Cancel
+          {t('common.cancel')}
         </button>
         <button type="button" disabled={busy} onClick={onSave}
                 className="ox-btn-blue">
-          {busy ? 'Saving…' : 'Save'}
+          {busy ? t('common.saving') : t('common.save')}
         </button>
       </div>
     </Modal>
@@ -162,7 +163,7 @@ function ChipTri({ label, active, disabled, onClick }:
   { label: string; active: boolean; disabled: boolean; onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} disabled={disabled}
-            title={disabled ? "This lot's Categories don't include this vehicle's category." : undefined}
+            title={disabled ? t('admin.chip_disabled_title') : undefined}
             className={`px-2.5 py-1 rounded-md text-[11px] font-bold border transition-colors ${
               disabled
                 ? 'bg-transparent text-ox-subtle/40 border-white/5 cursor-not-allowed line-through'
@@ -200,7 +201,7 @@ export function Modal({ onClose, title, children, wide }:
         {/* Sticky header so the title stays visible while the body scrolls. */}
         <div className="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-white/10">
           <span className="text-[15px] font-bold text-ox-bright tracking-tight truncate">{title}</span>
-          <button type="button" onClick={onClose} aria-label="Close"
+          <button type="button" onClick={onClose} aria-label={t('common.close')}
                   className="w-7 h-7 rounded-md flex items-center justify-center text-ox-subtle hover:text-ox-bright hover:bg-white/10 transition-colors text-[18px] font-bold leading-none">
             ×
           </button>
@@ -253,27 +254,27 @@ export function BuildField({ value, onChange, knownBuilds, serverBuild, autoBuil
   const unsupported = effective > 0 && serverBuild > 0 && serverBuild < effective;
   const isCustom    = value > 0 && !knownBuilds.some((b) => b.build === value);
   return (
-    <Field label="Minimum game build"
+    <Field label={t('build.min_label')}
            hint={
              value > 0
-               ? 'Forced override. Set to “Auto” to fall back to the built-in DLC list.'
+               ? t('build.hint_override')
                : autoBuild && autoBuild > 0
-                 ? `Auto — the built-in list marks this as b${autoBuild}.`
-                 : 'Auto — most vehicles need no override (base game / addon = always available).'
+                 ? t('build.hint_auto_known', autoBuild)
+                 : t('build.hint_auto')
            }>
       <Select<number>
         size="md" className="w-full"
         value={value} onChange={onChange}
-        aria-label="Minimum game build"
+        aria-label={t('build.min_label')}
         options={[
-          { value: 0, label: 'Auto (built-in list)' },
-          ...(isCustom ? [{ value, label: `b${value} (custom)` }] : []),
+          { value: 0, label: t('build.auto_option') },
+          ...(isCustom ? [{ value, label: t('build.custom_option', value) }] : []),
           ...knownBuilds.map((b) => ({ value: b.build, label: `b${b.build} — ${b.label}` })),
         ]}
       />
       {unsupported && (
         <span className="text-[10px] font-bold text-amber-300 leading-snug">
-          ⚠ This server runs b{serverBuild}; this vehicle won’t spawn until sv_enforceGameBuild is raised.
+          {t('build.warn_server', serverBuild)}
         </span>
       )}
     </Field>

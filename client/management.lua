@@ -65,7 +65,7 @@ RegisterNetEvent('qbx_core:client:playerLoaded', function() TriggerServerEvent('
 local function openManagement(payload)
     if managementMenuOpen then return end
     managementMenuOpen = true
-    SendNUIMessage({ action = 'setLocales', locales = Locales[Locale] or {} })
+    SendNUIMessage({ action = 'setLocales', locales = (Locale and Locale.ui) or {} })
     SendNUIMessage({ action = 'openManagement', payload = payload })
     SetNuiFocus(true, true)
 end

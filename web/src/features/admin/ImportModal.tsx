@@ -3,15 +3,16 @@ import { fetchNui } from '@/utils/fetchNui';
 import type { AdminImportPreview } from '@/types';
 import { Modal, Field } from './AddVehicleModal';
 import Select from '@/components/Select';
+import { t } from '@/locale';
 
 type Source = 'auto' | 'qb' | 'qbox' | 'esx';
 type Mode   = 'append' | 'overwrite';
 
-const SOURCES: Array<{ value: Source; label: string }> = [
-  { value: 'auto', label: 'Auto-detect from active framework' },
-  { value: 'qb',   label: 'QBCore — qb-core/shared/vehicles.lua' },
-  { value: 'qbox', label: 'Qbox — qbx_core/shared/vehicles.lua' },
-  { value: 'esx',  label: 'ESX — vehicles MySQL table' },
+const SOURCES: Array<{ value: Source; labelKey: string }> = [
+  { value: 'auto', labelKey: 'admin.import_src_auto' },
+  { value: 'qb',   labelKey: 'admin.import_src_qb' },
+  { value: 'qbox', labelKey: 'admin.import_src_qbox' },
+  { value: 'esx',  labelKey: 'admin.import_src_esx' },
 ];
 
 interface Props {
@@ -51,24 +52,24 @@ export default function ImportModal({ framework, onClose, onImported }: Props) {
     : null;
 
   return (
-    <Modal onClose={onClose} title="Import vehicles" wide>
-      <Field label="Import from">
+    <Modal onClose={onClose} title={t('admin.import_title')} wide>
+      <Field label={t('admin.import_from')}>
         <Select<Source>
           size="md" className="w-full"
           value={source} onChange={setSource}
-          aria-label="Import from"
+          aria-label={t('admin.import_from')}
           options={SOURCES.map((s) => ({
             value: s.value,
-            label: s.value === 'auto' && framework ? `${s.label} (current: ${framework})` : s.label,
+            label: s.value === 'auto' && framework ? t('admin.import_current', t(s.labelKey), framework) : t(s.labelKey),
           }))}
         />
       </Field>
 
-      <Field label="Import behaviour">
+      <Field label={t('admin.import_behaviour')}>
         <div className="flex flex-col gap-2">
-          <Radio label="Append — only add models that aren't already in the catalog"
+          <Radio label={t('admin.import_append')}
                  checked={mode === 'append'} onChange={() => setMode('append')} />
-          <Radio label="Overwrite — replace every existing entry with the imported one"
+          <Radio label={t('admin.import_overwrite')}
                  checked={mode === 'overwrite'} onChange={() => setMode('overwrite')} />
         </div>
       </Field>
@@ -76,45 +77,45 @@ export default function ImportModal({ framework, onClose, onImported }: Props) {
       {/* Preview summary */}
       {preview && !preview.available && (
         <div className="flex flex-col gap-1.5 text-[12px] font-semibold text-red-300 bg-red-500/10 border border-red-400/30 rounded-md px-3 py-2">
-          <span className="font-bold">Source unavailable</span>
+          <span className="font-bold">{t('admin.import_unavailable_title')}</span>
           {preview.reason && (
             <span className="font-normal text-red-200/90">
               <code className="text-ox-text font-mono">{preview.reason}</code>
             </span>
           )}
           <span className="font-normal text-red-200/70 leading-snug">
-            Make sure the resource is started and the vehicle catalog file (or the <code className="text-ox-text">vehicles</code> MySQL table) is reachable. Server console has more detail.
+            {t('admin.import_unavailable_hint')}
           </span>
         </div>
       )}
       {preview?.available && (
         <div className="grid grid-cols-3 gap-2">
-          <Stat label="Total" value={preview.total ?? 0} />
-          <Stat label="New" value={preview.newCount ?? 0} accent />
-          <Stat label="Existing" value={preview.existing ?? 0} />
+          <Stat label={t('admin.import_total')} value={preview.total ?? 0} />
+          <Stat label={t('admin.import_new')} value={preview.newCount ?? 0} accent />
+          <Stat label={t('admin.import_existing')} value={preview.existing ?? 0} />
         </div>
       )}
 
       {result !== null && (
         <span className={`text-[12px] font-bold ${result > 0 ? 'text-emerald-300' : 'text-ox-subtle'}`}>
           {result > 0
-            ? `${mode === 'overwrite' ? 'Updated/added' : 'Imported'} ${result} vehicles.`
-            : 'Nothing to import.'}
+            ? (mode === 'overwrite' ? t('admin.import_updated', result) : t('admin.import_done', result))
+            : t('admin.import_none')}
         </span>
       )}
 
       <div className="flex justify-end gap-2 pt-1">
         <button type="button" onClick={onClose}
                 className="ox-btn">
-          Cancel
+          {t('common.cancel')}
         </button>
         <button type="button" disabled={busy} onClick={onApply}
                 className="ox-btn-blue">
           {busy
-            ? 'Importing…'
+            ? t('admin.importing')
             : (willProcess && willProcess > 0)
-                ? `Import (${willProcess})`
-                : 'Import'}
+                ? t('admin.import_n', willProcess)
+                : t('admin.import')}
         </button>
       </div>
     </Modal>

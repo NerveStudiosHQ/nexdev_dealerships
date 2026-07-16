@@ -571,8 +571,8 @@ local function payOwnerShare(ownerIdentifier, share, reason)
         if player and ServerBridge.AddMoney(player, 'bank', share, reason) == true then
             pcall(function()
                 Bridge.NotifyServer(onlineSrc,
-                    (_L and _L('success')) or 'Success',
-                    ('Dealership owner share: $%s'):format(share), 'success')
+                    (L and L('notify.success')) or 'Success',
+                    (L and L('notify.owner_share', share)) or ('Dealership owner share: $%s'):format(share), 'success')
             end)
             return true
         end

@@ -8,16 +8,17 @@ import { motion } from 'framer-motion';
 import { useMenu } from '@/store/MenuContext';
 import { useCountUp } from '@/utils/motion';
 import { domainFor, nounFor } from '@/utils/vehicleType';
+import { t } from '@/locale';
 
 const overallScore = (s: { speed: number; acceleration: number; handling: number; braking: number; traction: number }) =>
   Math.round((s.speed + s.acceleration + s.handling + s.braking + s.traction) / 5);
 
 const ratingFor = (n: number) => {
-  if (n >= 85) return 'Exceptional';
-  if (n >= 70) return 'Excellent';
-  if (n >= 55) return 'Good';
-  if (n >= 40) return 'Average';
-  return 'Basic';
+  if (n >= 85) return t('rating.exceptional');
+  if (n >= 70) return t('rating.excellent');
+  if (n >= 55) return t('rating.good');
+  if (n >= 40) return t('rating.average');
+  return t('rating.basic');
 };
 
 const capFirst = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '');
@@ -41,7 +42,7 @@ export default function VehicleSummary() {
     return (
       <div className="flex items-center justify-center min-h-[80px]">
         <span className="text-[13px] font-semibold text-ox-text tracking-normal">
-          Select a {placeholderNoun} to view details
+          {t('summary.select_prompt', placeholderNoun)}
         </span>
       </div>
     );
@@ -64,7 +65,7 @@ export default function VehicleSummary() {
       <span className="text-[11px] font-mono font-medium text-ox-text tracking-normal">
         {capFirst(activeVehicle.category)}
         <span className="text-ox-subtle"> · </span>
-        Rating <span className="text-ox-bright font-bold tabular-nums">{animatedScore}</span>
+        {t('rating.label')} <span className="text-ox-bright font-bold tabular-nums">{animatedScore}</span>
         <span className="text-ox-subtle"> · {ratingFor(score)}</span>
       </span>
     </motion.div>

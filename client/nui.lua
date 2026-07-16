@@ -11,9 +11,7 @@ end
 
 RegisterNUICallback('loaded', function(_, cb)
     -- App's onMount hook hits this once the UI is ready.
-    if Locales and Locales[Locale] then
-        SendNUIMessage({ action = 'setLocales', locales = Locales[Locale] })
-    end
+    SendNUIMessage({ action = 'setLocales', locales = (Locale and Locale.ui) or {} })
     -- Push the configured accent so the whole UI recolors from one value. The
     -- CSS variable is global, so setting it here covers every menu/dialog.
     SendNUIMessage({
@@ -94,8 +92,8 @@ RegisterNUICallback('testDrive', function(_, cb)
     local entry = Vehicles and Vehicles[model]
     if entry and entry.supported == false
        and gb.Enabled ~= false and gb.BlockTestDrive ~= false then
-        NexNotify.Send(_L('info') or 'Info',
-            ('This vehicle needs game build %d.'):format(entry.minBuild or 0), 'inform')
+        NexNotify.Send(L('notify.info'),
+            L('notify.needs_build_client', entry.minBuild or 0), 'inform')
         return reply(cb, false)
     end
 

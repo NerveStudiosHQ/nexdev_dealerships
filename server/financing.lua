@@ -239,7 +239,7 @@ function NexFinance.CreateLoan(opts)
 
     -- Down payment funds check
     if ServerBridge.GetMoney(player, account) < plan.downPayment then
-        Bridge.NotifyServer(src, _L('error'), _L('not_enough_money'), 'error')
+        Bridge.NotifyServer(src, L('notify.error'), L('notify.not_enough_money'), 'error')
         return false, 'broke'
     end
 
@@ -310,8 +310,8 @@ function NexFinance.CreateLoan(opts)
         end)
     end
 
-    Bridge.NotifyServer(src, _L('success'),
-        ('Financed %s for $%s + $%s/installment'):format(
+    Bridge.NotifyServer(src, L('notify.success'),
+        L('finance.created',
             vehicle.name or vehicle.model, plan.downPayment, plan.paymentAmount), 'success')
 
     TriggerClientEvent('nex_dealerships:spawnPurchased', src, vehicle.model, plate, dealershipKey, opts.rgb)
@@ -380,16 +380,16 @@ local function payInstallment(src, loanId, account)
 
     local amount = math.min(loan.payment_amount, loan.remaining)
     if ServerBridge.GetMoney(player, account) < amount then
-        Bridge.NotifyServer(src, _L('error'), _L('not_enough_money'), 'error')
+        Bridge.NotifyServer(src, L('notify.error'), L('notify.not_enough_money'), 'error')
         return false
     end
     if not ServerBridge.RemoveMoney(player, account, amount, 'finance-installment') then
         return false
     end
     local _, paidOff = applyPayment(loan, amount, 'manual', account)
-    Bridge.NotifyServer(src, _L('success'), _L('finance_payment_made'):format(amount), 'success')
+    Bridge.NotifyServer(src, L('notify.success'), L('finance.payment_made', amount), 'success')
     if paidOff then
-        Bridge.NotifyServer(src, _L('success'), _L('finance_paid_off'), 'success')
+        Bridge.NotifyServer(src, L('notify.success'), L('finance.paid_off'), 'success')
     end
     return true
 end
@@ -407,14 +407,14 @@ local function payInFull(src, loanId, account)
     local amount = loan.remaining
     if amount <= 0 then return true end
     if ServerBridge.GetMoney(player, account) < amount then
-        Bridge.NotifyServer(src, _L('error'), _L('not_enough_money'), 'error')
+        Bridge.NotifyServer(src, L('notify.error'), L('notify.not_enough_money'), 'error')
         return false
     end
     if not ServerBridge.RemoveMoney(player, account, amount, 'finance-payoff') then
         return false
     end
     applyPayment(loan, amount, 'payoff', account)
-    Bridge.NotifyServer(src, _L('success'), _L('finance_paid_off'), 'success')
+    Bridge.NotifyServer(src, L('notify.success'), L('finance.paid_off'), 'success')
     return true
 end
 
@@ -474,7 +474,7 @@ local function processOverdue(loan)
         -- Notify the player if they're online
         local src = NexFinance.OnlineSourceFor(loan.identifier)
         if src and fc().NotifyOnInsufficient then
-            Bridge.NotifyServer(src, _L('info'), _L('finance_late_fee'):format(fee), 'warning')
+            Bridge.NotifyServer(src, L('notify.info'), L('finance.late_fee', fee), 'warning')
         end
         return
     end
@@ -497,8 +497,8 @@ local function processOverdue(loan)
             end)
             local src = NexFinance.OnlineSourceFor(loan.identifier)
             if src then
-                Bridge.NotifyServer(src, _L('error'),
-                    _L('finance_repossessed'):format(loan.vehicle_name or loan.vehicle_model), 'error')
+                Bridge.NotifyServer(src, L('notify.error'),
+                    L('finance.repossessed', loan.vehicle_name or loan.vehicle_model), 'error')
             end
         end
     end
@@ -551,14 +551,14 @@ local function tick()
                 and ServerBridge.RemoveMoney(player, account, amount, 'finance-auto') then
                 local _, paidOff = applyPayment(loan, amount, 'scheduled', account)
                 if fc().NotifyOnSuccess then
-                    Bridge.NotifyServer(src, _L('info'), _L('finance_payment_made'):format(amount), 'inform')
+                    Bridge.NotifyServer(src, L('notify.info'), L('finance.payment_made', amount), 'inform')
                 end
                 if paidOff then
-                    Bridge.NotifyServer(src, _L('success'), _L('finance_paid_off'), 'success')
+                    Bridge.NotifyServer(src, L('notify.success'), L('finance.paid_off'), 'success')
                 end
             else
                 if fc().NotifyOnInsufficient and src then
-                    Bridge.NotifyServer(src, _L('error'), _L('finance_payment_failed'), 'error')
+                    Bridge.NotifyServer(src, L('notify.error'), L('finance.payment_failed'), 'error')
                 end
                 processOverdue(loan)
             end
@@ -609,10 +609,10 @@ end)
 
 -- /financemenu — uses Config.Financing.Command if set
 lib.addCommand((fc() and fc().Command) or 'financemenu', {
-    help = 'Open your vehicle financing menu',
+    help = L('command.finance_help'),
 }, function(source)
     if not isEnabled() then
-        Bridge.NotifyServer(source, _L('info'), _L('finance_disabled'), 'inform')
+        Bridge.NotifyServer(source, L('notify.info'), L('finance.disabled'), 'inform')
         return
     end
     TriggerClientEvent('nex_dealerships:finance:open', source)
@@ -633,12 +633,9 @@ lib.callback.register('nex_dealerships:financeConfig', function(_)
         defaultPayMethod   = fc().DefaultPayMethod or 'bank',
         intervalLabel      = (function()
             local i = fc().Interval or { Unit = 'real_minutes', Value = 60 }
-            return ('Every %s %s'):format(i.Value, ({
-                real_minutes = 'minutes',
-                real_hours = 'hours',
-                real_days = 'days',
-                ingame_days = 'in-game days',
-            })[i.Unit] or i.Unit)
+            local units = L('finance.units')
+            local unit = (type(units) == 'table' and units[i.Unit]) or i.Unit
+            return L('finance.interval_every', i.Value, unit)
         end)(),
     }
 end)

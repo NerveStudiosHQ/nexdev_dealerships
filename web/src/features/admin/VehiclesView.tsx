@@ -15,6 +15,7 @@ import VehicleTable from './VehicleTable';
 import AddVehicleModal from './AddVehicleModal';
 import ImportModal from './ImportModal';
 import EditVehicleModal from './EditVehicleModal';
+import { t } from '@/locale';
 
 interface AdminCtxValue {
   data: AdminListResponse | null;
@@ -33,7 +34,7 @@ interface Props {
 }
 
 export default function VehiclesView({ onBack }: Props) {
-  const { closeAdmin, locales } = useMenu();
+  const { closeAdmin } = useMenu();
   const [data, setData] = useState<AdminListResponse | null>(null);
 
   const [q, setQ]               = useState('');
@@ -101,12 +102,12 @@ export default function VehiclesView({ onBack }: Props) {
         <header className="flex items-center justify-between gap-4">
           <button type="button" onClick={onBack}
                   className="flex items-center gap-1.5 text-[13px] font-bold text-ox-subtle hover:text-ox-bright transition-colors">
-            <FaArrowLeft size={12} /> Back
+            <FaArrowLeft size={12} /> {t('common.back')}
           </button>
           <h1 className="text-[20px] font-bold text-ox-bright">
-            {locales.admin_title || 'Vehicles Admin'}
+            {t('admin.title')}
           </h1>
-          <button type="button" onClick={closeAdmin} aria-label="Close"
+          <button type="button" onClick={closeAdmin} aria-label={t('common.close')}
                   className="text-ox-subtle hover:text-ox-bright transition-colors leading-none">
             <FaXmark size={20} />
           </button>
@@ -116,16 +117,16 @@ export default function VehiclesView({ onBack }: Props) {
           <div className="relative flex-1 min-w-[260px]">
             <FaMagnifyingGlass size={12}
               className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-ox-subtle" />
-            <input type="text" placeholder="Search"
+            <input type="text" placeholder={t('common.search_ph')}
                    value={q} onChange={(e) => setQ(e.target.value)}
                    className="w-full bg-black border border-white/15 rounded-md pl-9 pr-[68px] py-2 text-[13px] font-semibold text-ox-bright placeholder:text-ox-subtle outline-none focus:border-white/40" />
             {q && (
-              <button type="button" onClick={() => setQ('')} aria-label="Clear search"
+              <button type="button" onClick={() => setQ('')} aria-label={t('common.clear_search')}
                       className="absolute right-9 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full flex items-center justify-center text-ox-subtle hover:text-ox-bright hover:bg-white/10 transition-colors">
                 <FaXmark size={10} />
               </button>
             )}
-            <button type="button" onClick={() => setFilterOpen((o) => !o)} aria-label="Filters"
+            <button type="button" onClick={() => setFilterOpen((o) => !o)} aria-label={t('filter.title')}
                     className={`absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-md flex items-center justify-center transition-colors ${
                       filterOpen || originFilter !== 'all' || sortBy !== 'category'
                         ? 'text-ox-bright bg-white/10'
@@ -136,15 +137,15 @@ export default function VehiclesView({ onBack }: Props) {
             {filterOpen && (
               <div className="absolute right-0 top-[calc(100%+6px)] z-20 ox-panel p-3 flex flex-col gap-3 w-[260px] animate-fade-in">
                 <div className="flex items-center justify-between">
-                  <span className="text-[12px] font-bold text-ox-bright">Filters</span>
+                  <span className="text-[12px] font-bold text-ox-bright">{t('filter.title')}</span>
                   <button type="button"
                           onClick={() => { setOriginFilter('all'); setSortBy('category'); }}
                           className="text-[11px] font-bold text-ox-subtle hover:text-ox-bright transition-colors">
-                    Reset
+                    {t('common.reset')}
                   </button>
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <span className="text-[10px] font-bold text-ox-subtle">Origin</span>
+                  <span className="text-[10px] font-bold text-ox-subtle">{t('filter.origin')}</span>
                   <div className="flex gap-1.5">
                     {(['all', 'static', 'override'] as const).map((o) => (
                       <button key={o} type="button" onClick={() => setOriginFilter(o)}
@@ -153,44 +154,44 @@ export default function VehiclesView({ onBack }: Props) {
                                   ? 'bg-ox-bright text-ox-bg border-white'
                                   : 'bg-transparent text-ox-text border-white/15 hover:border-white/40'
                               }`}>
-                        {o === 'override' ? 'Edited' : o}
+                        {o === 'override' ? t('filter.edited') : o === 'static' ? t('filter.static') : t('filter.all')}
                       </button>
                     ))}
                   </div>
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <span className="text-[10px] font-bold text-ox-subtle">Sort by</span>
+                  <span className="text-[10px] font-bold text-ox-subtle">{t('filter.sort_by')}</span>
                   <Select<typeof sortBy>
                     size="sm" className="w-full" value={sortBy} onChange={setSortBy}
-                    aria-label="Sort by"
+                    aria-label={t('filter.sort_by')}
                     options={[
-                      { value: 'category', label: 'Category' },
-                      { value: 'name', label: 'Name (A → Z)' },
-                      { value: 'price-asc', label: 'Price (low → high)' },
-                      { value: 'price-desc', label: 'Price (high → low)' },
+                      { value: 'category', label: t('filter.sort_category') },
+                      { value: 'name', label: t('filter.sort_name') },
+                      { value: 'price-asc', label: t('filter.sort_price_asc') },
+                      { value: 'price-desc', label: t('filter.sort_price_desc') },
                     ]}
                   />
                 </div>
                 <button type="button" onClick={() => setFilterOpen(false)}
                         className="ox-btn-blue !px-3 !py-1.5 !text-[12px]">
-                  Done
+                  {t('common.done')}
                 </button>
               </div>
             )}
           </div>
           <Select
             size="md" capitalize value={category} onChange={setCategory}
-            aria-label="Filter by category"
-            options={[{ value: 'all', label: 'All Categories' },
+            aria-label={t('filter.by_category')}
+            options={[{ value: 'all', label: t('filter.all_categories') },
                       ...cats.map((c) => ({ value: c, label: c }))]}
           />
           <button type="button" onClick={() => setImportOpen(true)}
                   className="px-3 py-2 rounded-md text-[13px] font-bold border border-amber-400/60 text-amber-300 hover:bg-amber-400/10 transition-colors whitespace-nowrap">
-            Import vehicles
+            {t('admin.import_btn')}
           </button>
           <button type="button" onClick={() => setAddOpen(true)}
                   className="ox-btn-blue">
-            + Add
+            {t('admin.add_btn')}
           </button>
         </div>
 
@@ -201,15 +202,15 @@ export default function VehiclesView({ onBack }: Props) {
         <footer className="flex items-center justify-between gap-3 pt-1 border-t border-white/10 mt-1">
           <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)}
                   className="px-3 py-1.5 rounded-md text-[12px] font-bold border border-white/15 text-ox-text disabled:opacity-30 hover:border-white/40 transition-colors">
-            ← Previous
+            ← {t('common.previous')}
           </button>
           <div className="flex items-center gap-3 text-[12px] text-ox-subtle font-semibold">
-            <span>Page <span className="text-ox-bright font-bold">{page}</span> of <span className="text-ox-bright font-bold">{totalPages}</span></span>
+            <span>{t('common.page_of', page, totalPages)}</span>
             <span className="flex items-center gap-1">
-              Show
+              {t('common.show')}
               <Select<number>
                 size="xs" value={pageSize} onChange={setPageSize}
-                aria-label="Rows per page"
+                aria-label={t('common.rows_per_page')}
                 options={[
                   { value: 10, label: '10' },
                   { value: 25, label: '25' },
@@ -218,11 +219,11 @@ export default function VehiclesView({ onBack }: Props) {
                 ]}
               />
             </span>
-            <span>{filtered.length} vehicle{filtered.length === 1 ? '' : 's'}</span>
+            <span>{filtered.length} {filtered.length === 1 ? t('common.vehicle_one') : t('common.vehicle_many')}</span>
           </div>
           <button type="button" disabled={page >= totalPages} onClick={() => setPage(page + 1)}
                   className="px-3 py-1.5 rounded-md text-[12px] font-bold border border-white/15 text-ox-text disabled:opacity-30 hover:border-white/40 transition-colors">
-            Next →
+            {t('common.next')} →
           </button>
         </footer>
       </div>

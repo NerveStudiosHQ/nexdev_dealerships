@@ -3,7 +3,7 @@
  * noun (vehicle / car / boat / aircraft / bike) and pick the right verb for
  * the test-drive button.
  */
-import type { Locales } from '@/types';
+import { t } from '@/locale';
 
 export type VehicleDomain = 'car' | 'bike' | 'boat' | 'air' | 'generic';
 
@@ -42,34 +42,21 @@ export function domainFor(category?: string | null): VehicleDomain {
 
 // Singular noun used in headlines / placeholder text
 export function nounFor(domain: VehicleDomain): string {
-  return ({
-    car:     'Vehicle',
-    bike:    'Bike',
-    boat:    'Boat',
-    air:     'Aircraft',
-    generic: 'Vehicle',
-  } as const)[domain];
+  return t(`noun.${domain}`);
 }
 
 // Plural for headers ("3 BOATS AVAILABLE")
 export function pluralFor(domain: VehicleDomain): string {
-  return ({
-    car:     'Vehicles',
-    bike:    'Bikes',
-    boat:    'Boats',
-    air:     'Aircraft',
-    generic: 'Vehicles',
-  } as const)[domain];
+  return t(`noun_plural.${domain}`);
 }
 
 // Pick the right test-drive verb. Falls through to the generic "Test Drive"
 // locale string when the category-specific one isn't translated.
-export function testDriveLabel(domain: VehicleDomain, locales: Locales): string {
-  const generic = locales.test_drive || 'Test Drive';
+export function testDriveLabel(domain: VehicleDomain): string {
   switch (domain) {
-    case 'air':  return locales.test_drive_air   || 'Test Flight';
-    case 'boat': return locales.test_drive_water || 'Take it Out';
-    case 'bike': return locales.test_drive_bike  || 'Test Ride';
-    default:     return generic;
+    case 'air':  return t('buttons.test_drive_air');
+    case 'boat': return t('buttons.test_drive_water');
+    case 'bike': return t('buttons.test_drive_bike');
+    default:     return t('buttons.test_drive');
   }
 }

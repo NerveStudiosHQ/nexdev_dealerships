@@ -3,6 +3,7 @@ import { FaPencil, FaTrash } from 'react-icons/fa6';
 import { fetchNui } from '@/utils/fetchNui';
 import { useAdmin } from './VehiclesView';
 import ConfirmDialog from '@/components/ConfirmDialog';
+import { t } from '@/locale';
 import type { AdminVehicleRow } from '@/types';
 
 const setEqual = (a: string[], b: string[]) => {
@@ -75,13 +76,13 @@ export default function VehicleTable({ rows, onEdit }: Props) {
       open={pendingDelete !== null}
       destructive
       busy={busy}
-      title={`Delete ${pendingDelete?.name || pendingDelete?.model || 'vehicle'}?`}
+      title={t('admin.delete_title', pendingDelete?.name || pendingDelete?.model || t('common.vehicle_lc'))}
       message={
         pendingDelete?.origin === 'static'
-          ? `This will tombstone "${pendingDelete?.model}" so it stays gone after a restart, even though it exists in shared/vehicles.lua. You can re-add it via the Add button later.`
-          : `This will remove "${pendingDelete?.model}" from the catalog. You can re-add it via the Add button later.`
+          ? t('admin.delete_static_msg', pendingDelete?.model ?? '')
+          : t('admin.delete_override_msg', pendingDelete?.model ?? '')
       }
-      confirmLabel="Delete"
+      confirmLabel={t('common.delete')}
       onCancel={() => setPendingDelete(null)}
       onConfirm={confirmDelete}
     />
@@ -99,12 +100,12 @@ export default function VehicleTable({ rows, onEdit }: Props) {
 
       <thead>
         <tr className="border-b border-dashed border-white/10 text-[10px] font-bold uppercase tracking-[0.08em] text-ox-subtle/80">
-          <th className="text-left  px-3 py-2">Vehicle</th>
-          <th className="text-left  px-3 py-2">Spawn code</th>
-          <th className="text-left  px-3 py-2">Sold at <span className="font-normal normal-case tracking-normal text-ox-subtle/60">(click to toggle)</span></th>
-          <th className="text-left  px-3 py-2">Category</th>
-          <th className="text-left  px-3 py-2">Build</th>
-          <th className="text-right px-3 py-2">Price</th>
+          <th className="text-left  px-3 py-2">{t('table.vehicle')}</th>
+          <th className="text-left  px-3 py-2">{t('table.spawn_code')}</th>
+          <th className="text-left  px-3 py-2">{t('admin.sold_at')} <span className="font-normal normal-case tracking-normal text-ox-subtle/60">{t('admin.click_toggle')}</span></th>
+          <th className="text-left  px-3 py-2">{t('table.category')}</th>
+          <th className="text-left  px-3 py-2">{t('table.build')}</th>
+          <th className="text-right px-3 py-2">{t('table.price')}</th>
           <th />
           <th />
         </tr>
@@ -114,7 +115,7 @@ export default function VehicleTable({ rows, onEdit }: Props) {
         {rows.length === 0 && (
           <tr>
             <td colSpan={8} className="text-[13px] text-ox-subtle font-medium px-3 py-6 text-center">
-              No vehicles match your filter.
+              {t('admin.no_match')}
             </td>
           </tr>
         )}
@@ -132,7 +133,7 @@ export default function VehicleTable({ rows, onEdit }: Props) {
             </td>
             <td className="px-3 py-2.5 text-[12px]">
               {(!r.eligible || r.eligible.length === 0) ? (
-                <span className="text-ox-subtle/40">no eligible lots</span>
+                <span className="text-ox-subtle/40">{t('admin.no_eligible')}</span>
               ) : (
                 <div className="flex flex-wrap gap-1">
                   {r.eligible.map((k) => {
@@ -143,7 +144,7 @@ export default function VehicleTable({ rows, onEdit }: Props) {
                               type="button"
                               disabled={isToggling}
                               onClick={() => onToggleLot(r, k)}
-                              title={active ? `Click to remove ${k}` : `Click to add ${k}`}
+                              title={active ? t('admin.chip_remove', k) : t('admin.chip_add', k)}
                               className={`px-2 py-0.5 rounded-md text-[10px] font-bold border transition-colors whitespace-nowrap ${
                                 active
                                   ? 'bg-ox-bright text-ox-bg border-white'
@@ -164,12 +165,12 @@ export default function VehicleTable({ rows, onEdit }: Props) {
                 <span className="text-ox-subtle/40">—</span>
               ) : r.supported === false ? (
                 <span className="text-amber-300 font-bold"
-                      title={`Needs build ${r.minBuild}; this server can't run it`}>
+                      title={t('build.cant_run', r.minBuild ?? 0)}>
                   ⚠ b{r.minBuild}
                 </span>
               ) : (
                 <span className="text-ox-subtle"
-                      title={(r.minBuildOverride ?? 0) > 0 ? 'Manual override' : 'From built-in list'}>
+                      title={(r.minBuildOverride ?? 0) > 0 ? t('build.manual_override') : t('build.from_builtin')}>
                   b{r.minBuild}{(r.minBuildOverride ?? 0) > 0 ? '*' : ''}
                 </span>
               )}
@@ -180,13 +181,13 @@ export default function VehicleTable({ rows, onEdit }: Props) {
             <td className="px-1 py-2.5 text-center">
               <button type="button" onClick={() => onEdit(r)}
                       className="inline-flex items-center gap-1 px-2 py-1 text-[12px] font-bold text-ox-bright hover:opacity-80 transition-opacity">
-                <FaPencil size={11} /> Edit
+                <FaPencil size={11} /> {t('common.edit')}
               </button>
             </td>
             <td className="px-1 py-2.5 text-center">
               <button type="button" onClick={() => askDelete(r)}
                       className="inline-flex items-center gap-1 px-2 py-1 text-[12px] font-bold text-red-300 hover:text-red-200 transition-colors">
-                <FaTrash size={11} /> Delete
+                <FaTrash size={11} /> {t('common.delete')}
               </button>
             </td>
           </tr>

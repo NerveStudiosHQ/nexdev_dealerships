@@ -14,14 +14,14 @@ local function format(s) return ('%02d:%02d'):format(math.floor(s / 60), s % 60)
 
 function StartTestDrive(dealershipKey, model)
     if active then
-        NexNotify.Send(_L('info'), _L('test_drive_time_left'):format(0), 'inform')
+        NexNotify.Send(L('notify.info'), L('test_drive.time_left', 0), 'inform')
         return false
     end
 
     local now = GetGameTimer()
     if now < cooldownUntil then
         local remaining = math.ceil((cooldownUntil - now) / 1000)
-        NexNotify.Send(_L('info'), _L('test_drive_cooldown'):format(remaining), 'inform')
+        NexNotify.Send(L('notify.info'), L('test_drive.cooldown', remaining), 'inform')
         return false
     end
 
@@ -67,7 +67,7 @@ function StartTestDrive(dealershipKey, model)
     end
 
     active = true
-    NexNotify.Send(_L('info'), _L('test_drive_time'):format(td.Time or 120), 'inform')
+    NexNotify.Send(L('notify.info'), L('test_drive.time', td.Time or 120), 'inform')
 
     CreateThread(function()
         local endsAt = GetGameTimer() + ((td.Time or 120) * 1000)
@@ -96,7 +96,7 @@ function StartTestDrive(dealershipKey, model)
                 SetTextColour(255, 255, 255, 220)
                 SetTextOutline()
                 SetTextEntry('STRING')
-                AddTextComponentString(('Test Drive: %s'):format(format(seconds)))
+                AddTextComponentString(L('test_drive.timer', format(seconds)))
                 DrawText(pos.x, pos.y)
             end
 
@@ -104,7 +104,7 @@ function StartTestDrive(dealershipKey, model)
         end
 
         if exited then
-            NexNotify.Send(_L('info'), _L('test_drive_exited'), 'inform')
+            NexNotify.Send(L('notify.info'), L('test_drive.exited'), 'inform')
         end
 
         -- Revoke the test keys on systems that persist them past despawn.

@@ -17,6 +17,7 @@ import {
   type ReactNode,
 } from 'react';
 import { fetchNui } from '@/utils/fetchNui';
+import { setActiveLocale } from '@/locale';
 import type { BuildInfo, FinanceConfig, Locales, MgmtBootPayload, Vehicle, VehicleStats } from '@/types';
 
 const DEFAULT_STATS: VehicleStats = {
@@ -157,6 +158,9 @@ export function MenuProvider({ children }: { children: ReactNode }) {
   // the NUI side-effect.
   // ---------------------------------------------------------------------------
   const setLocales = useCallback((next: Locales) => {
+    // Feed the module-level store t() reads from, then bump React state so
+    // every context consumer re-renders with the fresh strings.
+    setActiveLocale(next || {});
     setLocalesState(next || {});
   }, []);
 

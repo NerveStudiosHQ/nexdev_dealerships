@@ -56,7 +56,7 @@ RegisterNetEvent('qbx_core:client:playerLoaded', function() TriggerServerEvent('
 local function openAdmin(payload)
     if adminMenuOpen then return end
     adminMenuOpen = true
-    SendNUIMessage({ action = 'setLocales', locales = Locales[Locale] or {} })
+    SendNUIMessage({ action = 'setLocales', locales = (Locale and Locale.ui) or {} })
     SendNUIMessage({ action = 'openAdmin', payload = payload or {} })
     SetNuiFocus(true, true)
 end

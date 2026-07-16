@@ -173,8 +173,8 @@ lib.callback.register('nex_dealerships:sell:confirm', function(src, dealershipKe
         NexStock.Increment(dealershipKey, target.model, 1)
     end
 
-    Bridge.NotifyServer(src, _L('success') or 'Success',
-        ('Sold %s for $%s'):format(target.name or target.model, payout), 'success')
+    Bridge.NotifyServer(src, L('notify.success'),
+        L('sell.sold', target.name or target.model, payout), 'success')
 
     -- Log the buyback as a "sale" in reverse for the management Sales tab.
     if NexFinance and NexFinance.LogSale then
@@ -198,10 +198,10 @@ end)
 -- /sellvehicle command (configurable name)
 -- ---------------------------------------------------------------------------
 lib.addCommand((svc() and svc().Command) or 'sellvehicle', {
-    help = 'Open the sell-vehicle menu',
+    help = L('command.sell_help'),
 }, function(source)
     if not isEnabled() then
-        Bridge.NotifyServer(source, 'Info', 'Vehicle buybacks are disabled.', 'inform')
+        Bridge.NotifyServer(source, L('notify.info'), L('sell.disabled'), 'inform')
         return
     end
     TriggerClientEvent('nex_dealerships:sell:open', source)

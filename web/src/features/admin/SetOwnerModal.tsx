@@ -10,6 +10,7 @@
 import { useMemo, useState } from 'react';
 import { fetchNui } from '@/utils/fetchNui';
 import { Modal, Field, Text } from './AddVehicleModal';
+import { t } from '@/locale';
 import type { AdminDealershipRow, AdminOnlinePlayer } from '@/types';
 
 interface Props {
@@ -42,11 +43,11 @@ export default function SetOwnerModal(p: Props) {
     setErr('');
     let identifier = '', name = '';
     if (tab === 'online') {
-      if (!picked) { setErr('Pick a player from the list.'); return; }
+      if (!picked) { setErr(t('picker.pick_error')); return; }
       identifier = picked.identifier;
       name = picked.name;
     } else {
-      if (!manualId.trim()) { setErr('Identifier is required.'); return; }
+      if (!manualId.trim()) { setErr(t('picker.identifier_required')); return; }
       identifier = manualId.trim();
       name = manualName.trim() || identifier;
     }
@@ -56,7 +57,7 @@ export default function SetOwnerModal(p: Props) {
     });
     setBusy(false);
     if (ok) await p.onSaved();
-    else setErr('Save failed.');
+    else setErr(t('mgmt.save_failed'));
   };
 
   const onClear = async () => {
@@ -67,12 +68,12 @@ export default function SetOwnerModal(p: Props) {
   };
 
   return (
-    <Modal onClose={p.onClose} title={`Set owner — ${p.dealership.name || p.dealership.key}`} wide>
+    <Modal onClose={p.onClose} title={t('admin.owner_title', p.dealership.name || p.dealership.key)} wide>
       {/* Current owner banner */}
       {p.dealership.ownerIdentifier && (
         <div className="ox-card px-3 py-2 flex items-center justify-between gap-3">
           <div className="flex flex-col min-w-0">
-            <span className="text-[11px] font-bold text-ox-subtle">Current owner</span>
+            <span className="text-[11px] font-bold text-ox-subtle">{t('admin.current_owner')}</span>
             <span className="text-[14px] font-bold text-ox-bright truncate">
               {p.dealership.ownerName || p.dealership.ownerIdentifier}
             </span>
@@ -82,31 +83,31 @@ export default function SetOwnerModal(p: Props) {
           </div>
           <button type="button" disabled={busy} onClick={onClear}
                   className="px-3 py-1.5 rounded-md text-[12px] font-bold border border-red-400/40 text-red-200 bg-red-500/10 hover:bg-red-500/20 transition-colors">
-            Clear owner
+            {t('admin.clear_owner')}
           </button>
         </div>
       )}
 
       {/* Tab switcher */}
       <div className="flex gap-1.5">
-        {(['online', 'manual'] as const).map((t) => (
-          <button key={t} type="button" onClick={() => setTab(t)}
+        {(['online', 'manual'] as const).map((t2) => (
+          <button key={t2} type="button" onClick={() => setTab(t2)}
                   className={`flex-1 px-3 py-1.5 rounded-md text-[12px] font-bold border capitalize transition-colors ${
-                    tab === t
+                    tab === t2
                       ? 'bg-ox-bright text-ox-bg border-white'
                       : 'bg-transparent text-ox-text border-white/15 hover:border-white/40'
                   }`}>
-            {t === 'online' ? `Online players (${p.online.length})` : 'Manual identifier'}
+            {t2 === 'online' ? t('picker.online_tab', p.online.length) : t('picker.manual_tab')}
           </button>
         ))}
       </div>
 
       {tab === 'online' && (
-        <Field label="Search by name / identifier">
+        <Field label={t('picker.search_label')}>
           <Text value={q} onChange={setQ} placeholder="…" />
           <div className="mt-2 flex flex-col gap-1 max-h-[260px] overflow-y-auto pr-1 -mr-1">
             {filtered.length === 0 && (
-              <span className="text-[12px] text-ox-subtle px-2 py-2">No players match.</span>
+              <span className="text-[12px] text-ox-subtle px-2 py-2">{t('picker.no_match')}</span>
             )}
             {filtered.map((o) => (
               <button key={o.identifier + o.source} type="button"
@@ -121,7 +122,7 @@ export default function SetOwnerModal(p: Props) {
                     <span className="font-bold text-ox-bright truncate">{o.name}</span>
                     <span className="text-[11px] font-mono text-ox-subtle truncate">{o.identifier}</span>
                   </div>
-                  <span className="text-[10px] font-mono text-ox-subtle whitespace-nowrap">id {o.source}</span>
+                  <span className="text-[10px] font-mono text-ox-subtle whitespace-nowrap">{t('common.id_label', o.source)}</span>
                 </div>
               </button>
             ))}
@@ -131,11 +132,11 @@ export default function SetOwnerModal(p: Props) {
 
       {tab === 'manual' && (
         <>
-          <Field label="Identifier (citizenid / steam / license)" hint="The exact identifier returned by ServerBridge.GetIdentifier for this player.">
-            <Text value={manualId} onChange={setManualId} placeholder="ABC12345 or steam:xxxxx" mono />
+          <Field label={t('picker.identifier_label')} hint={t('admin.owner_identifier_hint')}>
+            <Text value={manualId} onChange={setManualId} placeholder={t('picker.identifier_ph')} mono />
           </Field>
-          <Field label="Display name" hint="Optional. Used as the friendly label in the dealerships list.">
-            <Text value={manualName} onChange={setManualName} placeholder="John Doe" />
+          <Field label={t('admin.owner_name_label')} hint={t('admin.owner_name_hint')}>
+            <Text value={manualName} onChange={setManualName} placeholder={t('common.name_ph')} />
           </Field>
         </>
       )}
@@ -145,11 +146,11 @@ export default function SetOwnerModal(p: Props) {
       <div className="flex justify-end gap-2 pt-1">
         <button type="button" onClick={p.onClose}
                 className="ox-btn">
-          Cancel
+          {t('common.cancel')}
         </button>
         <button type="button" disabled={busy} onClick={onSet}
                 className="ox-btn-blue">
-          {busy ? 'Saving…' : 'Set owner'}
+          {busy ? t('common.saving') : t('admin.set_owner')}
         </button>
       </div>
     </Modal>

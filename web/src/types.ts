@@ -31,29 +31,10 @@ export interface VehicleStats {
   traction: number;
 }
 
-export interface Locales {
-  main_title?: string;
-  main_subtitle?: string;
-  search?: string;
-  car_name?: string;
-  total_price?: string;
-  pay_card?: string;
-  pay_cash?: string;
-  test_drive?: string;
-  test_drive_air?: string;
-  test_drive_water?: string;
-  test_drive_bike?: string;
-  specification?: string;
-  specification_desc?: string;
-  colors?: string;
-  colors_desc?: string;
-  speed?: string;
-  acceleration?: string;
-  handling?: string;
-  braking?: string;
-  traction?: string;
-  [key: string]: string | undefined;
-}
+/** Nested locale tree — the `ui` subtree of locales/<lang>.json shipped by
+ *  the Lua side via the setLocales NUI message. Read through t() in
+ *  src/locale.ts rather than indexed directly. */
+export type Locales = import('./locale').LocaleTree;
 
 export type PaymentType = 'cash' | 'bank';
 

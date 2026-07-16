@@ -8,6 +8,7 @@ import { fetchNui } from '@/utils/fetchNui';
 import Aurora from '@/components/Aurora';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import Select from '@/components/Select';
+import { t } from '@/locale';
 
 interface SellVehicle {
   plate: string;
@@ -30,7 +31,7 @@ interface ListResp {
 const fmt = (n: number) => n.toLocaleString('en-US');
 
 export default function SellMenu() {
-  const { sellOpen, sellClosing, closeSell, locales } = useMenu();
+  const { sellOpen, sellClosing, closeSell } = useMenu();
   const [data, setData] = useState<ListResp | null>(null);
   const [picked, setPicked] = useState<SellVehicle | null>(null);
   const [dealership, setDealership] = useState<string>('');
@@ -56,7 +57,7 @@ export default function SellMenu() {
 
   const subtitle = useMemo(() => {
     if (!data) return '';
-    return `Buyback rate: ${data.buybackPercent}% of catalog price · paid by ${data.buybackAccount}`;
+    return t('sell.subtitle', data.buybackPercent, data.buybackAccount);
   }, [data]);
 
   const onSell = async () => {
@@ -79,7 +80,7 @@ export default function SellMenu() {
           <header className="flex items-center justify-between gap-3">
             <div className="flex flex-col">
               <h1 className="text-[24px] font-bold text-ox-bright leading-tight">
-                {locales.sell_title || 'Sell a Vehicle'}
+                {t('sell.title')}
               </h1>
               <span className="text-[12px] text-ox-subtle font-medium">{subtitle}</span>
             </div>
@@ -89,15 +90,15 @@ export default function SellMenu() {
 
           {data?.dealerships && data.dealerships.length > 0 && (
             <div className="flex items-center gap-2">
-              <span className="text-[12px] font-bold text-ox-subtle">Sell to</span>
+              <span className="text-[12px] font-bold text-ox-subtle">{t('sell.sell_to')}</span>
               <Select
                 size="sm"
                 value={dealership}
                 onChange={setDealership}
-                aria-label="Sell to dealership"
+                aria-label={t('sell.sell_to')}
                 options={data.dealerships.map((d) => ({
                   value: d.key,
-                  label: `${d.name} (${d.type})`,
+                  label: `${d.name} (${d.type === 'owned' ? t('mgmt.settings.owned') : t('mgmt.settings.self_service')})`,
                 }))}
               />
             </div>
@@ -106,7 +107,7 @@ export default function SellMenu() {
           <div className="flex-1 min-h-0 overflow-y-auto pr-1 -mr-1 flex flex-col gap-2">
             {(!data || data.vehicles.length === 0) && (
               <span className="text-[14px] text-ox-subtle font-medium px-3 py-6 text-center">
-                You don't have any vehicles registered with the dealership catalog.
+                {t('sell.empty')}
               </span>
             )}
             {data?.vehicles.map((v) => (
@@ -128,11 +129,11 @@ export default function SellMenu() {
 
           <footer className="flex items-center justify-between gap-3 pt-1 border-t border-white/10">
             <span className="text-[12px] text-ox-subtle font-semibold">
-              {picked ? `Selected: ${picked.brand && picked.brand !== 'Generic' ? `${picked.brand} ${picked.name}` : picked.name}` : 'No vehicle selected'}
+              {picked ? t('sell.selected', picked.brand && picked.brand !== 'Generic' ? `${picked.brand} ${picked.name}` : picked.name) : t('sell.none_selected')}
             </span>
             <button type="button" disabled={!picked} onClick={() => setConfirming(true)}
                     className="ox-btn-blue">
-              {picked ? `Sell for $${fmt(picked.buyback)}` : 'Select a vehicle'}
+              {picked ? t('sell.sell_for', fmt(picked.buyback)) : t('sell.select_vehicle')}
             </button>
           </footer>
         </div>
@@ -142,9 +143,9 @@ export default function SellMenu() {
         open={confirming}
         destructive
         busy={busy}
-        title={`Sell ${picked?.name || picked?.model || 'vehicle'}?`}
-        message={`This permanently removes the vehicle from your garage. You'll receive $${fmt(picked?.buyback || 0)} (${data?.buybackAccount}). This cannot be undone.`}
-        confirmLabel="Sell"
+        title={t('sell.confirm_title', picked?.name || picked?.model || t('common.vehicle_lc'))}
+        message={t('sell.confirm_msg', fmt(picked?.buyback || 0), data?.buybackAccount || '')}
+        confirmLabel={t('sell.sell')}
         onCancel={() => setConfirming(false)}
         onConfirm={onSell}
       />

@@ -4,6 +4,7 @@ import type { AdminVehicleRow } from '@/types';
 import { Modal, Field, Text, Number as NumberInput, BuildField } from './AddVehicleModal';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import Select from '@/components/Select';
+import { t } from '@/locale';
 
 interface Props {
   row: AdminVehicleRow;
@@ -80,7 +81,7 @@ export default function EditVehicleModal(p: Props) {
     }
     const ok = await fetchNui<boolean>('admin:save', payload);
     setBusy(false);
-    if (ok) await p.onSaved(); else setErr('Save failed.');
+    if (ok) await p.onSaved(); else setErr(t('mgmt.save_failed'));
   };
 
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -93,15 +94,15 @@ export default function EditVehicleModal(p: Props) {
   };
 
   return (
-    <Modal onClose={p.onClose} title={`Edit ${r.model}`} wide>
-      <Field label="Display name">
+    <Modal onClose={p.onClose} title={t('admin.edit_title', r.model)} wide>
+      <Field label={t('admin.display_name')}>
         <Text value={r.name} onChange={(v) => setR({ ...r, name: v })} />
       </Field>
-      <Field label="Brand">
+      <Field label={t('table.brand')}>
         <Text value={r.brand} onChange={(v) => setR({ ...r, brand: v })} />
       </Field>
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Category">
+        <Field label={t('table.category')}>
           <Select
             size="md" capitalize className="w-full"
             value={r.category}
@@ -114,11 +115,11 @@ export default function EditVehicleModal(p: Props) {
               setR({ ...r, category: next });
               setSelected((cur) => cur.filter((k) => nextEligible.includes(k)));
             }}
-            aria-label="Category"
+            aria-label={t('table.category')}
             options={p.categories.map((c) => ({ value: c, label: c }))}
           />
         </Field>
-        <Field label="Price ($)">
+        <Field label={t('admin.price_label')}>
           <NumberInput value={r.price} onChange={(v) => setR({ ...r, price: v })} />
         </Field>
         <BuildField value={r.minBuildOverride ?? 0}
@@ -127,8 +128,8 @@ export default function EditVehicleModal(p: Props) {
                     autoBuild={(r.minBuildOverride ?? 0) > 0 ? undefined : r.minBuild} />
       </div>
 
-      <Field label="Sold at"
-             hint="Toggle off any lots that shouldn't sell this vehicle. Greyed-out chips don't carry this category — change Category above or update the lot's config in shared/locations.lua.">
+      <Field label={t('admin.sold_at')}
+             hint={t('admin.sold_at_hint_edit')}>
         <div className="flex flex-wrap gap-1.5">
           {p.dealerships.map((k) => {
             const isEligible = eligible.includes(k);
@@ -147,17 +148,17 @@ export default function EditVehicleModal(p: Props) {
         {r.origin === 'override' ? (
           <button type="button" disabled={busy} onClick={() => setConfirmOpen(true)}
                   className="px-3 py-2 rounded-md text-[13px] font-bold border border-red-400/40 text-red-200 bg-red-500/10 hover:bg-red-500/20 transition-colors">
-            Delete override
+            {t('admin.delete_override_btn')}
           </button>
         ) : <span />}
         <div className="flex gap-2">
           <button type="button" onClick={p.onClose}
                   className="ox-btn">
-            Cancel
+            {t('common.cancel')}
           </button>
           <button type="button" disabled={busy} onClick={onSave}
                   className="ox-btn-blue">
-            {busy ? 'Saving…' : 'Save'}
+            {busy ? t('common.saving') : t('common.save')}
           </button>
         </div>
       </div>
@@ -166,9 +167,9 @@ export default function EditVehicleModal(p: Props) {
         open={confirmOpen}
         destructive
         busy={busy}
-        title={`Delete ${r.name || r.model}?`}
-        message={`This removes the override for "${r.model}". You can re-add it via the Add button later.`}
-        confirmLabel="Delete"
+        title={t('admin.delete_title', r.name || r.model)}
+        message={t('admin.delete_override_msg', r.model)}
+        confirmLabel={t('common.delete')}
         onCancel={() => setConfirmOpen(false)}
         onConfirm={onConfirmDelete}
       />
@@ -183,7 +184,7 @@ function ChipTri({ label, active, disabled, onClick }:
   { label: string; active: boolean; disabled: boolean; onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} disabled={disabled}
-            title={disabled ? "This lot's Categories don't include this vehicle's category." : undefined}
+            title={disabled ? t('admin.chip_disabled_title') : undefined}
             className={`px-2.5 py-1 rounded-md text-[11px] font-bold border transition-colors ${
               disabled
                 ? 'bg-transparent text-ox-subtle/40 border-white/5 cursor-not-allowed line-through'

@@ -10,9 +10,7 @@ local function bootstrap()
     CleanupDealerships()
     InitDealerships()
 
-    if Locales and Locales[Locale] then
-        SendNUIMessage({ action = 'setLocales', locales = Locales[Locale] })
-    end
+    SendNUIMessage({ action = 'setLocales', locales = (Locale and Locale.ui) or {} })
 end
 
 AddEventHandler('onClientResourceStart', function(res)

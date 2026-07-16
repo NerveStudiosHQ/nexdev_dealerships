@@ -12,8 +12,8 @@ RegisterNetEvent('nex_dealerships:spawnPurchased', function(model, plate, dealer
                   or vector4(GetEntityCoords(PlayerPedId()), GetEntityHeading(PlayerPedId()))
 
     if not LoadModel(model) then
-        NexNotify.Send(_L('error') or 'Error',
-            ('Failed to load vehicle model: %s'):format(tostring(model)), 'error')
+        NexNotify.Send(L('notify.error'),
+            L('notify.model_load_failed', tostring(model)), 'error')
         return
     end
 
@@ -23,7 +23,7 @@ RegisterNetEvent('nex_dealerships:spawnPurchased', function(model, plate, dealer
 
     if not veh or veh == 0 or not DoesEntityExist(veh) then
         SetModelAsNoLongerNeeded(joaat(model))
-        NexNotify.Send(_L('error') or 'Error', 'Vehicle could not spawn', 'error')
+        NexNotify.Send(L('notify.error'), L('notify.vehicle_spawn_failed'), 'error')
         return
     end
 
@@ -73,8 +73,8 @@ RegisterNetEvent('nex_dealerships:spawnPurchased', function(model, plate, dealer
     -- Tell the buyer everything is ready
     local vehName = (Vehicles[model] and Vehicles[model].name) or model
     NexNotify.Send(
-        _L('success') or 'Success',
-        ('Enjoy your new %s! Plate: %s'):format(vehName, plate),
+        L('notify.success'),
+        L('notify.enjoy_vehicle', vehName, plate),
         'success',
         5000
     )

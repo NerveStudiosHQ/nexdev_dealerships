@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { FaMagnifyingGlass } from 'react-icons/fa6';
 import { useMenu } from '@/store/MenuContext';
+import { t } from '@/locale';
 
 interface Props { placeholder: string }
 
@@ -31,7 +32,7 @@ export default function SearchInput({ placeholder }: Props) {
 
       {matches !== null && (
         <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] font-mono font-semibold text-ox-bright pointer-events-none">
-          {matches} hit{matches === 1 ? '' : 's'}
+          {matches} {matches === 1 ? t('header.hit_one') : t('header.hit_many')}
         </span>
       )}
     </div>

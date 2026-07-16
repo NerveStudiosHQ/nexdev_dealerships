@@ -13,7 +13,9 @@ Config = {}
 -- ───────────────────────────────────────────────────────────────────────────
 Config.Framework = 'auto'   -- 'auto' | 'esx' | 'qb' | 'qbox' | 'standalone'
 Config.OldESX    = false    -- legacy ESX (pre-1.2) identifier API
-Config.Locale    = 'en'     -- key into shared/locale.lua
+Config.Locale    = 'en'     -- language code: loads locales/<code>.json. To add a
+                            -- language, copy locales/en.json to e.g. locales/de.json,
+                            -- translate the values (keep the keys), set this to 'de'.
 Config.Debug     = false    -- prints framework detection + key actions
 
 -- ───────────────────────────────────────────────────────────────────────────

@@ -11,9 +11,9 @@ ui_page 'web/build/index.html'
 
 shared_scripts {
     '@ox_lib/init.lua',
-    'shared/locale.lua',
     'shared/bridge.lua',
     'shared/config.lua',
+    'shared/locale.lua',
     'shared/locations.lua',
     'shared/vehicle_builds.lua',
     'shared/vehicles.lua',
@@ -61,7 +61,8 @@ server_scripts {
 
 files {
     'web/build/index.html',
-    'web/build/**/*'
+    'web/build/**/*',
+    'locales/*.json',
 }
 
 escrow_ignore {

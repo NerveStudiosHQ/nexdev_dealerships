@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { useMenu } from '@/store/MenuContext';
 import { staggerContainer } from '@/utils/motion';
+import { t } from '@/locale';
 import VehicleBox from './VehicleBox';
 
 export default function VehicleList() {
@@ -49,9 +50,9 @@ export default function VehicleList() {
   if (!visible.length) {
     return (
       <div className="ox-panel h-full flex flex-col items-center justify-center gap-2 text-center px-6">
-        <span className="text-[16px] font-bold text-ox-bright">Nothing here</span>
+        <span className="text-[16px] font-bold text-ox-bright">{t('list.empty_title')}</span>
         <span className="text-[12px] font-medium text-ox-subtle max-w-[30ch] leading-snug">
-          Try clearing the search or pick a different category from the row above.
+          {t('list.empty_desc')}
         </span>
       </div>
     );
