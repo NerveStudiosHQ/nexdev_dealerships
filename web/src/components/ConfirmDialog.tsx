@@ -61,14 +61,14 @@ export default function ConfirmDialog({
           >
             <div className="flex items-start gap-3">
               {destructive && (
-                <div className="w-10 h-10 rounded-full bg-red-500/15 border border-red-400/40 flex items-center justify-center shrink-0 shadow-glow-danger">
+                <div className="w-11 h-11 rounded-full bg-red-500/15 border border-red-400/40 flex items-center justify-center shrink-0 shadow-glow-danger">
                   <FaTriangleExclamation size={18} className="text-red-300" />
                 </div>
               )}
               <div className="flex flex-col gap-1.5 min-w-0">
-                <span className="text-[16px] font-bold text-ox-bright leading-tight">{title}</span>
+                <span className="text-[17px] font-bold text-ox-bright leading-tight">{title}</span>
                 {message && (
-                  <span className="text-[13px] text-ox-text leading-snug">{message}</span>
+                  <span className="text-[14px] text-ox-text leading-snug">{message}</span>
                 )}
               </div>
             </div>

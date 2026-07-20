@@ -79,15 +79,15 @@ export default function SellMenu() {
               <h1 className="text-[24px] font-bold text-ox-bright leading-tight">
                 {t('sell.title')}
               </h1>
-              <span className="text-[12px] text-ox-subtle font-medium">{subtitle}</span>
+              <span className="text-[13px] text-ox-subtle font-medium">{subtitle}</span>
             </div>
             <button type="button" onClick={closeSell}
-                    className="text-ox-subtle hover:text-ox-bright text-[20px] font-bold leading-none">×</button>
+                    className="text-ox-subtle hover:text-ox-bright text-[22px] font-bold leading-none">×</button>
           </header>
 
           {data?.dealerships && data.dealerships.length > 0 && (
             <div className="flex items-center gap-2">
-              <span className="text-[12px] font-bold text-ox-subtle">{t('sell.sell_to')}</span>
+              <span className="text-[13px] font-bold text-ox-subtle">{t('sell.sell_to')}</span>
               <Select
                 size="sm"
                 value={dealership}
@@ -103,29 +103,29 @@ export default function SellMenu() {
 
           <div className="flex-1 min-h-0 overflow-y-auto pr-1 -mr-1 flex flex-col gap-2">
             {(!data || data.vehicles.length === 0) && (
-              <span className="text-[14px] text-ox-subtle font-medium px-3 py-6 text-center">
+              <span className="text-[15px] text-ox-subtle font-medium px-3 py-6 text-center">
                 {t('sell.empty')}
               </span>
             )}
             {data?.vehicles.map((v) => (
               <button key={v.plate} type="button"
                       onClick={() => setPicked(v)}
-                      className={`ox-card grid grid-cols-[2fr_1fr_1fr_auto] gap-2 items-center px-3 py-2.5 text-[13px] text-left transition-colors ${
+                      className={`ox-card grid grid-cols-[2fr_1fr_1fr_auto] gap-2 items-center px-3 py-2.5 text-[14px] text-left transition-colors ${
                         picked?.plate === v.plate ? 'border-white/55 bg-[#2c2e33]' : 'hover:border-[#5c5f66]'
                       }`}>
                 <div className="flex flex-col min-w-0">
                   <span className="font-bold text-ox-bright truncate">{v.brand && v.brand !== 'Generic' ? `${v.brand} ${v.name}` : v.name}</span>
-                  <span className="text-[10px] font-mono text-ox-subtle truncate">{v.plate}</span>
+                  <span className="text-[11px] font-mono text-ox-subtle truncate">{v.plate}</span>
                 </div>
-                <span className="text-[12px] font-mono text-ox-subtle truncate">{v.model}</span>
-                <span className="text-[12px] text-ox-subtle truncate capitalize">{v.category}</span>
+                <span className="text-[13px] font-mono text-ox-subtle truncate">{v.model}</span>
+                <span className="text-[13px] text-ox-subtle truncate capitalize">{v.category}</span>
                 <span className="font-mono font-bold text-ox-bright text-right whitespace-nowrap">${fmt(v.buyback)}</span>
               </button>
             ))}
           </div>
 
           <footer className="flex items-center justify-between gap-3 pt-1 border-t border-[#2c2e33]">
-            <span className="text-[12px] text-ox-subtle font-semibold">
+            <span className="text-[13px] text-ox-subtle font-semibold">
               {picked ? t('sell.selected', picked.brand && picked.brand !== 'Generic' ? `${picked.brand} ${picked.name}` : picked.name) : t('sell.none_selected')}
             </span>
             <button type="button" disabled={!picked} onClick={() => setConfirming(true)}

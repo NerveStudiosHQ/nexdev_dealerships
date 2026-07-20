@@ -67,21 +67,21 @@ export default function Restock() {
 
       <div className="ox-card p-3 flex items-end gap-2">
         <div className="flex flex-col gap-1 flex-1">
-          <span className="text-[10px] font-bold uppercase tracking-[0.06em] text-ox-subtle">{t('table.model')}</span>
+          <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-ox-subtle">{t('table.model')}</span>
           <input type="text" value={model} onChange={(e) => setModel(e.target.value)} placeholder="adder"
-                 className="bg-[#25262b] border border-[#373a40] rounded-md px-3 py-2 text-[13px] font-mono font-bold text-ox-bright outline-none focus:border-white/40" />
+                 className="bg-[#25262b] border border-[#373a40] rounded-md px-3 py-2 text-[14px] font-mono font-bold text-ox-bright outline-none focus:border-white/40" />
         </div>
         <div className="flex flex-col gap-1">
-          <span className="text-[10px] font-bold uppercase tracking-[0.06em] text-ox-subtle">{t('table.qty')}</span>
+          <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-ox-subtle">{t('table.qty')}</span>
           <input type="number" min={1} value={qty} onChange={(e) => setQty(parseInt(e.target.value, 10) || 1)}
-                 className="w-20 bg-[#25262b] border border-[#373a40] rounded-md px-3 py-2 text-[13px] font-mono font-bold text-ox-bright outline-none focus:border-white/40" />
+                 className="w-20 bg-[#25262b] border border-[#373a40] rounded-md px-3 py-2 text-[14px] font-mono font-bold text-ox-bright outline-none focus:border-white/40" />
         </div>
         <button type="button" disabled={busy} onClick={onPlace}
                 className="ox-btn-blue">
           <FaPlus size={11} /> {busy ? '…' : t('mgmt.restock.place')}
         </button>
       </div>
-      {err && <span className="text-[12px] font-bold text-red-300 animate-fade-in">{err}</span>}
+      {err && <span className="text-[13px] font-bold text-red-300 animate-fade-in">{err}</span>}
 
       <div className="ox-section-head">
         <span className="ox-section-icon"><FaTruckRampBox size={12} /></span>
@@ -101,12 +101,12 @@ export default function Restock() {
 
       <div className="flex flex-col gap-1.5">
         {rows.length === 0 && (
-          <span className="text-[13px] text-ox-subtle font-medium px-3 py-6 text-center">{t('mgmt.restock.empty')}</span>
+          <span className="text-[14px] text-ox-subtle font-medium px-3 py-6 text-center">{t('mgmt.restock.empty')}</span>
         )}
         {rows.map((o) => {
           const ready = o.placed_at + o.delivery_seconds;
           return (
-            <div key={o.id} className="ox-card grid grid-cols-[2fr_70px_110px_110px_130px_90px] gap-3 items-center px-3 py-2 text-[13px]">
+            <div key={o.id} className="ox-card grid grid-cols-[2fr_70px_110px_110px_130px_90px] gap-3 items-center px-3 py-2 text-[14px]">
               <span className="font-mono font-bold text-ox-bright truncate">{o.model}</span>
               <span className="font-mono text-ox-text text-right tabular-nums">{o.quantity}</span>
               <span className="font-mono font-bold text-ox-bright text-right tabular-nums">${fmt(o.cost_total)}</span>
@@ -115,7 +115,7 @@ export default function Restock() {
                 o.status === 'fulfilled' ? 'ox-pill-success' :
                 'ox-pill-danger'
               }`}>{t(`status.${o.status}`)}</span>
-              <span className="text-[11px] font-mono text-ox-subtle truncate">
+              <span className="text-[12px] font-mono text-ox-subtle truncate">
                 {o.status === 'pending' ? relTime(ready)
                  : o.status === 'fulfilled' && o.fulfilled_at ? t('time.done', relTime(o.fulfilled_at))
                  : '—'}
@@ -123,10 +123,10 @@ export default function Restock() {
               <div className="flex justify-end">
                 {o.status === 'pending' ? (
                   <button type="button" onClick={() => onCancel(o.id)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold bg-red-500/15 border border-red-400/40 text-red-200 hover:bg-red-500/25 whitespace-nowrap">
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[12px] font-bold bg-red-500/15 border border-red-400/40 text-red-200 hover:bg-red-500/25 whitespace-nowrap">
                     <FaXmark size={10} /> {t('common.cancel')}
                   </button>
-                ) : <span className="text-[11px] text-ox-subtle">—</span>}
+                ) : <span className="text-[12px] text-ox-subtle">—</span>}
               </div>
             </div>
           );

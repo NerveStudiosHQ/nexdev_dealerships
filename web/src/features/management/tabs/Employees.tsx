@@ -96,17 +96,17 @@ export default function Employees() {
   return (
     <div className="flex flex-col gap-3 pt-2">
       <div className="flex items-center justify-between">
-        <span className="text-[12px] font-bold text-ox-subtle">{t('mgmt.employees.count', data.rows.length)}</span>
+        <span className="text-[13px] font-bold text-ox-subtle">{t('mgmt.employees.count', data.rows.length)}</span>
         {data.canHire && (
           <button type="button" onClick={() => setHireOpen(true)}
-                  className="ox-btn-blue !px-3 !py-1.5 !text-[12px]">
+                  className="ox-btn-blue !px-3 !py-1.5 !text-[13px]">
             <FaUserPlus size={11} /> {t('mgmt.employees.hire')}
           </button>
         )}
       </div>
 
       {banner && (
-        <div className={`text-[12px] font-medium border rounded-md px-3 py-2 animate-fade-in ${
+        <div className={`text-[13px] font-medium border rounded-md px-3 py-2 animate-fade-in ${
           banner.bad
             ? 'text-red-200 bg-red-500/10 border-red-400/40'
             : 'text-emerald-200 bg-emerald-500/10 border-emerald-400/40'
@@ -115,7 +115,7 @@ export default function Employees() {
         </div>
       )}
 
-      <div className="grid grid-cols-[2fr_1fr_1fr_auto] gap-2 text-[11px] font-bold text-ox-subtle px-2">
+      <div className="grid grid-cols-[2fr_1fr_1fr_auto] gap-2 text-[12px] font-bold text-ox-subtle px-2">
         <span>{t('table.name')}</span>
         <span>{t('table.role')}</span>
         <span>{t('table.commission')}</span>
@@ -124,10 +124,10 @@ export default function Employees() {
 
       <div className="flex flex-col gap-1.5">
         {data.rows.map((e) => (
-          <div key={e.identifier} className="ox-card grid grid-cols-[2fr_1fr_1fr_auto] gap-2 items-center px-3 py-2 text-[13px]">
+          <div key={e.identifier} className="ox-card grid grid-cols-[2fr_1fr_1fr_auto] gap-2 items-center px-3 py-2 text-[14px]">
             <div className="flex flex-col min-w-0">
               <span className="font-bold text-ox-bright truncate">{e.display_name || e.identifier}</span>
-              <span className="text-[10px] font-mono text-ox-subtle truncate">{e.identifier}</span>
+              <span className="text-[11px] font-mono text-ox-subtle truncate">{e.identifier}</span>
             </div>
             {e.role === 'owner' ? (
               <span className="ox-chip">{t('mgmt.employees.owner_role')}</span>
@@ -140,16 +140,16 @@ export default function Employees() {
               />
             )}
             {e.role === 'owner' ? (
-              <span className="text-ox-subtle/40 text-[12px]">—</span>
+              <span className="text-ox-subtle/40 text-[13px]">—</span>
             ) : (
               <input type="number" min={0} max={data.maxPct} defaultValue={e.commission_pct}
                      onBlur={(ev) => onChangeCommission(e, parseInt(ev.target.value, 10) || 0)}
                      disabled={!data.canSetCommission}
-                     className="bg-[#25262b] border border-[#373a40] rounded-md px-2 py-1 text-[12px] font-mono text-ox-bright outline-none w-16 disabled:opacity-50" />
+                     className="bg-[#25262b] border border-[#373a40] rounded-md px-2 py-1 text-[13px] font-mono text-ox-bright outline-none w-16 disabled:opacity-50" />
             )}
             {e.role !== 'owner' && data.canHire ? (
               <button type="button" onClick={() => onFire(e)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold bg-red-500/15 border border-red-400/40 text-red-200 hover:bg-red-500/25">
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[12px] font-bold bg-red-500/15 border border-red-400/40 text-red-200 hover:bg-red-500/25">
                 <FaTrash size={10} /> {t('mgmt.employees.fire')}
               </button>
             ) : <span />}
@@ -252,15 +252,15 @@ function HireModal(p: HireProps) {
            onClick={(e) => e.stopPropagation()}
            {...dialogPop}>
         <div className="flex items-center justify-between">
-          <span className="text-[16px] font-bold text-ox-bright">{t('mgmt.employees.hire_title')}</span>
-          <button type="button" onClick={p.onClose} className="text-ox-subtle hover:text-ox-bright text-[18px] font-bold">×</button>
+          <span className="text-[17px] font-bold text-ox-bright">{t('mgmt.employees.hire_title')}</span>
+          <button type="button" onClick={p.onClose} className="text-ox-subtle hover:text-ox-bright text-[19px] font-bold">×</button>
         </div>
 
         {/* Tab switcher */}
         <div className="flex gap-1.5">
           {(['online', 'manual'] as const).map((t2) => (
             <button key={t2} type="button" onClick={() => setTab(t2)}
-                    className={`flex-1 px-3 py-1.5 rounded-md text-[12px] font-bold border capitalize transition-colors ${
+                    className={`flex-1 px-3 py-1.5 rounded-md text-[13px] font-bold border capitalize transition-colors ${
                       tab === t2
                         ? 'bg-ox-bright text-ox-bg border-white'
                         : 'bg-transparent text-ox-text border-[#373a40] hover:border-white/40'
@@ -276,18 +276,18 @@ function HireModal(p: HireProps) {
               <FaMagnifyingGlass size={12}
                 className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-ox-subtle" />
               <input type="text" value={q} onChange={(e) => setQ(e.target.value)} placeholder="…"
-                     className="w-full bg-[#25262b] border border-[#373a40] rounded-md pl-9 pr-3 py-2 text-[13px] font-semibold text-ox-bright placeholder:text-ox-subtle outline-none focus:border-white/40" />
+                     className="w-full bg-[#25262b] border border-[#373a40] rounded-md pl-9 pr-3 py-2 text-[14px] font-semibold text-ox-bright placeholder:text-ox-subtle outline-none focus:border-white/40" />
             </div>
             <div className="mt-2 flex flex-col gap-1 max-h-[240px] overflow-y-auto pr-1 -mr-1">
               {filtered.length === 0 && (
-                <span className="text-[12px] text-ox-subtle px-2 py-2">
+                <span className="text-[13px] text-ox-subtle px-2 py-2">
                   {online.length === 0 ? t('picker.none_online') : t('picker.no_match')}
                 </span>
               )}
               {filtered.map((o) => (
                 <button key={o.identifier + ':' + o.source} type="button"
                         onClick={() => setPicked(o)}
-                        className={`text-left px-3 py-2 rounded-md border text-[13px] transition-colors ${
+                        className={`text-left px-3 py-2 rounded-md border text-[14px] transition-colors ${
                           picked?.identifier === o.identifier
                             ? 'bg-[#2c2e33] border-white/45'
                             : 'bg-transparent border-[#2c2e33] hover:border-[#5c5f66]'
@@ -295,9 +295,9 @@ function HireModal(p: HireProps) {
                   <div className="flex justify-between items-start gap-2">
                     <div className="flex flex-col min-w-0">
                       <span className="font-bold text-ox-bright truncate">{o.name}</span>
-                      <span className="text-[11px] font-mono text-ox-subtle truncate">{o.identifier}</span>
+                      <span className="text-[12px] font-mono text-ox-subtle truncate">{o.identifier}</span>
                     </div>
-                    <span className="text-[10px] font-mono text-ox-subtle whitespace-nowrap">{t('common.id_label', o.source)}</span>
+                    <span className="text-[11px] font-mono text-ox-subtle whitespace-nowrap">{t('common.id_label', o.source)}</span>
                   </div>
                 </button>
               ))}
@@ -310,12 +310,12 @@ function HireModal(p: HireProps) {
             <Field label={t('picker.identifier_label')}>
               <input type="text" value={manualId} onChange={(e) => setManualId(e.target.value)}
                      placeholder={t('picker.identifier_ph')}
-                     className="bg-[#25262b] border border-[#373a40] rounded-md px-3 py-2 text-[13px] font-mono font-bold text-ox-bright outline-none focus:border-white/40" />
+                     className="bg-[#25262b] border border-[#373a40] rounded-md px-3 py-2 text-[14px] font-mono font-bold text-ox-bright outline-none focus:border-white/40" />
             </Field>
             <Field label={t('picker.display_name_label')}>
               <input type="text" value={manualName} onChange={(e) => setManualName(e.target.value)}
                      placeholder={t('common.name_ph')}
-                     className="bg-[#25262b] border border-[#373a40] rounded-md px-3 py-2 text-[13px] font-semibold text-ox-bright outline-none focus:border-white/40" />
+                     className="bg-[#25262b] border border-[#373a40] rounded-md px-3 py-2 text-[14px] font-semibold text-ox-bright outline-none focus:border-white/40" />
             </Field>
           </>
         )}
@@ -332,11 +332,11 @@ function HireModal(p: HireProps) {
           <Field label={t('mgmt.employees.commission_max', p.maxPct)}>
             <input type="number" min={0} max={p.maxPct} value={pct}
                    onChange={(e) => setPct(parseInt(e.target.value, 10) || 0)}
-                   className="bg-[#25262b] border border-[#373a40] rounded-md px-3 py-2 text-[13px] font-mono font-bold text-ox-bright outline-none focus:border-white/40" />
+                   className="bg-[#25262b] border border-[#373a40] rounded-md px-3 py-2 text-[14px] font-mono font-bold text-ox-bright outline-none focus:border-white/40" />
           </Field>
         </div>
 
-        {err && <span className="text-[12px] font-bold text-red-300 animate-fade-in">{err}</span>}
+        {err && <span className="text-[13px] font-bold text-red-300 animate-fade-in">{err}</span>}
 
         <div className="flex justify-end gap-2 pt-1">
           <button type="button" onClick={p.onClose}
@@ -357,7 +357,7 @@ function HireModal(p: HireProps) {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1">
-      <span className="text-[11px] font-bold text-ox-subtle">{label}</span>
+      <span className="text-[12px] font-bold text-ox-subtle">{label}</span>
       {children}
     </div>
   );

@@ -94,10 +94,10 @@ export default function ButtonsList() {
       {/* Total price strip — brand/category lives in VehicleSummary above,
           so this row stays focused on the actual number. */}
       <div className="flex flex-col gap-1 border-l-2 border-[#5c5f66] pl-3">
-        <span className="text-[10px] tracking-[0.08em] text-ox-subtle font-bold uppercase">
+        <span className="text-[11px] tracking-[0.08em] text-ox-subtle font-bold uppercase">
           {t('buttons.total_price')}
         </span>
-        <span className="text-[26px] font-mono font-bold text-ox-bright leading-none tabular-nums">
+        <span className="text-[28px] font-mono font-bold text-ox-bright leading-none tabular-nums">
           ${formatPrice(animatedPrice)}
         </span>
       </div>
@@ -107,8 +107,8 @@ export default function ButtonsList() {
           disabled too; in 'badge' mode the warning is informational only. */}
       {unsupported && gbOn && (
         <div className="flex items-start gap-2 rounded-md border border-amber-400/30 bg-amber-500/10 px-3 py-2 text-amber-200">
-          <span className="text-[14px] leading-none">⚠</span>
-          <span className="text-[11px] font-semibold leading-snug">
+          <span className="text-[15px] leading-none">⚠</span>
+          <span className="text-[12px] font-semibold leading-snug">
             {t('build.needs')} <span className="font-mono font-bold">b{reqBuild}</span>
             {buildInfo?.serverBuild ? <> {t('build.server_runs')} <span className="font-mono font-bold">b{buildInfo.serverBuild}</span></> : null}.
             {' '}{enforce ? t('build.unavailable') : t('build.may_not_spawn')}
@@ -123,20 +123,20 @@ export default function ButtonsList() {
             <button type="button" className="ox-btn flex-col !py-2.5 !gap-1"
                     disabled={!activeVehicle || buyBlocked} onClick={() => setMode('full')}>
               <FaCreditCard size={15} />
-              <span className="text-[12px] font-bold">{t('buttons.pay_full')}</span>
+              <span className="text-[13px] font-bold">{t('buttons.pay_full')}</span>
             </button>
           )}
           {showFinance && (
             <button type="button" className="ox-btn flex-col !py-2.5 !gap-1"
                     disabled={!activeVehicle || buyBlocked} onClick={() => setMode('finance')}>
               <FaMoneyBill1 size={15} />
-              <span className="text-[12px] font-bold">{t('buttons.finance')}</span>
+              <span className="text-[13px] font-bold">{t('buttons.finance')}</span>
             </button>
           )}
           <button type="button" className="ox-btn-primary flex-col !py-2.5 !gap-1"
                   disabled={!activeVehicle || testBlocked} onClick={onTestDrive}>
             <FaKey size={14} />
-            <span className="text-[12px] font-bold">{testLabel}</span>
+            <span className="text-[13px] font-bold">{testLabel}</span>
           </button>
         </div>
       )}
@@ -230,10 +230,10 @@ function PurchaseModal(p: PurchaseModalProps) {
         {/* Header */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex flex-col min-w-0">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-ox-subtle">
+            <span className="text-[12px] font-bold uppercase tracking-wider text-ox-subtle">
               {p.title}
             </span>
-            <span className="text-[16px] font-bold text-ox-bright leading-tight truncate">
+            <span className="text-[17px] font-bold text-ox-bright leading-tight truncate">
               {p.subtitle}
             </span>
           </div>
@@ -246,14 +246,14 @@ function PurchaseModal(p: PurchaseModalProps) {
         {/* Term picker (finance only) */}
         {p.terms && p.setTerm && (
           <div className="flex flex-col gap-1.5">
-            <span className="text-[10px] font-bold text-ox-subtle uppercase tracking-[0.08em]">{t('purchase.term')}</span>
+            <span className="text-[11px] font-bold text-ox-subtle uppercase tracking-[0.08em]">{t('purchase.term')}</span>
             <div className="grid grid-cols-4 gap-1.5">
               {p.terms.map((t) => (
                 <button
                   key={t}
                   type="button"
                   onClick={() => p.setTerm!(t)}
-                  className={`px-2 py-2 rounded-md text-[13px] font-bold border transition-colors ${
+                  className={`px-2 py-2 rounded-md text-[14px] font-bold border transition-colors ${
                     p.term === t
                       ? 'bg-ox-bright text-accent-fg border-white'
                       : 'bg-transparent text-ox-text border-[#373a40] hover:border-white/40'
@@ -262,13 +262,13 @@ function PurchaseModal(p: PurchaseModalProps) {
                 </button>
               ))}
             </div>
-            <span className="text-[10px] font-medium text-ox-subtle">{t('purchase.payments')}</span>
+            <span className="text-[11px] font-medium text-ox-subtle">{t('purchase.payments')}</span>
           </div>
         )}
 
         {/* Account picker */}
         <div className="flex flex-col gap-1.5">
-          <span className="text-[11px] font-bold text-ox-subtle uppercase tracking-wider">
+          <span className="text-[12px] font-bold text-ox-subtle uppercase tracking-wider">
             {t('purchase.pay_from')}
           </span>
           <div className="grid grid-cols-2 gap-1.5">
@@ -277,7 +277,7 @@ function PurchaseModal(p: PurchaseModalProps) {
                 key={m}
                 type="button"
                 onClick={() => p.setAccount(m)}
-                className={`px-3 py-2 rounded-md text-[13px] font-bold border transition-colors capitalize ${
+                className={`px-3 py-2 rounded-md text-[14px] font-bold border transition-colors capitalize ${
                   p.account === m
                     ? 'bg-ox-bright text-ox-bg border-white'
                     : 'bg-transparent text-ox-text border-[#373a40] hover:border-white/40'
@@ -292,13 +292,13 @@ function PurchaseModal(p: PurchaseModalProps) {
         {p.rows.length > 0 && (
           <div className="flex flex-col ox-card divide-y divide-[#2c2e33] px-3 py-1">
             {p.rows.map((r) => (
-              <div key={r.label} className="flex justify-between items-baseline gap-3 text-[13px] py-2">
+              <div key={r.label} className="flex justify-between items-baseline gap-3 text-[14px] py-2">
                 <div className="flex flex-col">
                   <span className="text-ox-subtle font-semibold">{r.label}</span>
-                  {r.hint && <span className="text-[10px] font-medium text-ox-subtle/70">{r.hint}</span>}
+                  {r.hint && <span className="text-[11px] font-medium text-ox-subtle/70">{r.hint}</span>}
                 </div>
                 <span className={`font-mono font-bold whitespace-nowrap ${
-                  r.accent ? 'text-ox-bright text-[16px]' : 'text-ox-bright text-[14px]'
+                  r.accent ? 'text-ox-bright text-[17px]' : 'text-ox-bright text-[15px]'
                 }`}>
                   {r.value}
                 </span>
@@ -309,11 +309,11 @@ function PurchaseModal(p: PurchaseModalProps) {
 
         <div className="flex gap-2 pt-1">
           <button type="button" onClick={p.onCancel}
-                  className="px-4 py-2.5 rounded-md text-[13px] font-bold text-ox-text border border-[#373a40] hover:border-white/40 transition-colors">
+                  className="px-4 py-2.5 rounded-md text-[14px] font-bold text-ox-text border border-[#373a40] hover:border-white/40 transition-colors">
             {t('common.cancel')}
           </button>
           <button type="button" onClick={p.onConfirm}
-                  className="ox-btn-primary !py-2.5 !text-[14px] font-bold flex-1">
+                  className="ox-btn-primary !py-2.5 !text-[15px] font-bold flex-1">
             {p.confirmLabel}
           </button>
         </div>

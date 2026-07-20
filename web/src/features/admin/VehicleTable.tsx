@@ -99,7 +99,7 @@ export default function VehicleTable({ rows, onEdit }: Props) {
       </colgroup>
 
       <thead>
-        <tr className="border-b border-dashed border-[#2c2e33] text-[10px] font-bold uppercase tracking-[0.08em] text-ox-subtle/80">
+        <tr className="border-b border-dashed border-[#2c2e33] text-[11px] font-bold uppercase tracking-[0.08em] text-ox-subtle/80">
           <th className="text-left  px-3 py-2">{t('table.vehicle')}</th>
           <th className="text-left  px-3 py-2">{t('table.spawn_code')}</th>
           <th className="text-left  px-3 py-2">{t('admin.sold_at')} <span className="font-normal normal-case tracking-normal text-ox-subtle/60">{t('admin.click_toggle')}</span></th>
@@ -114,7 +114,7 @@ export default function VehicleTable({ rows, onEdit }: Props) {
       <tbody>
         {rows.length === 0 && (
           <tr>
-            <td colSpan={8} className="text-[13px] text-ox-subtle font-medium px-3 py-6 text-center">
+            <td colSpan={8} className="text-[14px] text-ox-subtle font-medium px-3 py-6 text-center">
               {t('admin.no_match')}
             </td>
           </tr>
@@ -122,16 +122,16 @@ export default function VehicleTable({ rows, onEdit }: Props) {
 
         {rows.map((r) => (
           <tr key={r.model}
-              className="border-b border-[#2c2e33] hover:bg-[#25262b] text-[13px]">
+              className="border-b border-[#2c2e33] hover:bg-[#25262b] text-[14px]">
             <td className="px-3 py-2.5 truncate">
               <span className="font-bold text-ox-bright">
                 {r.brand && r.brand !== 'Generic' ? `${r.brand} ${r.name || r.model}` : (r.name || r.model)}
               </span>
             </td>
-            <td className="px-3 py-2.5 truncate text-[12px] font-mono text-ox-subtle">
+            <td className="px-3 py-2.5 truncate text-[13px] font-mono text-ox-subtle">
               {r.model}
             </td>
-            <td className="px-3 py-2.5 text-[12px]">
+            <td className="px-3 py-2.5 text-[13px]">
               {(!r.eligible || r.eligible.length === 0) ? (
                 <span className="text-ox-subtle/40">{t('admin.no_eligible')}</span>
               ) : (
@@ -145,7 +145,7 @@ export default function VehicleTable({ rows, onEdit }: Props) {
                               disabled={isToggling}
                               onClick={() => onToggleLot(r, k)}
                               title={active ? t('admin.chip_remove', k) : t('admin.chip_add', k)}
-                              className={`px-2 py-0.5 rounded-md text-[10px] font-bold border transition-colors whitespace-nowrap ${
+                              className={`px-2 py-0.5 rounded-md text-[11px] font-bold border transition-colors whitespace-nowrap ${
                                 active
                                   ? 'bg-ox-bright text-ox-bg border-white'
                                   : 'bg-transparent text-ox-subtle border-[#373a40] hover:border-white/40 hover:text-ox-text line-through decoration-white/20'
@@ -160,7 +160,7 @@ export default function VehicleTable({ rows, onEdit }: Props) {
             <td className="px-3 py-2.5 truncate text-ox-subtle font-medium capitalize">
               {r.category}
             </td>
-            <td className="px-3 py-2.5 text-[12px] font-mono whitespace-nowrap">
+            <td className="px-3 py-2.5 text-[13px] font-mono whitespace-nowrap">
               {(r.minBuild ?? 0) <= 0 ? (
                 <span className="text-ox-subtle/40">—</span>
               ) : r.supported === false ? (
@@ -180,13 +180,13 @@ export default function VehicleTable({ rows, onEdit }: Props) {
             </td>
             <td className="px-1 py-2.5 text-center">
               <button type="button" onClick={() => onEdit(r)}
-                      className="inline-flex items-center gap-1 px-2 py-1 text-[12px] font-bold text-ox-bright hover:opacity-80 transition-opacity">
+                      className="inline-flex items-center gap-1 px-2 py-1 text-[13px] font-bold text-ox-bright hover:opacity-80 transition-opacity">
                 <FaPencil size={11} /> {t('common.edit')}
               </button>
             </td>
             <td className="px-1 py-2.5 text-center">
               <button type="button" onClick={() => askDelete(r)}
-                      className="inline-flex items-center gap-1 px-2 py-1 text-[12px] font-bold text-red-300 hover:text-red-200 transition-colors">
+                      className="inline-flex items-center gap-1 px-2 py-1 text-[13px] font-bold text-red-300 hover:text-red-200 transition-colors">
                 <FaTrash size={11} /> {t('common.delete')}
               </button>
             </td>

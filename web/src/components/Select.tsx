@@ -49,10 +49,10 @@ export interface SelectProps<T extends string | number> {
 }
 
 const SIZES: Record<Size, string> = {
-  xs: 'px-2 py-1 text-[12px]',
-  sm: 'px-2.5 py-1.5 text-[12px]',
-  md: 'px-3 py-2 text-[13px]',
-  lg: 'px-3 py-1.5 text-[20px] font-bold',
+  xs: 'px-2 py-1 text-[13px]',
+  sm: 'px-2.5 py-1.5 text-[13px]',
+  md: 'px-3 py-2 text-[14px]',
+  lg: 'px-3 py-1.5 text-[22px] font-bold',
 };
 
 interface Pos {
@@ -265,7 +265,7 @@ export default function Select<T extends string | number>({
           }}
         >
           {options.length === 0 && (
-            <div className="px-2.5 py-2 text-[12px] text-ox-subtle font-medium">{t('common.no_options')}</div>
+            <div className="px-2.5 py-2 text-[13px] text-ox-subtle font-medium">{t('common.no_options')}</div>
           )}
           {options.map((opt, i) => {
             const isSel = opt.value === value;
@@ -281,7 +281,7 @@ export default function Select<T extends string | number>({
                 onMouseEnter={() => !opt.disabled && setActive(i)}
                 onClick={() => pick(opt)}
                 className={[
-                  'w-full flex items-center gap-2 px-2.5 py-2 rounded-[6px] text-left text-[13px] font-semibold transition-colors',
+                  'w-full flex items-center gap-2 px-2.5 py-2 rounded-[6px] text-left text-[14px] font-semibold transition-colors',
                   opt.disabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer',
                   isActive && !opt.disabled ? 'bg-[#2c2e33]' : '',
                   isSel ? 'text-white' : 'text-ox-text hover:text-white',

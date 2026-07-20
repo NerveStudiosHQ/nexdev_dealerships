@@ -43,17 +43,17 @@ export default function Sales() {
 
       <div className="flex items-center justify-end gap-2">
         <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)}
-                className="ox-btn !px-3 !py-1.5 !text-[12px]">
+                className="ox-btn !px-3 !py-1.5 !text-[13px]">
           <FaChevronLeft size={10} /> {t('common.prev')}
         </button>
         <button type="button" disabled={page >= totalPages} onClick={() => setPage(page + 1)}
-                className="ox-btn !px-3 !py-1.5 !text-[12px]">
+                className="ox-btn !px-3 !py-1.5 !text-[13px]">
           {t('common.next')} <FaChevronRight size={10} />
         </button>
       </div>
 
       {rows.length === 0 && (
-        <span className="text-[13px] text-ox-subtle font-medium px-3 py-4">{t('mgmt.sales.empty')}</span>
+        <span className="text-[14px] text-ox-subtle font-medium px-3 py-4">{t('mgmt.sales.empty')}</span>
       )}
 
       <div className="ox-table-head grid grid-cols-[2fr_1fr_1fr_1fr_auto] gap-2">
@@ -66,19 +66,19 @@ export default function Sales() {
 
       <div className="flex flex-col gap-1.5">
         {rows.map((s) => (
-          <div key={s.id} className="ox-card grid grid-cols-[2fr_1fr_1fr_1fr_auto] gap-2 items-center px-3 py-2 text-[13px]">
+          <div key={s.id} className="ox-card grid grid-cols-[2fr_1fr_1fr_1fr_auto] gap-2 items-center px-3 py-2 text-[14px]">
             <div className="flex flex-col min-w-0">
               <span className="font-bold text-ox-bright truncate">{s.vehicle_name || s.vehicle_model}</span>
-              <span className="text-[10px] font-mono text-ox-subtle truncate">{s.plate}</span>
+              <span className="text-[11px] font-mono text-ox-subtle truncate">{s.plate}</span>
             </div>
             <div className="flex flex-col min-w-0">
               <span className="text-ox-text font-semibold truncate">{s.player_name || t('common.unknown')}</span>
-              <span className="text-[10px] font-mono text-ox-subtle truncate">{s.identifier}</span>
+              <span className="text-[11px] font-mono text-ox-subtle truncate">{s.identifier}</span>
             </div>
             <span className={`ox-pill ${s.payment_kind === 'finance' ? 'ox-pill-info' : 'ox-pill-success'} w-fit`}>
               {s.payment_kind === 'finance' ? t('status.financed') : t('status.full')}
             </span>
-            <span className="text-[11px] font-mono text-ox-subtle">{dateStr(s.created_at)}</span>
+            <span className="text-[12px] font-mono text-ox-subtle">{dateStr(s.created_at)}</span>
             <span className="font-mono font-bold text-ox-bright text-right">${fmt(s.final_price)}</span>
           </div>
         ))}

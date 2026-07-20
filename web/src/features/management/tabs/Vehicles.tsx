@@ -54,13 +54,13 @@ export default function Vehicles() {
           placeholder={t('mgmt.vehicles.search')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="flex-1 min-w-[240px] bg-[#25262b] border border-[#373a40] rounded-md px-3 py-2 text-[14px] font-semibold text-ox-bright placeholder:text-ox-subtle outline-none focus:border-white/40"
+          className="flex-1 min-w-[240px] bg-[#25262b] border border-[#373a40] rounded-md px-3 py-2 text-[15px] font-semibold text-ox-bright placeholder:text-ox-subtle outline-none focus:border-white/40"
         />
-        <label className="flex items-center gap-2 text-[12px] font-bold text-ox-subtle cursor-pointer">
+        <label className="flex items-center gap-2 text-[13px] font-bold text-ox-subtle cursor-pointer">
           <input type="checkbox" checked={showHidden} onChange={(e) => setShowHidden(e.target.checked)} />
           {t('mgmt.vehicles.show_hidden')}
         </label>
-        <span className="text-[12px] font-mono font-semibold text-ox-text">
+        <span className="text-[13px] font-mono font-semibold text-ox-text">
           {filtered.length} / {rows.length}
         </span>
       </div>
@@ -76,10 +76,10 @@ export default function Vehicles() {
       <div className="flex flex-col gap-1.5">
         {filtered.map((r) => (
           <div key={r.model}
-               className={`ox-card grid grid-cols-[2fr_1fr_1fr_auto_auto] gap-2 items-center px-3 py-2.5 text-[13px] ${r.hidden ? 'opacity-60' : ''}`}>
+               className={`ox-card grid grid-cols-[2fr_1fr_1fr_auto_auto] gap-2 items-center px-3 py-2.5 text-[14px] ${r.hidden ? 'opacity-60' : ''}`}>
             <div className="flex flex-col min-w-0">
               <span className="font-bold text-ox-bright truncate">{r.name || r.model}</span>
-              <span className="text-[10px] font-mono text-ox-subtle truncate">{r.model}</span>
+              <span className="text-[11px] font-mono text-ox-subtle truncate">{r.model}</span>
             </div>
             <span className="text-ox-text font-semibold truncate">{r.brand || '-'}</span>
             <span className="text-ox-subtle font-medium truncate">{r.category}</span>
@@ -88,7 +88,7 @@ export default function Vehicles() {
               type="button"
               disabled={busy === r.model}
               onClick={() => onToggle(r)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-[8px] text-[11px] font-bold border transition-colors ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-[8px] text-[12px] font-bold border transition-colors ${
                 r.hidden
                   ? 'bg-transparent text-ox-subtle border-[#373a40] hover:border-white/40'
                   : 'bg-ox-bright text-ox-bg border-white'

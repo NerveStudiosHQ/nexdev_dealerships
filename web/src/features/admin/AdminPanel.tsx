@@ -49,7 +49,7 @@ export default function AdminPanel() {
           <div className="ox-panel flex flex-col animate-scale-in">
             <div className="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-[#2c2e33]">
               <div className="flex flex-col">
-                <span className="text-[15px] font-bold text-ox-bright tracking-tight">{t('admin.landing_title')}</span>
+                <span className="text-[16px] font-bold text-ox-bright tracking-tight">{t('admin.landing_title')}</span>
               </div>
               <button type="button" onClick={closeAdmin}
                       aria-label={t('common.close')}
@@ -92,8 +92,8 @@ function LandingCard({ label, desc, icon, onClick }: LandingCardProps) {
       <span className="w-12 h-12 rounded-[12px] bg-[#2c2e33] border border-[#373a40] flex items-center justify-center text-ox-bright">
         {icon}
       </span>
-      <span className="text-[14px] font-bold text-ox-bright">{label}</span>
-      {desc && <span className="text-[10px] font-medium uppercase tracking-[0.06em] text-ox-subtle">{desc}</span>}
+      <span className="text-[15px] font-bold text-ox-bright">{label}</span>
+      {desc && <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-ox-subtle">{desc}</span>}
     </motion.button>
   );
 }

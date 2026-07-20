@@ -30,7 +30,7 @@ body {
   background: none !important;
   margin: 0;
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  font-size: 14px;
+  font-size: 15px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -140,7 +140,7 @@ input[type='checkbox']:checked::after {
   }
 
   .ox-btn {
-    @apply h-9 px-4 text-[13px] font-semibold transition-colors duration-150 cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap;
+    @apply h-11 px-4 text-[14px] font-semibold transition-colors duration-150 cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap;
     background: #25262b;
     border: 1px solid #373a40;
     color: #c1c2c5;
@@ -199,11 +199,11 @@ input[type='checkbox']:checked::after {
 
   /* Slim button (compact toolbar variant of ox-btn, same hover behavior). */
   .ox-btn-slim {
-    @apply ox-btn !h-8 !px-3 !text-[12px];
+    @apply ox-btn !h-10 !px-3 !text-[13px];
   }
 
   .ox-input {
-    @apply w-full h-9 pl-10 pr-4 py-0 text-[14px] font-medium transition-colors duration-150 outline-none;
+    @apply w-full h-11 pl-10 pr-4 py-0 text-[15px] font-medium transition-colors duration-150 outline-none;
     background: #25262b;
     border: 1px solid #373a40;
     color: #c1c2c5;
@@ -216,7 +216,7 @@ input[type='checkbox']:checked::after {
 
   /* Compact input — for inline editors inside tables and toolbars. */
   .ox-input-slim {
-    @apply w-full h-8 px-3 py-0 text-[13px] font-medium transition-colors duration-150 outline-none;
+    @apply w-full h-10 px-3 py-0 text-[14px] font-medium transition-colors duration-150 outline-none;
     background: #25262b;
     border: 1px solid #373a40;
     color: #c1c2c5;
@@ -234,12 +234,12 @@ input[type='checkbox']:checked::after {
 
   /* Form labels — the "MODEL", "QTY", "PAY FROM" headers above an input. */
   .ox-label {
-    @apply text-[11px] font-bold uppercase tracking-[0.08em];
+    @apply text-[12px] font-bold uppercase tracking-[0.08em];
     color: #909296;
   }
 
   .ox-chip {
-    @apply inline-flex items-center px-2.5 py-1 text-[11px] font-bold tracking-normal;
+    @apply inline-flex items-center px-2.5 py-1 text-[12px] font-bold tracking-normal;
     background: #2c2e33;
     border: 1px solid #373a40;
     color: #c1c2c5;
@@ -272,7 +272,7 @@ input[type='checkbox']:checked::after {
 
   /* Section header bar — title + optional icon on a solid strip. */
   .ox-section-head {
-    @apply flex items-center gap-2.5 px-3 py-2 text-[11px] font-bold uppercase tracking-[0.06em];
+    @apply flex items-center gap-2.5 px-3 py-2 text-[12px] font-bold uppercase tracking-[0.06em];
     color: #c1c2c5;
     background: #141517;
     border: 1px solid #2c2e33;
@@ -284,7 +284,7 @@ input[type='checkbox']:checked::after {
     border: 1px solid #373a40;
   }
   .ox-section-sub {
-    @apply text-[12px] font-medium ml-auto;
+    @apply text-[13px] font-medium ml-auto;
     color: #909296;
     text-transform: none;
     letter-spacing: 0;
@@ -292,14 +292,14 @@ input[type='checkbox']:checked::after {
 
   /* Column header strip — pair with a grid row. */
   .ox-table-head {
-    @apply text-[11px] font-bold uppercase tracking-[0.08em] px-3 py-1.5;
+    @apply text-[12px] font-bold uppercase tracking-[0.08em] px-3 py-1.5;
     color: #909296;
     border-bottom: 1px solid #2c2e33;
   }
 
   /* Status pills. All share the same shape; only colour varies. */
   .ox-pill {
-    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-[0.06em] border whitespace-nowrap;
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-[0.06em] border whitespace-nowrap;
   }
   .ox-pill-success { background: rgba( 16,185,129,0.10); color: #6ee7b7; border-color: rgba( 16,185,129,0.35); }
   .ox-pill-warn    { background: rgba(245,158, 11,0.10); color: #fcd34d; border-color: rgba(245,158, 11,0.35); }
@@ -311,8 +311,8 @@ input[type='checkbox']:checked::after {
      Shared nex-* vocabulary (kept for ported components)
      ═══════════════════════════════════════════════════════════ */
   .nex-btn {
-    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-nex
-           text-[13px] font-medium tracking-tight
+    @apply inline-flex items-center justify-center gap-2 h-11 px-4 rounded-nex
+           text-[14px] font-medium tracking-tight
            transition-colors duration-150 select-none cursor-pointer border
            disabled:opacity-50 disabled:pointer-events-none;
     background: #25262b;
@@ -324,8 +324,8 @@ input[type='checkbox']:checked::after {
     background: #2c2e33;
   }
   .nex-btn-primary {
-    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-nex
-           text-[13px] font-semibold tracking-tight
+    @apply inline-flex items-center justify-center gap-2 h-11 px-4 rounded-nex
+           text-[14px] font-semibold tracking-tight
            transition-all duration-150 select-none cursor-pointer
            active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none;
     background: rgb(var(--nex-accent-rgb));
@@ -335,7 +335,7 @@ input[type='checkbox']:checked::after {
   .nex-btn-primary:hover { filter: brightness(0.85); }
   .nex-btn-ghost {
     @apply inline-flex items-center justify-center gap-2 px-2.5 py-1.5 rounded-nex-sm
-           text-[13px] font-medium
+           text-[14px] font-medium
            transition-colors duration-150 select-none cursor-pointer
            disabled:opacity-50 disabled:pointer-events-none;
     color: #909296;
@@ -343,8 +343,8 @@ input[type='checkbox']:checked::after {
   .nex-btn-ghost:hover { background: #25262b; color: #c1c2c5; }
 
   .nex-input {
-    @apply w-full h-9 px-3.5 py-0 rounded-nex border
-           text-[14px] font-medium
+    @apply w-full h-10 px-3.5 py-0 rounded-nex border
+           text-[15px] font-medium
            transition-colors duration-150;
     background: #25262b;
     border-color: #373a40;
@@ -355,7 +355,7 @@ input[type='checkbox']:checked::after {
   }
   .nex-card .nex-input { background: #1a1b1e; }
   .nex-label {
-    @apply block text-[13px] font-semibold mb-2;
+    @apply block text-[14px] font-semibold mb-2;
     color: #c1c2c5;
   }
 
@@ -381,7 +381,7 @@ input[type='checkbox']:checked::after {
   }
 
   .nex-section-header {
-    @apply text-[11px] font-semibold uppercase tracking-wider;
+    @apply text-[12px] font-semibold uppercase tracking-wider;
     color: #909296;
   }
 }

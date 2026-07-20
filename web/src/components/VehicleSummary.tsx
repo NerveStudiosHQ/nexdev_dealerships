@@ -41,7 +41,7 @@ export default function VehicleSummary() {
   if (!activeVehicle) {
     return (
       <div className="flex items-center justify-center min-h-[80px]">
-        <span className="text-[13px] font-semibold text-ox-text tracking-normal">
+        <span className="text-[14px] font-semibold text-ox-text tracking-normal">
           {t('summary.select_prompt', placeholderNoun)}
         </span>
       </div>
@@ -56,13 +56,13 @@ export default function VehicleSummary() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
     >
-      <span className="text-[11px] font-mono font-semibold text-ox-subtle tracking-normal uppercase">
+      <span className="text-[12px] font-mono font-semibold text-ox-subtle tracking-normal uppercase">
         {activeVehicle.brand || 'Generic'}
       </span>
-      <span className="text-[22px] font-bold text-ox-bright leading-tight truncate">
+      <span className="text-[24px] font-bold text-ox-bright leading-tight truncate">
         {activeVehicle.name}
       </span>
-      <span className="text-[11px] font-mono font-medium text-ox-text tracking-normal">
+      <span className="text-[12px] font-mono font-medium text-ox-text tracking-normal">
         {capFirst(activeVehicle.category)}
         <span className="text-ox-subtle"> · </span>
         {t('rating.label')} <span className="text-ox-bright font-bold tabular-nums">{animatedScore}</span>

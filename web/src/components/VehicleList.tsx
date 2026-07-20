@@ -50,8 +50,8 @@ export default function VehicleList() {
   if (!visible.length) {
     return (
       <div className="ox-panel h-full flex flex-col items-center justify-center gap-2 text-center px-6">
-        <span className="text-[16px] font-bold text-ox-bright">{t('list.empty_title')}</span>
-        <span className="text-[12px] font-medium text-ox-subtle max-w-[30ch] leading-snug">
+        <span className="text-[17px] font-bold text-ox-bright">{t('list.empty_title')}</span>
+        <span className="text-[13px] font-medium text-ox-subtle max-w-[30ch] leading-snug">
           {t('list.empty_desc')}
         </span>
       </div>

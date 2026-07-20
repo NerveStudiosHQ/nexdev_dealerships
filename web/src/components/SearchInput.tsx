@@ -31,7 +31,7 @@ export default function SearchInput({ placeholder }: Props) {
         className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-ox-subtle" />
 
       {matches !== null && (
-        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] font-mono font-semibold text-ox-bright pointer-events-none">
+        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[13px] font-mono font-semibold text-ox-bright pointer-events-none">
           {matches} {matches === 1 ? t('header.hit_one') : t('header.hit_many')}
         </span>
       )}

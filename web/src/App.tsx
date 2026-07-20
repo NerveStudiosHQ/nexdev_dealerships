@@ -166,7 +166,7 @@ export default function App() {
       </section>
 
       {/* Watermark */}
-      <span className="absolute right-4 bottom-3 text-[10px] font-mono font-medium tracking-wider text-[#5c5f66] pointer-events-none select-none">
+      <span className="absolute right-4 bottom-3 text-[11px] font-mono font-medium tracking-wider text-[#5c5f66] pointer-events-none select-none">
         nexdev_dealerships
       </span>
     </main>

@@ -35,7 +35,7 @@ export default function Settings() {
     <div className="flex flex-col gap-5 pt-2 max-w-[520px]">
       {/* Read-only context (where the lot lives, who owns it) */}
       <div className="ox-card p-4 flex flex-col gap-1.5">
-        <span className="text-[11px] font-bold text-ox-subtle">{t('mgmt.settings.readonly')}</span>
+        <span className="text-[12px] font-bold text-ox-subtle">{t('mgmt.settings.readonly')}</span>
 
         <Row label={t('mgmt.settings.id')} value={
           <span className="font-mono font-bold text-ox-bright">{snapshot.key}</span>
@@ -63,7 +63,7 @@ export default function Settings() {
                 <span className="font-bold text-ox-bright text-right">
                   {snapshot.ownership.ownerName || snapshot.ownership.ownerIdentifier}
                   {snapshot.ownership.ownerName && (
-                    <span className="block text-[10px] font-mono font-medium text-ox-subtle">
+                    <span className="block text-[11px] font-mono font-medium text-ox-subtle">
                       {snapshot.ownership.ownerIdentifier}
                     </span>
                   )}
@@ -77,34 +77,34 @@ export default function Settings() {
           <span className="font-bold text-ox-bright">{snapshot.categories.length}</span>
         } />
 
-        <span className="text-[10px] font-medium text-ox-subtle leading-snug pt-1">
+        <span className="text-[11px] font-medium text-ox-subtle leading-snug pt-1">
           {t('mgmt.settings.hint')}
         </span>
       </div>
 
       {/* Editable: just the display name */}
       <div className="flex flex-col gap-1.5">
-        <span className="text-[12px] font-bold text-ox-subtle">{t('mgmt.settings.name_label')}</span>
+        <span className="text-[13px] font-bold text-ox-subtle">{t('mgmt.settings.name_label')}</span>
         <input
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
           maxLength={64}
           placeholder={snapshot.name}
-          className="bg-[#25262b] border border-[#373a40] rounded-md px-3 py-2 text-[14px] font-bold text-ox-bright outline-none focus:border-white/40"
+          className="bg-[#25262b] border border-[#373a40] rounded-md px-3 py-2 text-[15px] font-bold text-ox-bright outline-none focus:border-white/40"
         />
-        <span className="text-[10px] font-medium text-ox-subtle leading-snug">
+        <span className="text-[11px] font-medium text-ox-subtle leading-snug">
           {t('mgmt.settings.name_hint')}
         </span>
       </div>
 
       <div className="flex items-center gap-3">
         <button type="button" disabled={busy || !dirty || !name.trim()} onClick={onSave}
-                className="ox-btn-blue !text-[14px]">
+                className="ox-btn-blue !text-[15px]">
           {busy ? t('common.saving') : t('common.save')}
         </button>
-        {status === 'saved'  && <span className="text-[13px] font-bold text-emerald-300 animate-fade-in">{t('mgmt.save_ok')}</span>}
-        {status === 'failed' && <span className="text-[13px] font-bold text-red-300 animate-fade-in">{t('mgmt.save_failed')}</span>}
+        {status === 'saved'  && <span className="text-[14px] font-bold text-emerald-300 animate-fade-in">{t('mgmt.save_ok')}</span>}
+        {status === 'failed' && <span className="text-[14px] font-bold text-red-300 animate-fade-in">{t('mgmt.save_failed')}</span>}
       </div>
     </div>
   );
@@ -112,7 +112,7 @@ export default function Settings() {
 
 function Row({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="flex justify-between items-start text-[13px] gap-3">
+    <div className="flex justify-between items-start text-[14px] gap-3">
       <span className="text-ox-subtle font-semibold shrink-0">{label}</span>
       <span className="text-right">{value}</span>
     </div>

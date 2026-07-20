@@ -73,16 +73,16 @@ export default function SetOwnerModal(p: Props) {
       {p.dealership.ownerIdentifier && (
         <div className="ox-card px-3 py-2 flex items-center justify-between gap-3">
           <div className="flex flex-col min-w-0">
-            <span className="text-[11px] font-bold text-ox-subtle">{t('admin.current_owner')}</span>
-            <span className="text-[14px] font-bold text-ox-bright truncate">
+            <span className="text-[12px] font-bold text-ox-subtle">{t('admin.current_owner')}</span>
+            <span className="text-[15px] font-bold text-ox-bright truncate">
               {p.dealership.ownerName || p.dealership.ownerIdentifier}
             </span>
             {p.dealership.ownerName && (
-              <span className="text-[11px] font-mono text-ox-subtle truncate">{p.dealership.ownerIdentifier}</span>
+              <span className="text-[12px] font-mono text-ox-subtle truncate">{p.dealership.ownerIdentifier}</span>
             )}
           </div>
           <button type="button" disabled={busy} onClick={onClear}
-                  className="px-3 py-1.5 rounded-md text-[12px] font-bold border border-red-400/40 text-red-200 bg-red-500/10 hover:bg-red-500/20 transition-colors">
+                  className="px-3 py-1.5 rounded-md text-[13px] font-bold border border-red-400/40 text-red-200 bg-red-500/10 hover:bg-red-500/20 transition-colors">
             {t('admin.clear_owner')}
           </button>
         </div>
@@ -92,7 +92,7 @@ export default function SetOwnerModal(p: Props) {
       <div className="flex gap-1.5">
         {(['online', 'manual'] as const).map((t2) => (
           <button key={t2} type="button" onClick={() => setTab(t2)}
-                  className={`flex-1 px-3 py-1.5 rounded-md text-[12px] font-bold border capitalize transition-colors ${
+                  className={`flex-1 px-3 py-1.5 rounded-md text-[13px] font-bold border capitalize transition-colors ${
                     tab === t2
                       ? 'bg-ox-bright text-ox-bg border-white'
                       : 'bg-transparent text-ox-text border-[#373a40] hover:border-white/40'
@@ -107,12 +107,12 @@ export default function SetOwnerModal(p: Props) {
           <Text value={q} onChange={setQ} placeholder="…" />
           <div className="mt-2 flex flex-col gap-1 max-h-[260px] overflow-y-auto pr-1 -mr-1">
             {filtered.length === 0 && (
-              <span className="text-[12px] text-ox-subtle px-2 py-2">{t('picker.no_match')}</span>
+              <span className="text-[13px] text-ox-subtle px-2 py-2">{t('picker.no_match')}</span>
             )}
             {filtered.map((o) => (
               <button key={o.identifier + o.source} type="button"
                       onClick={() => setPicked(o)}
-                      className={`text-left px-3 py-2 rounded-md border text-[13px] transition-colors ${
+                      className={`text-left px-3 py-2 rounded-md border text-[14px] transition-colors ${
                         picked?.identifier === o.identifier
                           ? 'bg-[#2c2e33] border-white/45'
                           : 'bg-transparent border-[#2c2e33] hover:border-[#5c5f66]'
@@ -120,9 +120,9 @@ export default function SetOwnerModal(p: Props) {
                 <div className="flex justify-between items-start gap-2">
                   <div className="flex flex-col min-w-0">
                     <span className="font-bold text-ox-bright truncate">{o.name}</span>
-                    <span className="text-[11px] font-mono text-ox-subtle truncate">{o.identifier}</span>
+                    <span className="text-[12px] font-mono text-ox-subtle truncate">{o.identifier}</span>
                   </div>
-                  <span className="text-[10px] font-mono text-ox-subtle whitespace-nowrap">{t('common.id_label', o.source)}</span>
+                  <span className="text-[11px] font-mono text-ox-subtle whitespace-nowrap">{t('common.id_label', o.source)}</span>
                 </div>
               </button>
             ))}
@@ -141,7 +141,7 @@ export default function SetOwnerModal(p: Props) {
         </>
       )}
 
-      {err && <span className="text-[12px] font-bold text-red-300 animate-fade-in">{err}</span>}
+      {err && <span className="text-[13px] font-bold text-red-300 animate-fade-in">{err}</span>}
 
       <div className="flex justify-end gap-2 pt-1">
         <button type="button" onClick={p.onClose}

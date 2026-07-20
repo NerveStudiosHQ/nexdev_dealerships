@@ -44,7 +44,7 @@ export default function CategoryList() {
               whileTap={{ scale: 0.94 }}
               onClick={() => setCategory(category)}
               title={titleFor(category)}
-              className={`relative shrink-0 px-3 py-1.5 rounded-md border whitespace-nowrap text-[12px] font-bold tracking-tight transition-all duration-150 flex items-center gap-2 ${
+              className={`relative shrink-0 px-3 py-1.5 rounded-md border whitespace-nowrap text-[13px] font-bold tracking-tight transition-all duration-150 flex items-center gap-2 ${
                 active
                   ? 'bg-ox-bright text-accent-fg border-white'
                   : 'bg-transparent text-ox-text border-[#373a40] hover:border-white/40 hover:text-ox-bright'
@@ -52,7 +52,7 @@ export default function CategoryList() {
             >
               <span>{titleFor(category)}</span>
               <span
-                className={`text-[10px] font-mono font-semibold tabular-nums ${
+                className={`text-[11px] font-mono font-semibold tabular-nums ${
                   active ? 'text-accent-fg/70' : 'text-ox-subtle'
                 }`}
               >

@@ -130,7 +130,7 @@ export default function AddVehicleModal({ categories, dealerships, lotCategories
              hint={t('admin.sold_at_hint')}>
         <div className="flex flex-wrap gap-1.5">
           {dealerships.length === 0 && (
-            <span className="text-[12px] text-ox-subtle">{t('admin.no_dealerships')}</span>
+            <span className="text-[13px] text-ox-subtle">{t('admin.no_dealerships')}</span>
           )}
           {dealerships.map((k) => {
             const isEligible = eligible.includes(k);
@@ -143,7 +143,7 @@ export default function AddVehicleModal({ categories, dealerships, lotCategories
         </div>
       </Field>
 
-      {err && <span className="text-[12px] font-bold text-red-300 animate-fade-in">{err}</span>}
+      {err && <span className="text-[13px] font-bold text-red-300 animate-fade-in">{err}</span>}
 
       <div className="flex justify-end gap-2 pt-1">
         <button type="button" onClick={onClose}
@@ -167,7 +167,7 @@ function ChipTri({ label, active, disabled, onClick }:
   return (
     <button type="button" onClick={onClick} disabled={disabled}
             title={disabled ? t('admin.chip_disabled_title') : undefined}
-            className={`px-2.5 py-1 rounded-md text-[11px] font-bold border transition-colors ${
+            className={`px-2.5 py-1 rounded-md text-[12px] font-bold border transition-colors ${
               disabled
                 ? 'bg-transparent text-ox-subtle/40 border-[#2c2e33] cursor-not-allowed line-through'
                 : active
@@ -202,9 +202,9 @@ export function Modal({ onClose, title, children, wide }:
            {...dialogPop}>
         {/* Sticky header so the title stays visible while the body scrolls. */}
         <div className="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-[#2c2e33]">
-          <span className="text-[15px] font-bold text-ox-bright tracking-tight truncate">{title}</span>
+          <span className="text-[16px] font-bold text-ox-bright tracking-tight truncate">{title}</span>
           <button type="button" onClick={onClose} aria-label={t('common.close')}
-                  className="w-7 h-7 rounded-md flex items-center justify-center text-ox-subtle hover:text-ox-bright hover:bg-[#2c2e33] transition-colors text-[18px] font-bold leading-none">
+                  className="w-7 h-7 rounded-md flex items-center justify-center text-ox-subtle hover:text-ox-bright hover:bg-[#2c2e33] transition-colors text-[19px] font-bold leading-none">
             ×
           </button>
         </div>
@@ -224,7 +224,7 @@ export function Field({ label, hint, children }:
     <div className="flex flex-col gap-1.5">
       <span className="ox-label">{label}</span>
       {children}
-      {hint && <span className="text-[10px] font-medium text-ox-subtle/80 leading-snug">{hint}</span>}
+      {hint && <span className="text-[11px] font-medium text-ox-subtle/80 leading-snug">{hint}</span>}
     </div>
   );
 }
@@ -276,7 +276,7 @@ export function BuildField({ value, onChange, knownBuilds, serverBuild, autoBuil
         ]}
       />
       {unsupported && (
-        <span className="text-[10px] font-bold text-amber-300 leading-snug">
+        <span className="text-[11px] font-bold text-amber-300 leading-snug">
           {t('build.warn_server', serverBuild)}
         </span>
       )}
@@ -288,7 +288,7 @@ export function Chip({ label, active, onClick }:
   { label: string; active: boolean; onClick: () => void }) {
   return (
     <button type="button" onClick={onClick}
-            className={`px-2.5 py-1 rounded-md text-[11px] font-bold border transition-colors ${
+            className={`px-2.5 py-1 rounded-md text-[12px] font-bold border transition-colors ${
               active
                 ? 'bg-ox-bright text-ox-bg border-white'
                 : 'bg-transparent text-ox-text border-[#373a40] hover:border-white/40'

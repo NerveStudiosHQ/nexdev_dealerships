@@ -141,7 +141,7 @@ export default function ManagementMenu() {
                   type="button"
                   onClick={onBack}
                   title={t('common.back')}
-                  className="shrink-0 mt-0.5 w-9 h-9 rounded-[10px] flex items-center justify-center text-ox-subtle hover:text-ox-bright hover:bg-[#2c2e33] border border-[#2c2e33] transition-colors"
+                  className="shrink-0 mt-0.5 w-10 h-10 rounded-[10px] flex items-center justify-center text-ox-subtle hover:text-ox-bright hover:bg-[#2c2e33] border border-[#2c2e33] transition-colors"
                 >
                   <FaArrowLeft size={14} />
                 </button>
@@ -171,7 +171,7 @@ export default function ManagementMenu() {
 
                   {/* Stats row */}
                   {snapshot && (
-                    <div className="flex items-center gap-3 flex-wrap text-[11px] text-ox-subtle font-semibold pt-1">
+                    <div className="flex items-center gap-3 flex-wrap text-[12px] text-ox-subtle font-semibold pt-1">
                       {snapshot.ownership?.ownerJob && (
                         <>
                           <span className="inline-flex items-center gap-1.5">
@@ -224,7 +224,7 @@ export default function ManagementMenu() {
               </div>
 
               <button type="button" onClick={closeManagement}
-                      className="ox-btn !px-3 !py-2 !text-[13px] shrink-0">{t('common.close')}</button>
+                      className="ox-btn !px-3 !py-2 !text-[14px] shrink-0">{t('common.close')}</button>
             </header>
 
             {/* Tab strip — single row. Compact padding + the wider panel keep
@@ -256,7 +256,7 @@ export default function ManagementMenu() {
                 on each switch, which retriggers the fade-in animation. */}
             <div className="flex-1 min-h-0 overflow-y-auto pr-1 -mr-1">
               {items.length === 0 && (
-                <div className="text-[15px] text-ox-subtle font-medium animate-fade-in">
+                <div className="text-[16px] text-ox-subtle font-medium animate-fade-in">
                   {t('mgmt.no_access')}
                 </div>
               )}

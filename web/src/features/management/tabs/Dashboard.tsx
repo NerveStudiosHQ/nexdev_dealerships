@@ -61,15 +61,15 @@ export default function Dashboard() {
       {/* Recent sales */}
       <div className="flex flex-col gap-3">
         {data.recentSales.length === 0 && (
-          <span className="text-[13px] text-ox-subtle font-medium px-3 py-4">{t('mgmt.dashboard.no_sales')}</span>
+          <span className="text-[14px] text-ox-subtle font-medium px-3 py-4">{t('mgmt.dashboard.no_sales')}</span>
         )}
         <div className="flex flex-col gap-2">
           {data.recentSales.map((s) => (
             <div key={s.id}
-                 className="ox-card p-3 grid grid-cols-[1fr_1fr_auto] gap-3 items-center text-[13px]">
+                 className="ox-card p-3 grid grid-cols-[1fr_1fr_auto] gap-3 items-center text-[14px]">
               <div className="flex flex-col min-w-0">
                 <span className="font-bold text-ox-bright truncate">{s.vehicle_name || s.vehicle_model}</span>
-                <span className="text-[11px] font-mono text-ox-subtle truncate">{s.plate}</span>
+                <span className="text-[12px] font-mono text-ox-subtle truncate">{s.plate}</span>
               </div>
               <div className="flex flex-col min-w-0">
                 <span className="font-semibold text-ox-text truncate">{s.player_name || t('common.unknown')}</span>
@@ -79,7 +79,7 @@ export default function Dashboard() {
               </div>
               <div className="flex flex-col items-end">
                 <span className="font-mono font-bold text-ox-bright">${fmt(s.final_price)}</span>
-                <span className="text-[11px] text-ox-subtle">{relTime(s.created_at)}</span>
+                <span className="text-[12px] text-ox-subtle">{relTime(s.created_at)}</span>
               </div>
             </div>
           ))}
@@ -94,13 +94,13 @@ function Kpi({ icon: Icon, label, value, hint, warn }:
   return (
     <div className="ox-card p-4 flex flex-col gap-1.5 relative overflow-hidden">
       <div className="flex items-center justify-between">
-        <span className="text-[10px] font-bold uppercase tracking-[0.06em] text-ox-subtle">{label}</span>
+        <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-ox-subtle">{label}</span>
         <Icon size={14} className={warn ? 'text-red-300' : 'text-ox-subtle/70'} />
       </div>
-      <span className={`text-[26px] font-mono font-bold leading-none ${warn ? 'text-red-300' : 'text-ox-bright'}`}>
+      <span className={`text-[28px] font-mono font-bold leading-none ${warn ? 'text-red-300' : 'text-ox-bright'}`}>
         {value}
       </span>
-      {hint && <span className="text-[11px] font-medium text-ox-subtle">{hint}</span>}
+      {hint && <span className="text-[12px] font-medium text-ox-subtle">{hint}</span>}
     </div>
   );
 }

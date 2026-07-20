@@ -138,12 +138,12 @@ const VehicleBox = forwardRef<HTMLButtonElement, Props>(function VehicleBox({ ve
       <div className="z-10 min-w-0 grid grid-rows-[auto_1fr_auto] h-full">
         {/* HEADER: brand on the left (plain text — no chip), build badge + tier on the right */}
         <div className="flex items-center justify-between gap-2 min-w-0">
-          <span className="text-[10px] font-mono font-semibold text-ox-subtle uppercase tracking-wider truncate max-w-[55%]">
+          <span className="text-[11px] font-mono font-semibold text-ox-subtle uppercase tracking-wider truncate max-w-[55%]">
             {vehicle.brand || 'Generic'}
           </span>
           <span className="flex items-center gap-1.5 whitespace-nowrap">
             {showBadge && (
-              <span className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded leading-none ${
+              <span className={`text-[11px] font-mono font-bold px-1.5 py-0.5 rounded leading-none ${
                 unsupported
                   ? 'bg-amber-500/15 text-amber-300 border border-amber-400/30'
                   : 'text-ox-subtle border border-[#2c2e33]'
@@ -151,7 +151,7 @@ const VehicleBox = forwardRef<HTMLButtonElement, Props>(function VehicleBox({ ve
                 {unsupported ? '⚠ ' : ''}b{minBuild}
               </span>
             )}
-            <span className="text-[10px] font-mono font-semibold text-ox-text">
+            <span className="text-[11px] font-mono font-semibold text-ox-text">
               {tierFor(vehicle.price)}
             </span>
           </span>
@@ -160,22 +160,22 @@ const VehicleBox = forwardRef<HTMLButtonElement, Props>(function VehicleBox({ ve
         {/* BODY: just the vehicle name, vertically centred — the spawn id was
             redundant noise that pushed the name and price apart. */}
         <div className="flex items-center min-w-0">
-          <span className="text-[15px] font-bold text-ox-bright leading-[1.15] truncate">
+          <span className="text-[16px] font-bold text-ox-bright leading-[1.15] truncate">
             {vehicle.name}
           </span>
         </div>
 
         {/* FOOTER: price on the left, subtle active dot on the right */}
         <div className="flex items-center justify-between gap-2 min-w-0">
-          <span className="text-[16px] font-mono font-bold text-ox-bright leading-none whitespace-nowrap tracking-tight">
+          <span className="text-[17px] font-mono font-bold text-ox-bright leading-none whitespace-nowrap tracking-tight">
             ${formatPrice(vehicle.price)}
           </span>
           {blocked ? (
-            <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-amber-300 whitespace-nowrap">
+            <span className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-amber-300 whitespace-nowrap">
               🔒 {t('build.requires', minBuild)}
             </span>
           ) : isActive && (
-            <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-ox-bright animate-fade-in whitespace-nowrap">
+            <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-ox-bright animate-fade-in whitespace-nowrap">
               <span className="inline-block w-1.5 h-1.5 rounded-full bg-ox-bright" />
               {t('list.selected')}
             </span>

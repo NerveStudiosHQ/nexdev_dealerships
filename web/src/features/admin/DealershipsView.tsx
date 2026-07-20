@@ -71,10 +71,10 @@ export default function DealershipsView({ onBack }: Props) {
     <div className="ox-panel h-full flex flex-col px-6 py-5 gap-4 overflow-hidden">
       <header className="flex items-center justify-between gap-4">
         <button type="button" onClick={onBack}
-                className="flex items-center gap-1.5 text-[13px] font-bold text-ox-subtle hover:text-ox-bright transition-colors">
+                className="flex items-center gap-1.5 text-[14px] font-bold text-ox-subtle hover:text-ox-bright transition-colors">
           <FaArrowLeft size={12} /> {t('common.back')}
         </button>
-        <h1 className="text-[20px] font-bold text-ox-bright">{t('admin.dealerships_title')}</h1>
+        <h1 className="text-[22px] font-bold text-ox-bright">{t('admin.dealerships_title')}</h1>
         <button type="button" onClick={closeAdmin} aria-label={t('common.close')}
                 className="text-ox-subtle hover:text-ox-bright transition-colors leading-none">
           <FaXmark size={20} />
@@ -86,10 +86,10 @@ export default function DealershipsView({ onBack }: Props) {
           className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-ox-subtle" />
         <input type="text" placeholder={t('common.search_ph')}
                value={q} onChange={(e) => setQ(e.target.value)}
-               className="w-full bg-[#25262b] border border-[#373a40] rounded-md pl-9 pr-3 py-2 text-[13px] font-semibold text-ox-bright placeholder:text-ox-subtle outline-none focus:border-white/40" />
+               className="w-full bg-[#25262b] border border-[#373a40] rounded-md pl-9 pr-3 py-2 text-[14px] font-semibold text-ox-bright placeholder:text-ox-subtle outline-none focus:border-white/40" />
       </div>
 
-      <div className="text-[12px] font-medium text-ox-subtle bg-[#25262b] border border-[#2c2e33] rounded-md px-3 py-2 leading-snug">
+      <div className="text-[13px] font-medium text-ox-subtle bg-[#25262b] border border-[#2c2e33] rounded-md px-3 py-2 leading-snug">
         {t('admin.dealerships_notice')}
       </div>
 
@@ -107,7 +107,7 @@ export default function DealershipsView({ onBack }: Props) {
             <col style={{ width: '110px' }} /> {/* Manage / Erase */}
           </colgroup>
           <thead>
-            <tr className="border-b border-dashed border-[#2c2e33] text-[10px] font-bold uppercase tracking-[0.08em] text-ox-subtle/80">
+            <tr className="border-b border-dashed border-[#2c2e33] text-[11px] font-bold uppercase tracking-[0.08em] text-ox-subtle/80">
               <th className="text-left px-3 py-2">{t('table.id')}</th>
               <th className="text-left px-3 py-2">{t('table.type')}</th>
               <th className="text-left px-3 py-2">{t('table.name')}</th>
@@ -121,12 +121,12 @@ export default function DealershipsView({ onBack }: Props) {
           </thead>
           <tbody>
             {pageRows.length === 0 && (
-              <tr><td colSpan={9} className="text-[13px] text-ox-subtle font-medium px-3 py-6 text-center">
+              <tr><td colSpan={9} className="text-[14px] text-ox-subtle font-medium px-3 py-6 text-center">
                 {t('admin.no_dealerships_found')}
               </td></tr>
             )}
             {pageRows.map((r) => (
-              <tr key={r.key} className="border-b border-[#2c2e33] hover:bg-[#25262b] text-[13px]">
+              <tr key={r.key} className="border-b border-[#2c2e33] hover:bg-[#25262b] text-[14px]">
                 <td className="px-3 py-2.5 truncate font-mono font-bold text-ox-bright">{r.key}</td>
                 <td className="px-3 py-2.5 truncate text-ox-subtle">{r.type === 'owned' ? t('mgmt.settings.owned') : t('mgmt.settings.self_service')}</td>
                 <td className="px-3 py-2.5 truncate font-bold text-ox-bright">
@@ -154,12 +154,12 @@ export default function DealershipsView({ onBack }: Props) {
                 <td className="px-1 py-2.5 text-center">
                   {r.status === 'removed' ? (
                     <button type="button" onClick={() => setErasing(r)}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold bg-red-500/15 border border-red-400/40 text-red-200 hover:bg-red-500/25 transition-colors whitespace-nowrap">
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[12px] font-bold bg-red-500/15 border border-red-400/40 text-red-200 hover:bg-red-500/25 transition-colors whitespace-nowrap">
                       <FaTrash size={10} /> {t('admin.erase')}
                     </button>
                   ) : r.type === 'owned' ? (
                     <button type="button" onClick={() => setSetting(r)}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold bg-[#2c2e33] text-ox-bright border border-[#373a40] hover:border-white/40 transition-colors whitespace-nowrap">
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[12px] font-bold bg-[#2c2e33] text-ox-bright border border-[#373a40] hover:border-white/40 transition-colors whitespace-nowrap">
                       <FaKey size={10} /> {t('admin.set_owner')}
                     </button>
                   ) : null}
@@ -167,7 +167,7 @@ export default function DealershipsView({ onBack }: Props) {
                 <td className="px-1 py-2.5 text-center">
                   {r.status === 'active' && (
                     <button type="button" onClick={() => setStocking(r)}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold bg-[#2c2e33] text-ox-bright border border-[#373a40] hover:border-white/40 transition-colors whitespace-nowrap">
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[12px] font-bold bg-[#2c2e33] text-ox-bright border border-[#373a40] hover:border-white/40 transition-colors whitespace-nowrap">
                       <FaBoxesStacked size={10} /> {t('admin.stock_btn')}
                     </button>
                   )}
@@ -176,7 +176,7 @@ export default function DealershipsView({ onBack }: Props) {
                   {r.status === 'active' && (
                     <button type="button"
                             onClick={() => fetchNui<boolean>('admin:openManagement', { key: r.key })}
-                            className="ox-btn-blue !px-2.5 !py-1 !text-[11px]">
+                            className="ox-btn-blue !px-2.5 !py-1 !text-[12px]">
                       <FaWrench size={10} /> {t('admin.manage')}
                     </button>
                   )}
@@ -189,10 +189,10 @@ export default function DealershipsView({ onBack }: Props) {
 
       <footer className="flex items-center justify-between gap-3 pt-1 border-t border-[#2c2e33] mt-1">
         <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)}
-                className="px-3 py-1.5 rounded-md text-[12px] font-bold border border-[#373a40] text-ox-text disabled:opacity-30 hover:border-white/40 transition-colors">
+                className="px-3 py-1.5 rounded-md text-[13px] font-bold border border-[#373a40] text-ox-text disabled:opacity-30 hover:border-white/40 transition-colors">
           ← {t('common.previous')}
         </button>
-        <div className="flex items-center gap-3 text-[12px] text-ox-subtle font-semibold">
+        <div className="flex items-center gap-3 text-[13px] text-ox-subtle font-semibold">
           <span>{t('common.page_of', page, totalPages)}</span>
           <span className="flex items-center gap-1">
             {t('common.show')}
@@ -209,7 +209,7 @@ export default function DealershipsView({ onBack }: Props) {
           <span>{filtered.length} {filtered.length === 1 ? t('common.dealer_one') : t('common.dealer_many')}</span>
         </div>
         <button type="button" disabled={page >= totalPages} onClick={() => setPage(page + 1)}
-                className="px-3 py-1.5 rounded-md text-[12px] font-bold border border-[#373a40] text-ox-text disabled:opacity-30 hover:border-white/40 transition-colors">
+                className="px-3 py-1.5 rounded-md text-[13px] font-bold border border-[#373a40] text-ox-text disabled:opacity-30 hover:border-white/40 transition-colors">
           {t('common.next')} →
         </button>
       </footer>

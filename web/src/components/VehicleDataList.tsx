@@ -30,18 +30,18 @@ export default function VehicleDataList() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <span
-                  className="w-[22px] h-[22px] rounded-md flex items-center justify-center text-[11px] font-extrabold leading-none"
+                  className="w-[22px] h-[22px] rounded-md flex items-center justify-center text-[12px] font-extrabold leading-none"
                   style={{ background: tier.color, color: '#09090b' }}
                 >
                   {tier.label}
                 </span>
-                <span className="text-[14px] font-semibold text-ox-bright">
+                <span className="text-[15px] font-semibold text-ox-bright">
                   {t(`stats.${localeKey}`)}
                 </span>
               </div>
-              <span className="text-[15px] font-mono font-semibold text-ox-bright tabular-nums">
+              <span className="text-[16px] font-mono font-semibold text-ox-bright tabular-nums">
                 {value}
-                <span className="text-ox-subtle text-[12px] font-medium">/100</span>
+                <span className="text-ox-subtle text-[13px] font-medium">/100</span>
               </span>
             </div>
 

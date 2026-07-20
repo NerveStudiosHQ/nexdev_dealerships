@@ -23,11 +23,11 @@ export default function PlacementHUD() {
       <div className="absolute top-[65px] left-1/2 -translate-x-1/2 flex flex-col items-center gap-1.5">
         <div className="ox-panel relative overflow-hidden px-5 py-2.5 flex items-center gap-2.5">
           <FaCrosshairs size={14} className="text-ox-bright" />
-          <span className="text-[12px] font-bold uppercase tracking-[0.18em] text-ox-bright">
+          <span className="text-[13px] font-bold uppercase tracking-[0.18em] text-ox-bright">
             {t('placement.title')}
           </span>
         </div>
-        <span className="text-[11px] font-semibold text-[#c1c2c5]">
+        <span className="text-[12px] font-semibold text-[#c1c2c5]">
           {t('placement.subtitle')}
         </span>
       </div>
@@ -59,14 +59,14 @@ export default function PlacementHUD() {
           <Group label={t('placement.confirm')} tone="confirm">
             <Key tone="confirm" wide>
               <FaCheck size={11} />
-              <span className="text-[10px] font-bold tracking-wider">ENTER</span>
+              <span className="text-[11px] font-bold tracking-wider">ENTER</span>
             </Key>
           </Group>
 
           <Group label={t('placement.cancel')} tone="cancel">
             <Key tone="cancel" wide>
               <FaXmark size={11} />
-              <span className="text-[10px] font-bold tracking-wider">BACKSPACE</span>
+              <span className="text-[11px] font-bold tracking-wider">BACKSPACE</span>
             </Key>
           </Group>
         </div>
@@ -75,7 +75,7 @@ export default function PlacementHUD() {
       {/* Side hint: spinning rotate icon, just a small visual flourish */}
       <div className="absolute bottom-[54px] right-[58px] flex items-center gap-2 opacity-50">
         <FaArrowsRotate size={12} className="text-[#c1c2c5]" />
-        <span className="text-[10px] font-mono font-semibold text-[#c1c2c5] tracking-wider">
+        <span className="text-[11px] font-mono font-semibold text-[#c1c2c5] tracking-wider">
           NEX // PLACEMENT
         </span>
       </div>
@@ -115,7 +115,7 @@ function Group({
       <div className="flex items-center gap-1">
         {children}
       </div>
-      <span className={`text-[10px] font-bold uppercase tracking-[0.14em] ${labelTone}`}>
+      <span className={`text-[11px] font-bold uppercase tracking-[0.14em] ${labelTone}`}>
         {label}
       </span>
     </div>
