@@ -1,5 +1,5 @@
 // Shared framer-motion presets + hooks so every surface in the dealership UI
-// animates with one consistent, springy vocabulary — ported from nex_hotels.
+// animates with one consistent, springy vocabulary — ported from nexdev_hotels.
 import { useEffect, useRef, useState } from 'react';
 import { useMotionValue, useSpring } from 'framer-motion';
 import type { Variants, Transition } from 'framer-motion';

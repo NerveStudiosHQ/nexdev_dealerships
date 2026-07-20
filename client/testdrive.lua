@@ -1,5 +1,5 @@
 --[[
-    nex_dealerships
+    nexdev_dealerships
 
     Test drive. Spawns a temporary vehicle the player can drive for
     Config.TestDrive.Time seconds. Cooldown enforced via

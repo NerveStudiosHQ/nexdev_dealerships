@@ -1,5 +1,5 @@
 -- ─────────────────────────────────────────────────────────────────────────
--- nex_dealerships — manual schema install (ESX)
+-- nexdev_dealerships — manual schema install (ESX)
 --
 -- The resource auto-creates these tables on start, so running this is
 -- optional. Use it if you want to inspect the schema before booting,
@@ -8,7 +8,7 @@
 -- ─────────────────────────────────────────────────────────────────────────
 
 -- Catalog: every vehicle the script knows about.
-CREATE TABLE IF NOT EXISTS `nex_dealership_vehicles` (
+CREATE TABLE IF NOT EXISTS `nexdev_dealership_vehicles` (
     `model`       VARCHAR(64)  NOT NULL,
     `name`        VARCHAR(128),
     `brand`       VARCHAR(128),
@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS `nex_dealership_vehicles` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Per-dealership settings, owner, hidden models, display vehicles, balance.
-CREATE TABLE IF NOT EXISTS `nex_dealership_settings` (
+CREATE TABLE IF NOT EXISTS `nexdev_dealership_settings` (
     `dealership_key`   VARCHAR(64)  NOT NULL,
     `settings`         TEXT,
     `hidden_models`    TEXT,
@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS `nex_dealership_settings` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Active financed loans (one row per financed vehicle).
-CREATE TABLE IF NOT EXISTS `nex_dealership_loans` (
+CREATE TABLE IF NOT EXISTS `nexdev_dealership_loans` (
     `id`                  INT          NOT NULL AUTO_INCREMENT,
     `identifier`          VARCHAR(64)  NOT NULL,
     `dealership_key`      VARCHAR(64),
@@ -65,7 +65,7 @@ CREATE TABLE IF NOT EXISTS `nex_dealership_loans` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Loan installment ledger.
-CREATE TABLE IF NOT EXISTS `nex_dealership_payments` (
+CREATE TABLE IF NOT EXISTS `nexdev_dealership_payments` (
     `id`      INT          NOT NULL AUTO_INCREMENT,
     `loan_id` INT          NOT NULL,
     `amount`  INT          NOT NULL,
@@ -77,7 +77,7 @@ CREATE TABLE IF NOT EXISTS `nex_dealership_payments` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Every transaction (paid-in-full + financed) for the management Sales tab.
-CREATE TABLE IF NOT EXISTS `nex_dealership_sales` (
+CREATE TABLE IF NOT EXISTS `nexdev_dealership_sales` (
     `id`             INT          NOT NULL AUTO_INCREMENT,
     `identifier`     VARCHAR(64)  NOT NULL,
     `player_name`    VARCHAR(64),
@@ -97,7 +97,7 @@ CREATE TABLE IF NOT EXISTS `nex_dealership_sales` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Per-dealership employees (with optional commission %).
-CREATE TABLE IF NOT EXISTS `nex_dealership_employees` (
+CREATE TABLE IF NOT EXISTS `nexdev_dealership_employees` (
     `id`             INT          NOT NULL AUTO_INCREMENT,
     `dealership_key` VARCHAR(64)  NOT NULL,
     `identifier`     VARCHAR(64)  NOT NULL,
@@ -112,7 +112,7 @@ CREATE TABLE IF NOT EXISTS `nex_dealership_employees` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Stocked SKUs per dealership (with optional price override).
-CREATE TABLE IF NOT EXISTS `nex_dealership_stock` (
+CREATE TABLE IF NOT EXISTS `nexdev_dealership_stock` (
     `dealership_key` VARCHAR(64)  NOT NULL,
     `model`          VARCHAR(64)  NOT NULL,
     `stock`          INT          NOT NULL DEFAULT 0,
@@ -123,7 +123,7 @@ CREATE TABLE IF NOT EXISTS `nex_dealership_stock` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Restock orders awaiting delivery.
-CREATE TABLE IF NOT EXISTS `nex_dealership_orders` (
+CREATE TABLE IF NOT EXISTS `nexdev_dealership_orders` (
     `id`               INT          NOT NULL AUTO_INCREMENT,
     `dealership_key`   VARCHAR(64)  NOT NULL,
     `model`            VARCHAR(64)  NOT NULL,
@@ -141,8 +141,8 @@ CREATE TABLE IF NOT EXISTS `nex_dealership_orders` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Display vehicles persisted (interactive, queryable; replaces the
--- JSON blob that used to live on nex_dealership_settings).
-CREATE TABLE IF NOT EXISTS `nex_dealership_dispveh` (
+-- JSON blob that used to live on nexdev_dealership_settings).
+CREATE TABLE IF NOT EXISTS `nexdev_dealership_dispveh` (
     `id`             INT          NOT NULL AUTO_INCREMENT,
     `dealership_key` VARCHAR(64)  NOT NULL,
     `model`          VARCHAR(64)  NOT NULL,

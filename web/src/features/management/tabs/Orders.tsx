@@ -48,7 +48,7 @@ export default function Orders() {
         {t('mgmt.orders.title')}
         <span className="ox-section-sub">{rows.length} {rows.length === 1 ? t('mgmt.orders.order_one') : t('mgmt.orders.order_many')}</span>
         <button type="button" onClick={reload}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold text-ox-bright border border-white/15 hover:border-white/40 ml-2">
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold text-ox-bright border border-[#373a40] hover:border-white/40 ml-2">
           <FaArrowRotateRight size={10} /> {t('common.refresh')}
         </button>
       </div>

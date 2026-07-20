@@ -1,9 +1,9 @@
 --[[
-    nex_dealerships - server/admin.lua
+    nexdev_dealerships - server/admin.lua
 
     Server-wide vehicle catalog editor (/dealershipadmin).
 
-    DATA MODEL: the oxmysql table `nex_dealership_vehicles` IS the catalog.
+    DATA MODEL: the oxmysql table `nexdev_dealership_vehicles` IS the catalog.
     shared/vehicles.lua is no longer read or merged at runtime — anything
     in it is wiped on boot and replaced with whatever the DB holds. To
     populate the catalog use the Import button (pulls from qb-core,
@@ -25,11 +25,11 @@ local function isEnabled() return ac() and ac().Enabled ~= false end
 --   * group.admin / group.superadmin (the common FiveM admin groups)
 --   * command.<command-name>  (what RegisterCommand's `restricted` arg sets)
 -- This way `group.admin` works out of the box without needing the user to add
--- `add_ace group.admin nex_dealerships.admin allow` to server.cfg.
+-- `add_ace group.admin nexdev_dealerships.admin allow` to server.cfg.
 local function hasAccess(src)
     if not src then return false end
     src = tostring(src)
-    local perm    = (ac() and ac().AcePermission) or 'nex_dealerships.admin'
+    local perm    = (ac() and ac().AcePermission) or 'nexdev_dealerships.admin'
     local cmd     = (ac() and ac().Command)       or 'dealershipadmin'
     return IsPlayerAceAllowed(src, perm)
         or IsPlayerAceAllowed(src, 'group.admin')
@@ -41,7 +41,7 @@ end
 NexAdmin.HasAccess = hasAccess
 
 -- ---------------------------------------------------------------------------
--- Persistence: oxmysql `nex_dealership_vehicles`
+-- Persistence: oxmysql `nexdev_dealership_vehicles`
 --
 -- In-memory cache hydrated from the table on resource start. Writes go
 -- through MySQL UPSERT; reads come from the cache so the hot path doesn't
@@ -68,7 +68,7 @@ local function ensureSchema()
     if not _G.MySQL then return end
     pcall(function()
         MySQL.query.await([[
-            CREATE TABLE IF NOT EXISTS nex_dealership_vehicles (
+            CREATE TABLE IF NOT EXISTS nexdev_dealership_vehicles (
                 model       VARCHAR(64) NOT NULL PRIMARY KEY,
                 name        VARCHAR(128),
                 brand       VARCHAR(128),
@@ -85,14 +85,14 @@ local function ensureSchema()
         -- ALTER errors if the column exists; pcall swallows it.
         pcall(function()
             MySQL.query.await(
-                'ALTER TABLE nex_dealership_vehicles ADD COLUMN deleted TINYINT(1) NOT NULL DEFAULT 0'
+                'ALTER TABLE nexdev_dealership_vehicles ADD COLUMN deleted TINYINT(1) NOT NULL DEFAULT 0'
             )
         end)
         -- Migration for installs that pre-date the per-vehicle build override.
         -- 0 = "use the built-in shared/vehicle_builds.lua map".
         pcall(function()
             MySQL.query.await(
-                'ALTER TABLE nex_dealership_vehicles ADD COLUMN min_build INT NOT NULL DEFAULT 0'
+                'ALTER TABLE nexdev_dealership_vehicles ADD COLUMN min_build INT NOT NULL DEFAULT 0'
             )
         end)
     end)
@@ -103,7 +103,7 @@ local function loadOverride()
     if not _G.MySQL then return end
     local rows
     pcall(function()
-        rows = MySQL.query.await('SELECT * FROM nex_dealership_vehicles WHERE deleted = 0 OR deleted IS NULL')
+        rows = MySQL.query.await('SELECT * FROM nexdev_dealership_vehicles WHERE deleted = 0 OR deleted IS NULL')
     end)
     if type(rows) ~= 'table' then return end
     for _, r in ipairs(rows) do
@@ -126,7 +126,7 @@ local function persistOne(entry)
     local now = os.time()
     local ok = pcall(function()
         MySQL.query.await([[
-            INSERT INTO nex_dealership_vehicles
+            INSERT INTO nexdev_dealership_vehicles
                 (model, name, brand, price, category, dealerships, min_build, deleted, created_at, updated_at)
             VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?)
             ON DUPLICATE KEY UPDATE
@@ -175,14 +175,14 @@ end
 local function broadcastCatalog()
     local catalog = {}
     for k, v in pairs(Vehicles or {}) do catalog[k] = v end
-    TriggerClientEvent('nex_dealerships:admin:syncCatalog', -1, catalog, true)
+    TriggerClientEvent('nexdev_dealerships:admin:syncCatalog', -1, catalog, true)
     --                                                              ^^^^ replace flag
 end
 
 -- Per-edit broadcast. `false` is the "remove this model" sentinel.
 local function broadcastOne(model)
     if not model then return end
-    TriggerClientEvent('nex_dealerships:admin:syncCatalog', -1,
+    TriggerClientEvent('nexdev_dealerships:admin:syncCatalog', -1,
         { [model] = Vehicles[model] or false }, false)
 end
 
@@ -206,17 +206,17 @@ CreateThread(function()
         for _, v in pairs(Vehicles or {}) do
             if v.supported == false then unsupported = unsupported + 1 end
         end
-        print(('^5[nex_dealerships]^7 game build = %d (%s). %d catalog vehicle(s) need a higher build.')
+        print(('^5[nexdev_dealerships]^7 game build = %d (%s). %d catalog vehicle(s) need a higher build.')
             :format(SERVER_BUILD, (Config.GameBuild.ServerBuild and 'forced via Config') or 'sv_enforceGameBuild', unsupported))
     end
 end)
 
 -- Per-client request (e.g. on player load). Sends the authoritative DB
 -- catalog with the replace flag so the client wipes its local Vehicles.
-RegisterNetEvent('nex_dealerships:admin:requestCatalog', function()
+RegisterNetEvent('nexdev_dealerships:admin:requestCatalog', function()
     local payload = {}
     for k, v in pairs(Vehicles or {}) do payload[k] = v end
-    TriggerClientEvent('nex_dealerships:admin:syncCatalog', source, payload, true)
+    TriggerClientEvent('nexdev_dealerships:admin:syncCatalog', source, payload, true)
 end)
 
 -- ---------------------------------------------------------------------------
@@ -454,7 +454,7 @@ lib.callback.register('admin:delete', function(src, model)
     Vehicles[model] = nil
     if _G.MySQL then
         pcall(function()
-            MySQL.query.await('DELETE FROM nex_dealership_vehicles WHERE model = ?', { model })
+            MySQL.query.await('DELETE FROM nexdev_dealership_vehicles WHERE model = ?', { model })
         end)
     end
     broadcastOne(model)
@@ -466,11 +466,11 @@ end)
 -- ---------------------------------------------------------------------------
 -- ---------------------------------------------------------------------------
 -- Import sources. Each returns a model-keyed table of records or nil if the
--- source isn't reachable. Detailed `[nex_dealerships]` diagnostics are
+-- source isn't reachable. Detailed `[nexdev_dealerships]` diagnostics are
 -- printed so the server console explains exactly which path failed.
 -- ---------------------------------------------------------------------------
 
-local function dprint(...) print('^5[nex_dealerships]^7', ...) end
+local function dprint(...) print('^5[nexdev_dealerships]^7', ...) end
 
 -- Walk a dotted path like 'QBShared.Vehicles' against a root table.
 local function dig(root, dotted)
@@ -746,7 +746,7 @@ end)
 -- Dealerships admin (/dealershipadmin → Dealerships card)
 --
 -- Reads dealership entries from Config.Dealerships (shared/locations.lua),
--- joins them with the per-dealership row in nex_dealership_settings to
+-- joins them with the per-dealership row in nexdev_dealership_settings to
 -- expose Owner / Bank Balance / Status. Lets the admin assign a specific
 -- player as the dealership's owner, clear that owner, or erase the entry's
 -- DB data entirely (useful for dealerships removed from the config file).
@@ -767,7 +767,7 @@ local function dealershipSettings()
     local out = {}
     if not _G.MySQL then return out end
     pcall(function()
-        local rows = MySQL.query.await('SELECT * FROM nex_dealership_settings')
+        local rows = MySQL.query.await('SELECT * FROM nexdev_dealership_settings')
         if type(rows) ~= 'table' then return end
         for _, r in ipairs(rows) do
             out[r.dealership_key] = {
@@ -903,19 +903,19 @@ end)
 -- ---------------------------------------------------------------------------
 lib.addCommand((ac() and ac().Command) or 'dealershipadmin', {
     help       = L('command.admin_help'),
-    restricted = (ac() and ac().AcePermission) or 'nex_dealerships.admin',
+    restricted = (ac() and ac().AcePermission) or 'nexdev_dealerships.admin',
 }, function(source)
     if not isEnabled() then return end
-    TriggerClientEvent('nex_dealerships:admin:open', source, {})
+    TriggerClientEvent('nexdev_dealerships:admin:open', source, {})
 end)
 
 -- Kept for back-compat with any external integration that may trigger it.
-RegisterNetEvent('nex_dealerships:admin:requestOpen', function()
+RegisterNetEvent('nexdev_dealerships:admin:requestOpen', function()
     local src = source
     if not isEnabled() then return end
     if not hasAccess(src) then
         Bridge.NotifyServer(src, L('notify.error'), L('admin.no_access'), 'error')
         return
     end
-    TriggerClientEvent('nex_dealerships:admin:open', src, {})
+    TriggerClientEvent('nexdev_dealerships:admin:open', src, {})
 end)

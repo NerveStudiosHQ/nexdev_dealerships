@@ -1,5 +1,5 @@
 --[[
-    nex_dealerships - shared/locations.lua
+    nexdev_dealerships - shared/locations.lua
 
     Add a dealership by adding an entry below. Only Coordinates,
     PedCoordinates, PreviewCoords, and Categories are required - everything

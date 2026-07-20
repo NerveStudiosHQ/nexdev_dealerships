@@ -1,5 +1,5 @@
 --[[
-    nex_dealerships - client/client.lua
+    nexdev_dealerships - client/client.lua
 
     Bootstrap. Spawns / tears down dealerships when the resource starts /
     stops or the player loads in. The actual ped + open / close logic
@@ -30,6 +30,6 @@ RegisterNetEvent('QBCore:Client:OnPlayerLoaded', function() bootstrap() end)
 RegisterNetEvent('qbx_core:client:playerLoaded', function() bootstrap() end)
 
 -- Notification relay (server -> client via Bridge.NotifyServer)
-RegisterNetEvent('nex_dealerships:notify', function(title, message, kind, duration)
+RegisterNetEvent('nexdev_dealerships:notify', function(title, message, kind, duration)
     NexNotify.Send(title, message, kind, duration)
 end)

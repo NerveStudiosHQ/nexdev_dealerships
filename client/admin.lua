@@ -1,5 +1,5 @@
 --[[
-    nex_dealerships - client/admin.lua
+    nexdev_dealerships - client/admin.lua
 
     Client-side glue for /dealershipadmin (server-wide vehicle catalog
     editor). Mirrors the server-side broadcast of the merged catalog so
@@ -17,7 +17,7 @@ local adminMenuOpen = false
 --                    (used on boot + per-client requestCatalog)
 --   replace = false  per-edit patch; payload may contain { model = false }
 --                    to signal a deletion of that single entry
-RegisterNetEvent('nex_dealerships:admin:syncCatalog', function(payload, replace)
+RegisterNetEvent('nexdev_dealerships:admin:syncCatalog', function(payload, replace)
     if type(payload) ~= 'table' then return end
     if type(Vehicles) ~= 'table' then Vehicles = {} end
     if replace == true then
@@ -44,11 +44,11 @@ end)
 -- Ask for the merged catalog on resource boot + on player load.
 CreateThread(function()
     Wait(1500)
-    TriggerServerEvent('nex_dealerships:admin:requestCatalog')
+    TriggerServerEvent('nexdev_dealerships:admin:requestCatalog')
 end)
-RegisterNetEvent('esx:playerLoaded',           function() TriggerServerEvent('nex_dealerships:admin:requestCatalog') end)
-RegisterNetEvent('QBCore:Client:OnPlayerLoaded', function() TriggerServerEvent('nex_dealerships:admin:requestCatalog') end)
-RegisterNetEvent('qbx_core:client:playerLoaded', function() TriggerServerEvent('nex_dealerships:admin:requestCatalog') end)
+RegisterNetEvent('esx:playerLoaded',           function() TriggerServerEvent('nexdev_dealerships:admin:requestCatalog') end)
+RegisterNetEvent('QBCore:Client:OnPlayerLoaded', function() TriggerServerEvent('nexdev_dealerships:admin:requestCatalog') end)
+RegisterNetEvent('qbx_core:client:playerLoaded', function() TriggerServerEvent('nexdev_dealerships:admin:requestCatalog') end)
 
 -- ---------------------------------------------------------------------------
 -- Open / close
@@ -69,7 +69,7 @@ end
 
 -- The /dealershipadmin command lives on the server (lib.addCommand in
 -- server/admin.lua, restricted by ace perm) and triggers this event.
-RegisterNetEvent('nex_dealerships:admin:open', function(payload)
+RegisterNetEvent('nexdev_dealerships:admin:open', function(payload)
     openAdmin(payload)
 end)
 

@@ -99,7 +99,7 @@ export default function VehicleTable({ rows, onEdit }: Props) {
       </colgroup>
 
       <thead>
-        <tr className="border-b border-dashed border-white/10 text-[10px] font-bold uppercase tracking-[0.08em] text-ox-subtle/80">
+        <tr className="border-b border-dashed border-[#2c2e33] text-[10px] font-bold uppercase tracking-[0.08em] text-ox-subtle/80">
           <th className="text-left  px-3 py-2">{t('table.vehicle')}</th>
           <th className="text-left  px-3 py-2">{t('table.spawn_code')}</th>
           <th className="text-left  px-3 py-2">{t('admin.sold_at')} <span className="font-normal normal-case tracking-normal text-ox-subtle/60">{t('admin.click_toggle')}</span></th>
@@ -122,7 +122,7 @@ export default function VehicleTable({ rows, onEdit }: Props) {
 
         {rows.map((r) => (
           <tr key={r.model}
-              className="border-b border-white/5 hover:bg-white/[0.03] text-[13px]">
+              className="border-b border-[#2c2e33] hover:bg-[#25262b] text-[13px]">
             <td className="px-3 py-2.5 truncate">
               <span className="font-bold text-ox-bright">
                 {r.brand && r.brand !== 'Generic' ? `${r.brand} ${r.name || r.model}` : (r.name || r.model)}
@@ -148,7 +148,7 @@ export default function VehicleTable({ rows, onEdit }: Props) {
                               className={`px-2 py-0.5 rounded-md text-[10px] font-bold border transition-colors whitespace-nowrap ${
                                 active
                                   ? 'bg-ox-bright text-ox-bg border-white'
-                                  : 'bg-transparent text-ox-subtle border-white/15 hover:border-white/40 hover:text-ox-text line-through decoration-white/20'
+                                  : 'bg-transparent text-ox-subtle border-[#373a40] hover:border-white/40 hover:text-ox-text line-through decoration-white/20'
                               } ${isToggling ? 'opacity-50' : ''}`}>
                         {k}
                       </button>

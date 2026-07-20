@@ -187,10 +187,10 @@ function ChipTri({ label, active, disabled, onClick }:
             title={disabled ? t('admin.chip_disabled_title') : undefined}
             className={`px-2.5 py-1 rounded-md text-[11px] font-bold border transition-colors ${
               disabled
-                ? 'bg-transparent text-ox-subtle/40 border-white/5 cursor-not-allowed line-through'
+                ? 'bg-transparent text-ox-subtle/40 border-[#2c2e33] cursor-not-allowed line-through'
                 : active
                   ? 'bg-ox-bright text-ox-bg border-white'
-                  : 'bg-transparent text-ox-text border-white/15 hover:border-white/40'
+                  : 'bg-transparent text-ox-text border-[#373a40] hover:border-white/40'
             }`}>
       {label}
     </button>

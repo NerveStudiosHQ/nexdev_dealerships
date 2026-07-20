@@ -1,5 +1,5 @@
 /**
- * nex_dealerships - menu state container
+ * nexdev_dealerships - menu state container
  *
  * State management. The action layer (setVehicle / setCategory) only updates
  * `activeVehicle`. A useEffect watches activeVehicle and fetches the stats

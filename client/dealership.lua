@@ -1,5 +1,5 @@
 --[[
-    nex_dealerships - client/dealership.lua
+    nexdev_dealerships - client/dealership.lua
 
     Dealership lifecycle: spawning peds + blips, registering interactions
     via NexTarget (with NexTextUI fallback), opening / closing the menu.

@@ -1,5 +1,5 @@
 --[[
-    nex_dealerships - client/stock.lua
+    nexdev_dealerships - client/stock.lua
 
     NUI bridges for the Stock + Restock-orders tabs.
 ]]

@@ -1,5 +1,5 @@
 -- ─────────────────────────────────────────────────────────────────────────
--- nex_dealerships — repair owned_vehicles.vehicle (ESX)
+-- nexdev_dealerships — repair owned_vehicles.vehicle (ESX)
 --
 -- Symptoms (both are the SAME underlying problem — a row whose `vehicle`
 -- value is not parseable JSON):
@@ -13,7 +13,7 @@
 --                whole player's garage list in PreparePlayerList)
 --
 -- The bad rows have a stray double-quote glued to BOTH ends of an otherwise
--- valid object:  "{"model":-186537451,...}"  . nex_dealerships and ZSX both
+-- valid object:  "{"model":-186537451,...}"  . nexdev_dealerships and ZSX both
 -- store clean single-encoded JSON; these are historical corruption.
 --
 -- Run STEP 1, then the STEP 2 fixes, then STEP 1 again to confirm 0 remain.

@@ -91,7 +91,7 @@ export default function Settings() {
           onChange={(e) => setName(e.target.value)}
           maxLength={64}
           placeholder={snapshot.name}
-          className="bg-black border border-white/15 rounded-md px-3 py-2 text-[14px] font-bold text-ox-bright outline-none focus:border-white/40"
+          className="bg-[#25262b] border border-[#373a40] rounded-md px-3 py-2 text-[14px] font-bold text-ox-bright outline-none focus:border-white/40"
         />
         <span className="text-[10px] font-medium text-ox-subtle leading-snug">
           {t('mgmt.settings.name_hint')}

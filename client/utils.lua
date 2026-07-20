@@ -1,5 +1,5 @@
 --[[
-    nex_dealerships - client/utils.lua
+    nexdev_dealerships - client/utils.lua
 
     Core client helpers. Loaded first via fxmanifest. Owns model loading,
     the runtime dealership state, the inventory check, and the vehicle
@@ -115,13 +115,13 @@ function GetDealershipVehicles(dealershipKey)
         for _, m in ipairs(data.HiddenModels) do hidden[m] = true end
     end
 
-    -- Per-dealership price overrides from nex_dealership_stock.price_override.
+    -- Per-dealership price overrides from nexdev_dealership_stock.price_override.
     -- Server-side purchase already uses NexStock.PriceFor; this query is here
     -- so the browse menu DISPLAYS the same number the player will be charged.
     -- pcall + best-effort so the menu still opens when oxmysql is down.
     local priceOverrides = {}
     pcall(function()
-        local resp = lib.callback.await('nex_dealerships:priceOverrides', false, dealershipKey)
+        local resp = lib.callback.await('nexdev_dealerships:priceOverrides', false, dealershipKey)
         if type(resp) == 'table' then priceOverrides = resp end
     end)
 
@@ -134,7 +134,7 @@ function GetDealershipVehicles(dealershipKey)
     local stockLevels, hideOutOfStock = {}, false
     if (Config.Stock and Config.Stock.HideOutOfStock) ~= false then
         pcall(function()
-            local resp = lib.callback.await('nex_dealerships:stockLevels', false, dealershipKey)
+            local resp = lib.callback.await('nexdev_dealerships:stockLevels', false, dealershipKey)
             if type(resp) == 'table' and resp.applies then
                 hideOutOfStock = true
                 stockLevels = (type(resp.levels) == 'table' and resp.levels) or {}

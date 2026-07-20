@@ -13,8 +13,9 @@ import {
 } from 'react-icons/fa6';
 import type { IconType } from 'react-icons';
 import { useMenu } from '@/store/MenuContext';
+import { useEscapeClose } from '@/utils/escape';
+import { useModalDepth } from '@/utils/layers';
 import { fetchNui } from '@/utils/fetchNui';
-import Aurora from '@/components/Aurora';
 import Select from '@/components/Select';
 import { t } from '@/locale';
 import type {
@@ -104,12 +105,9 @@ export default function ManagementMenu() {
   useEffect(() => { reloadSnapshot(); }, [reloadSnapshot]);
 
   // ESC closes
-  useEffect(() => {
-    if (!managementOpen) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') closeManagement(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [managementOpen, closeManagement]);
+  // Esc unwinds one layer at a time via the global stack.
+  useEscapeClose(managementOpen, closeManagement);
+  const modalDepth = useModalDepth();
 
   if (!managementOpen && !managementClosing) return null;
 
@@ -130,10 +128,9 @@ export default function ManagementMenu() {
 
   return (
     <Ctx.Provider value={ctxValue}>
-      <main className={`w-screen h-screen relative font-sans text-ox-text overflow-hidden ${managementClosing ? 'animate-fade-out' : 'animate-fade-in'}`}>
-        <Aurora variant="center" />
+      <main className={`w-full h-full relative font-sans text-ox-text overflow-hidden ${managementClosing ? 'animate-fade-out' : 'animate-fade-in'}`}>
 
-        <section className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[54vw] min-w-[820px] max-w-[1160px] max-h-[68vh] h-[560px]">
+        <section className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[1040px] h-[560px] transition-opacity duration-200 ${modalDepth > 0 ? 'opacity-0 pointer-events-none' : ''}`}>
           <div className="ox-panel h-full flex flex-col px-6 py-5 gap-4 overflow-hidden">
             {/* Header */}
             <header className="flex items-start justify-between gap-4">
@@ -144,7 +141,7 @@ export default function ManagementMenu() {
                   type="button"
                   onClick={onBack}
                   title={t('common.back')}
-                  className="shrink-0 mt-0.5 w-9 h-9 rounded-[10px] flex items-center justify-center text-ox-subtle hover:text-ox-bright hover:bg-white/10 border border-white/10 transition-colors"
+                  className="shrink-0 mt-0.5 w-9 h-9 rounded-[10px] flex items-center justify-center text-ox-subtle hover:text-ox-bright hover:bg-[#2c2e33] border border-[#2c2e33] transition-colors"
                 >
                   <FaArrowLeft size={14} />
                 </button>
@@ -233,7 +230,7 @@ export default function ManagementMenu() {
             {/* Tab strip — single row. Compact padding + the wider panel keep
                 all tabs (incl. Settings) on one line; on a very narrow screen it
                 scrolls horizontally rather than wrapping to a second row. */}
-            <div className="flex gap-1 border-b border-white/10 -mx-1 px-1 overflow-x-auto scrollbar-hide">
+            <div className="flex gap-1 border-b border-[#2c2e33] -mx-1 px-1 overflow-x-auto scrollbar-hide">
               {visibleTabs.map((tb) => {
                 const Icon = tb.icon;
                 const active = tab === tb.id;
@@ -244,8 +241,8 @@ export default function ManagementMenu() {
                     onClick={() => setTab(tb.id)}
                     className={`inline-flex items-center gap-1.5 px-2.5 py-2.5 text-[12.5px] font-bold border-b-2 transition-colors whitespace-nowrap rounded-t-md ${
                       active
-                        ? 'border-ox-bright text-ox-bright bg-white/[0.06]'
-                        : 'border-transparent text-ox-subtle hover:text-ox-text hover:bg-white/[0.03]'
+                        ? 'border-ox-bright text-ox-bright bg-[#25262b]'
+                        : 'border-transparent text-ox-subtle hover:text-ox-text hover:bg-[#25262b]'
                     }`}
                   >
                     <Icon size={13} className={active ? 'text-ox-bright' : 'text-ox-subtle'} />
@@ -286,5 +283,5 @@ export default function ManagementMenu() {
 }
 
 function Bullet() {
-  return <span className="w-1 h-1 rounded-full bg-ox-subtle/40" />;
+  return <span className="w-1 h-1 rounded-full bg-[#5c5f66]" />;
 }

@@ -1,5 +1,5 @@
 -- ─────────────────────────────────────────────────────────────────────────
--- nex_dealerships — manual schema install (QBCore / Qbox)
+-- nexdev_dealerships — manual schema install (QBCore / Qbox)
 --
 -- The resource auto-creates these tables on start, so running this is
 -- optional. Use it if you want to inspect the schema before booting,
@@ -8,7 +8,7 @@
 -- ─────────────────────────────────────────────────────────────────────────
 
 -- Catalog: every vehicle the script knows about.
-CREATE TABLE IF NOT EXISTS `nex_dealership_vehicles` (
+CREATE TABLE IF NOT EXISTS `nexdev_dealership_vehicles` (
     `model`       VARCHAR(64)  NOT NULL,
     `name`        VARCHAR(128),
     `brand`       VARCHAR(128),
@@ -22,7 +22,7 @@ CREATE TABLE IF NOT EXISTS `nex_dealership_vehicles` (
     PRIMARY KEY (`model`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS `nex_dealership_settings` (
+CREATE TABLE IF NOT EXISTS `nexdev_dealership_settings` (
     `dealership_key`   VARCHAR(64)  NOT NULL,
     `settings`         TEXT,
     `hidden_models`    TEXT,
@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS `nex_dealership_settings` (
     PRIMARY KEY (`dealership_key`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS `nex_dealership_loans` (
+CREATE TABLE IF NOT EXISTS `nexdev_dealership_loans` (
     `id`                  INT          NOT NULL AUTO_INCREMENT,
     `identifier`          VARCHAR(64)  NOT NULL,
     `dealership_key`      VARCHAR(64),
@@ -62,7 +62,7 @@ CREATE TABLE IF NOT EXISTS `nex_dealership_loans` (
     INDEX `idx_status` (`status`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS `nex_dealership_payments` (
+CREATE TABLE IF NOT EXISTS `nexdev_dealership_payments` (
     `id`      INT          NOT NULL AUTO_INCREMENT,
     `loan_id` INT          NOT NULL,
     `amount`  INT          NOT NULL,
@@ -73,7 +73,7 @@ CREATE TABLE IF NOT EXISTS `nex_dealership_payments` (
     INDEX `idx_loan` (`loan_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS `nex_dealership_sales` (
+CREATE TABLE IF NOT EXISTS `nexdev_dealership_sales` (
     `id`             INT          NOT NULL AUTO_INCREMENT,
     `identifier`     VARCHAR(64)  NOT NULL,
     `player_name`    VARCHAR(64),
@@ -92,7 +92,7 @@ CREATE TABLE IF NOT EXISTS `nex_dealership_sales` (
     INDEX `idx_dealership` (`dealership_key`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS `nex_dealership_employees` (
+CREATE TABLE IF NOT EXISTS `nexdev_dealership_employees` (
     `id`             INT          NOT NULL AUTO_INCREMENT,
     `dealership_key` VARCHAR(64)  NOT NULL,
     `identifier`     VARCHAR(64)  NOT NULL,
@@ -106,7 +106,7 @@ CREATE TABLE IF NOT EXISTS `nex_dealership_employees` (
     INDEX `idx_identifier` (`identifier`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS `nex_dealership_stock` (
+CREATE TABLE IF NOT EXISTS `nexdev_dealership_stock` (
     `dealership_key` VARCHAR(64)  NOT NULL,
     `model`          VARCHAR(64)  NOT NULL,
     `stock`          INT          NOT NULL DEFAULT 0,
@@ -116,7 +116,7 @@ CREATE TABLE IF NOT EXISTS `nex_dealership_stock` (
     INDEX `idx_model` (`model`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS `nex_dealership_orders` (
+CREATE TABLE IF NOT EXISTS `nexdev_dealership_orders` (
     `id`               INT          NOT NULL AUTO_INCREMENT,
     `dealership_key`   VARCHAR(64)  NOT NULL,
     `model`            VARCHAR(64)  NOT NULL,
@@ -133,7 +133,7 @@ CREATE TABLE IF NOT EXISTS `nex_dealership_orders` (
     INDEX `idx_model` (`model`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS `nex_dealership_dispveh` (
+CREATE TABLE IF NOT EXISTS `nexdev_dealership_dispveh` (
     `id`             INT          NOT NULL AUTO_INCREMENT,
     `dealership_key` VARCHAR(64)  NOT NULL,
     `model`          VARCHAR(64)  NOT NULL,

@@ -1,5 +1,5 @@
 /**
- * nex_dealerships - PlacementHUD
+ * nexdev_dealerships - PlacementHUD
  *
  * Bottom-of-screen overlay shown while client/displayplacement.lua has
  * the player placing a holographic display vehicle. NUI focus is OFF
@@ -20,20 +20,20 @@ export default function PlacementHUD() {
       <Crosshair />
 
       {/* Top centered title + subtitle */}
-      <div className="absolute top-[6vh] left-1/2 -translate-x-1/2 flex flex-col items-center gap-1.5">
-        <div className="ox-panel nex-edge-light relative overflow-hidden px-5 py-2.5 flex items-center gap-2.5">
+      <div className="absolute top-[65px] left-1/2 -translate-x-1/2 flex flex-col items-center gap-1.5">
+        <div className="ox-panel relative overflow-hidden px-5 py-2.5 flex items-center gap-2.5">
           <FaCrosshairs size={14} className="text-ox-bright" />
           <span className="text-[12px] font-bold uppercase tracking-[0.18em] text-ox-bright">
             {t('placement.title')}
           </span>
         </div>
-        <span className="text-[11px] font-semibold text-white/60">
+        <span className="text-[11px] font-semibold text-[#c1c2c5]">
           {t('placement.subtitle')}
         </span>
       </div>
 
       {/* Bottom keybind dock */}
-      <div className="absolute bottom-[5vh] left-1/2 -translate-x-1/2">
+      <div className="absolute bottom-[54px] left-1/2 -translate-x-1/2">
         <div className="ox-panel px-6 py-4 flex items-center gap-5">
           <Group label={t('placement.rotate')}>
             <Key>Q</Key>
@@ -73,9 +73,9 @@ export default function PlacementHUD() {
       </div>
 
       {/* Side hint: spinning rotate icon, just a small visual flourish */}
-      <div className="absolute bottom-[5vh] right-[3vw] flex items-center gap-2 opacity-50">
-        <FaArrowsRotate size={12} className="text-white/70" />
-        <span className="text-[10px] font-mono font-semibold text-white/70 tracking-wider">
+      <div className="absolute bottom-[54px] right-[58px] flex items-center gap-2 opacity-50">
+        <FaArrowsRotate size={12} className="text-[#c1c2c5]" />
+        <span className="text-[10px] font-mono font-semibold text-[#c1c2c5] tracking-wider">
           NEX // PLACEMENT
         </span>
       </div>
@@ -92,10 +92,10 @@ function Crosshair() {
     <div className="absolute inset-0 flex items-center justify-center">
       <div className="relative w-6 h-6 flex items-center justify-center">
         <span className="block w-[3px] h-[3px] rounded-full bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.5)] animate-glow-pulse" />
-        <span className="absolute left-0  top-1/2 -translate-y-1/2 w-1.5 h-[1px] bg-white/80" />
-        <span className="absolute right-0 top-1/2 -translate-y-1/2 w-1.5 h-[1px] bg-white/80" />
-        <span className="absolute top-0    left-1/2 -translate-x-1/2 h-1.5 w-[1px] bg-white/80" />
-        <span className="absolute bottom-0 left-1/2 -translate-x-1/2 h-1.5 w-[1px] bg-white/80" />
+        <span className="absolute left-0  top-1/2 -translate-y-1/2 w-1.5 h-[1px] bg-white" />
+        <span className="absolute right-0 top-1/2 -translate-y-1/2 w-1.5 h-[1px] bg-white" />
+        <span className="absolute top-0    left-1/2 -translate-x-1/2 h-1.5 w-[1px] bg-white" />
+        <span className="absolute bottom-0 left-1/2 -translate-x-1/2 h-1.5 w-[1px] bg-white" />
       </div>
     </div>
   );
@@ -109,7 +109,7 @@ function Group({
   const labelTone =
     tone === 'confirm' ? 'text-emerald-300' :
     tone === 'cancel'  ? 'text-red-300'     :
-                         'text-white/55';
+                         'text-[#c1c2c5]';
   return (
     <div className="flex flex-col items-center gap-1.5">
       <div className="flex items-center gap-1">
@@ -151,7 +151,7 @@ function Key({
 function Sep({ tall = false }: { tall?: boolean }) {
   return (
     <span
-      className="bg-white/10"
+      className="bg-[#2c2e33]"
       style={{ width: 1, height: tall ? 36 : 28, alignSelf: 'center' }}
     />
   );

@@ -11,7 +11,7 @@ export async function fetchNui<T = any>(eventName: string, data?: any): Promise<
 
   const resourceName = (window as any).GetParentResourceName
     ? (window as any).GetParentResourceName()
-    : 'nex_dealerships';
+    : 'nexdev_dealerships';
 
   try {
     const resp = await fetch(`https://${resourceName}/${eventName}`, options);

@@ -77,7 +77,7 @@ export default function ColorsList() {
       {/* Preview + hex + native picker */}
       <div className="flex items-center gap-3">
         <label
-          className="relative w-9 h-9 rounded-[8px] border border-white/10 shrink-0 cursor-pointer overflow-hidden"
+          className="relative w-9 h-9 rounded-[8px] border border-[#2c2e33] shrink-0 cursor-pointer overflow-hidden"
           style={{ background: hex }}
           title={t('paint.open_picker')}
         >
@@ -137,7 +137,7 @@ export default function ColorsList() {
                 style={{
                   // Paint a 6px gradient bar vertically centered in a 16px-tall
                   // input so the thumb (also 16px) sits perfectly on the line.
-                  background: `linear-gradient(90deg, ${tint}33 0%, ${tint} ${(v / 255) * 100}%, rgba(255,255,255,0.08) ${(v / 255) * 100}%, rgba(255,255,255,0.08) 100%) center / 100% 6px no-repeat`,
+                  background: `linear-gradient(90deg, ${tint}33 0%, ${tint} ${(v / 255) * 100}%, #373a40 ${(v / 255) * 100}%, #373a40 100%) center / 100% 6px no-repeat`,
                   backgroundColor: 'transparent',
                   accentColor: tint,
                 }}
@@ -148,7 +148,7 @@ export default function ColorsList() {
                 max={255}
                 value={v}
                 onChange={(e) => setChannel(key, parseInt(e.target.value, 10) || 0)}
-                className="w-11 bg-transparent border border-white/15 rounded-md px-1.5 py-0.5 text-[11px] font-mono font-bold text-ox-bright tabular-nums text-right outline-none focus:border-white/40"
+                className="w-11 bg-transparent border border-[#373a40] rounded-md px-1.5 py-0.5 text-[11px] font-mono font-bold text-ox-bright tabular-nums text-right outline-none focus:border-white/40"
               />
             </div>
           );
@@ -170,10 +170,10 @@ export default function ColorsList() {
                 key={`${presetHex}-${i}`}
                 type="button"
                 onClick={() => onPickPreset(presetHex)}
-                className={`aspect-square rounded-[8px] border-2 transition-all duration-150 hover:scale-110 ${
+                className={`aspect-square rounded-[8px] border-2 transition-all duration-150 ${
                   isPicked
                     ? 'border-white scale-110 shadow-[0_0_0_3px_rgb(var(--nex-accent-rgb)_/_0.25)]'
-                    : 'border-white/10 hover:border-white/40'
+                    : 'border-[#2c2e33] hover:border-white/40'
                 }`}
                 style={{ background: presetHex }}
                 aria-label={t('paint.set_colour', presetHex)}

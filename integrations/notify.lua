@@ -1,5 +1,5 @@
 --[[
-    nex_dealerships - integrations/notify.lua
+    nexdev_dealerships - integrations/notify.lua
 
     User-editable notification adapter. The escrowed core calls
     NexNotify.Send(...) - this file decides which library actually
@@ -85,5 +85,5 @@ end
 
 -- Server-side helper: hop the notification to the right client.
 function NexNotify.SendTo(src, title, message, kind, duration)
-    TriggerClientEvent('nex_dealerships:notify', src, title, message, kind, duration)
+    TriggerClientEvent('nexdev_dealerships:notify', src, title, message, kind, duration)
 end

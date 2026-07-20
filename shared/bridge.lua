@@ -1,5 +1,5 @@
 --[[
-    nex_dealerships - shared/bridge.lua
+    nexdev_dealerships - shared/bridge.lua
 
     Framework detection. Sets Bridge.Framework to one of:
         'esx' | 'qb' | 'qbox' | 'standalone'
@@ -18,7 +18,7 @@ Bridge.HasOxLib  = GetResourceState('ox_lib')       == 'started'
 Bridge.HasOxInv  = GetResourceState('ox_inventory') == 'started'
 
 local function dprint(...)
-    if Config and Config.Debug then print('[nex_dealerships]', ...) end
+    if Config and Config.Debug then print('[nexdev_dealerships]', ...) end
 end
 
 local function detectFromConfig()
@@ -78,7 +78,7 @@ function Bridge.Notify(title, message, kind, duration)
 end
 
 function Bridge.NotifyServer(src, title, message, kind, duration)
-    TriggerClientEvent('nex_dealerships:notify', src, title, message, kind, duration)
+    TriggerClientEvent('nexdev_dealerships:notify', src, title, message, kind, duration)
 end
 
 -- ---------------------------------------------------------------------------

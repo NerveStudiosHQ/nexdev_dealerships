@@ -1,5 +1,5 @@
 /**
- * nex_dealerships - UI localization.
+ * nexdev_dealerships - UI localization.
  *
  * The Lua side ships the `ui` subtree of locales/<Config.Locale>.json with the
  * `setLocales` NUI message (see shared/locale.lua). This module stores that

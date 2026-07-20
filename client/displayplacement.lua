@@ -1,5 +1,5 @@
 --[[
-    nex_dealerships - client/displayplacement.lua
+    nexdev_dealerships - client/displayplacement.lua
 
     Holographic display vehicle placement.
 

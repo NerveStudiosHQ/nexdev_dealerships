@@ -14,8 +14,9 @@ import {
   FaChevronDown,
 } from 'react-icons/fa6';
 import { useMenu } from '@/store/MenuContext';
+import { useEscapeClose } from '@/utils/escape';
+import { useModalDepth } from '@/utils/layers';
 import { fetchNui } from '@/utils/fetchNui';
-import Aurora from '@/components/Aurora';
 import { EASE } from '@/utils/motion';
 import { t } from '@/locale';
 import type { FinanceListResponse, Loan, PaymentType } from '@/types';
@@ -74,12 +75,9 @@ export default function FinanceMenu() {
   }, [financeOpen]);
 
   // ESC closes the menu
-  useEffect(() => {
-    if (!financeOpen) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') closeFinance(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [financeOpen, closeFinance]);
+  // Esc unwinds one layer at a time via the global stack.
+  useEscapeClose(financeOpen, closeFinance);
+  const modalDepth = useModalDepth();
 
   const split = useMemo(() => {
     const loans = data.loans || [];
@@ -111,20 +109,19 @@ export default function FinanceMenu() {
   };
 
   return (
-    <main className={`w-screen h-screen relative font-sans text-ox-text overflow-hidden ${financeClosing ? 'animate-fade-out' : 'animate-fade-in'}`}>
+    <main className={`w-full h-full relative font-sans text-ox-text overflow-hidden ${financeClosing ? 'animate-fade-out' : 'animate-fade-in'}`}>
       {/* Living backdrop */}
-      <Aurora variant="center" />
 
       {/* Center column — sized to content but hard-capped at 90vh as a WHOLE.
           Capping only the list (the old 62vh) let header + paddings push the
           panel past the viewport on smaller resolutions; since the panel is
           translate-centered it then clipped at BOTH the top and the bottom. */}
-      <section className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[34vw] min-w-[480px]">
-        <div className="ox-panel flex flex-col px-8 py-7 gap-5 w-full max-h-[90vh]">
+      <section className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[650px] transition-opacity duration-200 ${modalDepth > 0 ? 'opacity-0 pointer-events-none' : ''}`}>
+        <div className="ox-panel flex flex-col px-8 py-7 gap-5 w-full max-h-[970px]">
           {/* Header */}
           <header className="flex items-start justify-between gap-3 shrink-0">
             <div className="flex items-start gap-3 min-w-0 flex-1">
-              <div className="w-12 h-12 rounded-[12px] bg-white/8 border border-white/10 flex items-center justify-center shrink-0">
+              <div className="w-12 h-12 rounded-[12px] bg-[#25262b] border border-[#2c2e33] flex items-center justify-center shrink-0">
                 <FaCar size={20} className="text-ox-bright" />
               </div>
               <div className="flex flex-col gap-1.5 min-w-0">
@@ -162,7 +159,7 @@ export default function FinanceMenu() {
                         className={`px-3 py-1 rounded-[8px] text-[12px] font-bold border capitalize transition-colors ${
                           account === m
                             ? 'bg-ox-bright text-ox-bg border-white'
-                            : 'bg-transparent text-ox-text border-white/15 hover:border-white/40'
+                            : 'bg-transparent text-ox-text border-[#373a40] hover:border-white/40'
                         }`}>
                   {t(`account.${m}`)}
                 </button>
@@ -276,7 +273,7 @@ function LoanRow({
       <button type="button" onClick={onToggle}
               aria-expanded={expanded}
               className="w-full flex items-center gap-3 px-3.5 py-3 text-left">
-        <div className="w-9 h-9 rounded-[10px] bg-white/8 border border-white/10 flex items-center justify-center shrink-0">
+        <div className="w-9 h-9 rounded-[10px] bg-[#25262b] border border-[#2c2e33] flex items-center justify-center shrink-0">
           <FaCar size={14} className="text-ox-bright" />
         </div>
 

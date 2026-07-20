@@ -2,7 +2,7 @@ import { forwardRef, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { FaCar } from 'react-icons/fa6';
 import { useMenu } from '@/store/MenuContext';
-import { fadeUp, useTilt } from '@/utils/motion';
+import { fadeUp } from '@/utils/motion';
 import { t } from '@/locale';
 import type { Vehicle } from '@/types';
 
@@ -43,7 +43,6 @@ const VehicleBox = forwardRef<HTMLButtonElement, Props>(function VehicleBox({ ve
   const blocked     = unsupported && enforce;      // can't be picked / bought
   const showBadge   = gbOn && (buildInfo?.showBadge ?? true) && minBuild > 0;
   // Pointer-driven 3D tilt — the card leans toward the cursor (hotel signature).
-  const tilt = useTilt(6);
 
   const [src, setSrc] = useState<string>(() => REMOTE(vehicle.model));
   const [loaded, setLoaded] = useState(false);
@@ -123,8 +122,6 @@ const VehicleBox = forwardRef<HTMLButtonElement, Props>(function VehicleBox({ ve
       title={blocked ? t('build.blocked_title', minBuild) : undefined}
       variants={fadeUp}
       whileTap={blocked ? undefined : { scale: 0.985 }}
-      {...(blocked ? {} : tilt.handlers)}
-      style={blocked ? undefined : tilt.style}
       className={`ox-card relative overflow-hidden flex-shrink-0 h-[112px] w-full grid grid-cols-[minmax(0,1fr)_104px] gap-3 px-3.5 py-2.5 text-left ${
         isActive ? 'is-active' : ''
       } ${blocked ? 'opacity-55 grayscale-[0.7] cursor-not-allowed' : ''}`}
@@ -149,7 +146,7 @@ const VehicleBox = forwardRef<HTMLButtonElement, Props>(function VehicleBox({ ve
               <span className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded leading-none ${
                 unsupported
                   ? 'bg-amber-500/15 text-amber-300 border border-amber-400/30'
-                  : 'text-ox-subtle border border-white/10'
+                  : 'text-ox-subtle border border-[#2c2e33]'
               }`}>
                 {unsupported ? '⚠ ' : ''}b{minBuild}
               </span>
@@ -187,10 +184,10 @@ const VehicleBox = forwardRef<HTMLButtonElement, Props>(function VehicleBox({ ve
       </div>
 
       {/* ─── RIGHT COLUMN: fixed image plate, perfectly centered ─── */}
-      <div className="z-10 self-center w-[104px] h-[74px] rounded-[10px] flex items-center justify-center relative overflow-hidden border border-white/[0.04]"
+      <div className="z-10 self-center w-[104px] h-[74px] rounded-[10px] flex items-center justify-center relative overflow-hidden border border-[#2c2e33]"
            style={{
              background:
-               'radial-gradient(80% 75% at 50% 50%, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 100%)',
+               'none',
            }}
       >
         {!loaded && (
@@ -198,7 +195,7 @@ const VehicleBox = forwardRef<HTMLButtonElement, Props>(function VehicleBox({ ve
             className="absolute inset-0 flex items-center justify-center animate-pulse"
             style={{ background: 'rgba(255,255,255,0.025)' }}
           >
-            <FaCar size={22} className="text-white/20" />
+            <FaCar size={22} className="text-[#5c5f66]" />
           </span>
         )}
         <img

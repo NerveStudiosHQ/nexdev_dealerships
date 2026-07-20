@@ -1,5 +1,5 @@
 --[[
-    nex_dealerships - server/utils.lua
+    nexdev_dealerships - server/utils.lua
 
     Server bridge - hides the differences between ESX, QBCore and Qbox
     so server.lua can stay framework-agnostic.
@@ -405,7 +405,7 @@ function ServerBridge.RemoveSocietyMoney(societyName, amount, reason)
     if not societyName or societyName == '' then return false end
     amount = tonumber(amount) or 0
     if amount <= 0 then return true end
-    reason = reason or 'nex_dealerships'
+    reason = reason or 'nexdev_dealerships'
 
     if Bridge.Framework == 'esx' then
         if not _G.MySQL then return false end
@@ -468,7 +468,7 @@ function ServerBridge.AddSocietyMoney(societyName, amount, reason)
     if not societyName or societyName == '' then return false end
     amount = tonumber(amount) or 0
     if amount <= 0 then return true end
-    reason = reason or 'nex_dealerships'
+    reason = reason or 'nexdev_dealerships'
 
     if Bridge.Framework == 'esx' then
         if not _G.MySQL then return false end
@@ -589,14 +589,14 @@ local function resolveDealershipSociety(d)
     return nil
 end
 
--- Internal counter on nex_dealership_settings.bank_balance. Fallback so the
+-- Internal counter on nexdev_dealership_settings.bank_balance. Fallback so the
 -- business share stays visible in the management dashboard when no society
 -- account is reachable.
 local function creditInternalBalance(key, amount)
     if not _G.MySQL or not key or amount <= 0 then return false end
     return pcall(function()
         MySQL.query.await(
-            'INSERT INTO nex_dealership_settings (dealership_key, bank_balance, updated_at) VALUES (?, ?, ?) '
+            'INSERT INTO nexdev_dealership_settings (dealership_key, bank_balance, updated_at) VALUES (?, ?, ?) '
             ..'ON DUPLICATE KEY UPDATE bank_balance = bank_balance + VALUES(bank_balance), updated_at = VALUES(updated_at)',
             { key, amount, os.time() }
         )

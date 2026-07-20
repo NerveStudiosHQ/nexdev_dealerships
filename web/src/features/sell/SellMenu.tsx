@@ -4,8 +4,9 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import { useMenu } from '@/store/MenuContext';
+import { useEscapeClose } from '@/utils/escape';
+import { useModalDepth } from '@/utils/layers';
 import { fetchNui } from '@/utils/fetchNui';
-import Aurora from '@/components/Aurora';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import Select from '@/components/Select';
 import { t } from '@/locale';
@@ -48,12 +49,9 @@ export default function SellMenu() {
 
   useEffect(() => { if (sellOpen) reload(); }, [sellOpen]); // eslint-disable-line
 
-  useEffect(() => {
-    if (!sellOpen) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') closeSell(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [sellOpen, closeSell]);
+  // Esc unwinds one layer at a time via the global stack.
+  useEscapeClose(sellOpen, closeSell);
+  const modalDepth = useModalDepth();
 
   const subtitle = useMemo(() => {
     if (!data) return '';
@@ -72,10 +70,9 @@ export default function SellMenu() {
   if (!sellOpen && !sellClosing) return null;
 
   return (
-    <main className={`w-screen h-screen relative font-sans text-ox-text overflow-hidden ${sellClosing ? 'animate-fade-out' : 'animate-fade-in'}`}>
-      <Aurora variant="center" />
+    <main className={`w-full h-full relative font-sans text-ox-text overflow-hidden ${sellClosing ? 'animate-fade-out' : 'animate-fade-in'}`}>
 
-      <section className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[44vw] min-w-[640px] max-w-[920px] max-h-[78vh] h-[600px]">
+      <section className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[845px] h-[600px] transition-opacity duration-200 ${modalDepth > 0 ? 'opacity-0 pointer-events-none' : ''}`}>
         <div className="ox-panel h-full flex flex-col px-6 py-5 gap-4 overflow-hidden">
           <header className="flex items-center justify-between gap-3">
             <div className="flex flex-col">
@@ -114,7 +111,7 @@ export default function SellMenu() {
               <button key={v.plate} type="button"
                       onClick={() => setPicked(v)}
                       className={`ox-card grid grid-cols-[2fr_1fr_1fr_auto] gap-2 items-center px-3 py-2.5 text-[13px] text-left transition-colors ${
-                        picked?.plate === v.plate ? 'border-white/55 bg-white/10' : 'hover:border-white/30'
+                        picked?.plate === v.plate ? 'border-white/55 bg-[#2c2e33]' : 'hover:border-[#5c5f66]'
                       }`}>
                 <div className="flex flex-col min-w-0">
                   <span className="font-bold text-ox-bright truncate">{v.brand && v.brand !== 'Generic' ? `${v.brand} ${v.name}` : v.name}</span>
@@ -127,7 +124,7 @@ export default function SellMenu() {
             ))}
           </div>
 
-          <footer className="flex items-center justify-between gap-3 pt-1 border-t border-white/10">
+          <footer className="flex items-center justify-between gap-3 pt-1 border-t border-[#2c2e33]">
             <span className="text-[12px] text-ox-subtle font-semibold">
               {picked ? t('sell.selected', picked.brand && picked.brand !== 'Generic' ? `${picked.brand} ${picked.name}` : picked.name) : t('sell.none_selected')}
             </span>

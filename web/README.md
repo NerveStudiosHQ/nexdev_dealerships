@@ -1,6 +1,6 @@
-# nex_dealerships
+# nexdev_dealerships
 
-UI for **nex_dealerships** — built with React 18 + Vite.
+UI for **nexdev_dealerships** — built with React 18 + Vite.
 
 ## Project Setup
 

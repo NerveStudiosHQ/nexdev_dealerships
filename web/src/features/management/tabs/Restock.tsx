@@ -69,12 +69,12 @@ export default function Restock() {
         <div className="flex flex-col gap-1 flex-1">
           <span className="text-[10px] font-bold uppercase tracking-[0.06em] text-ox-subtle">{t('table.model')}</span>
           <input type="text" value={model} onChange={(e) => setModel(e.target.value)} placeholder="adder"
-                 className="bg-black border border-white/15 rounded-md px-3 py-2 text-[13px] font-mono font-bold text-ox-bright outline-none focus:border-white/40" />
+                 className="bg-[#25262b] border border-[#373a40] rounded-md px-3 py-2 text-[13px] font-mono font-bold text-ox-bright outline-none focus:border-white/40" />
         </div>
         <div className="flex flex-col gap-1">
           <span className="text-[10px] font-bold uppercase tracking-[0.06em] text-ox-subtle">{t('table.qty')}</span>
           <input type="number" min={1} value={qty} onChange={(e) => setQty(parseInt(e.target.value, 10) || 1)}
-                 className="w-20 bg-black border border-white/15 rounded-md px-3 py-2 text-[13px] font-mono font-bold text-ox-bright outline-none focus:border-white/40" />
+                 className="w-20 bg-[#25262b] border border-[#373a40] rounded-md px-3 py-2 text-[13px] font-mono font-bold text-ox-bright outline-none focus:border-white/40" />
         </div>
         <button type="button" disabled={busy} onClick={onPlace}
                 className="ox-btn-blue">

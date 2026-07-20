@@ -3,7 +3,7 @@
   "configVersion": 0,
   "workspaces": {
     "": {
-      "name": "nex_dealerships",
+      "name": "nexdev_dealerships",
       "dependencies": {
         "react": "^18.3.1",
         "react-dom": "^18.3.1",

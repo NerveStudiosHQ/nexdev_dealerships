@@ -1,12 +1,12 @@
 --[[
-    nex_dealerships - client/events.lua
+    nexdev_dealerships - client/events.lua
 
     Net events from the server.
 ]]
 
 -- Spawns a freshly purchased vehicle for the buyer, hands them the keys,
 -- starts the engine, fills the tank, and drops them in the driver seat.
-RegisterNetEvent('nex_dealerships:spawnPurchased', function(model, plate, dealershipKey, rgb)
+RegisterNetEvent('nexdev_dealerships:spawnPurchased', function(model, plate, dealershipKey, rgb)
     local data    = dealershipKey and Config.Dealerships[dealershipKey] or nil
     local pcoords = data and data.PurchaseCoords
                   or vector4(GetEntityCoords(PlayerPedId()), GetEntityHeading(PlayerPedId()))

@@ -1,4 +1,4 @@
-// nex_dealerships - shared types between the React UI and the Lua backend.
+// nexdev_dealerships - shared types between the React UI and the Lua backend.
 
 export interface Vehicle {
   name: string;

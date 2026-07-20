@@ -22,6 +22,7 @@ import {
 import { createPortal } from 'react-dom';
 import { FaChevronDown, FaCheck } from 'react-icons/fa6';
 import { t } from '@/locale';
+import { getUiScale, getUiPosScale, getUiZoom } from '@/utils/scale';
 
 export interface SelectOption<T extends string | number> {
   value: T;
@@ -83,27 +84,37 @@ export default function Select<T extends string | number>({
   const measure = useCallback(() => {
     const el = btnRef.current;
     if (!el) return;
+    // The page is transform-scaled for resolution scaling: getBoundingClientRect
+    // and window dimensions report visual pixels, while the portal-rendered menu
+    // is laid out in scaled CSS pixels — measure in visual space, then divide
+    // the final style values by the scale factor.
+    const scale = getUiScale();
+    const posScale = getUiPosScale();
+    // Viewport size converted into the same coordinate space rects are
+    // reported in — keeps flip/clamp math exact under every zoom scheme.
+    const vwRect = (window.innerWidth * scale) / getUiZoom();
+    const vhRect = (window.innerHeight * scale) / getUiZoom();
     const r = el.getBoundingClientRect();
-    const GAP = 6;
-    const below = window.innerHeight - r.bottom - GAP;
+    const GAP = 6 * scale;
+    const below = vhRect - r.bottom - GAP;
     const above = r.top - GAP;
-    const want = Math.min(288, options.length * 36 + 8);
+    const want = Math.min(288 * scale, (options.length * 36 + 8) * scale);
     const openUp = below < want && above > below;
-    const maxH = Math.max(120, Math.min(288, openUp ? above : below));
+    const maxH = Math.max(120 * scale, Math.min(288 * scale, openUp ? above : below));
 
     // Clamp horizontally so the menu never spills off-screen.
-    const estW = Math.max(r.width, 180);
+    const estW = Math.max(r.width, 180 * scale);
     let left = r.left;
-    if (left + estW > window.innerWidth - 8) left = window.innerWidth - 8 - estW;
-    if (left < 8) left = 8;
+    if (left + estW > vwRect - 8 * scale) left = vwRect - 8 * scale - estW;
+    if (left < 8 * scale) left = 8 * scale;
 
     setPos({
-      left,
-      width: r.width,
+      left: left / posScale,
+      width: r.width / scale,
       openUp,
-      anchorTop: r.bottom + GAP,
-      anchorBottom: window.innerHeight - r.top + GAP,
-      maxH,
+      anchorTop: (r.bottom + GAP) / posScale,
+      anchorBottom: (vhRect - r.top + GAP) / posScale,
+      maxH: maxH / scale,
     });
   }, [options.length]);
 
@@ -213,9 +224,9 @@ export default function Select<T extends string | number>({
         }}
         onKeyDown={onKeyDown}
         className={[
-          'inline-flex items-center justify-between gap-2 rounded-md text-left bg-black border',
-          'text-ox-bright outline-none transition-colors',
-          open ? 'border-white/40' : 'border-white/15 hover:border-white/30',
+          'inline-flex items-center justify-between gap-2 rounded-ox text-left bg-[#25262b] border',
+          'text-white outline-none transition-colors',
+          open ? 'border-white/40' : 'border-[#373a40] hover:border-[#5c5f66]',
           'disabled:opacity-50 disabled:cursor-not-allowed',
           SIZES[size],
           className,
@@ -239,19 +250,18 @@ export default function Select<T extends string | number>({
           ref={menuRef}
           role="listbox"
           onMouseDown={(e) => e.stopPropagation()}
-          className="fixed z-[100000] p-1 rounded-[10px] overflow-y-auto animate-fade-in"
+          className="fixed z-[100000] p-1 rounded-ox overflow-y-auto animate-fade-in"
           style={{
             left: pos.left,
             top: pos.openUp ? undefined : pos.anchorTop,
             bottom: pos.openUp ? pos.anchorBottom : undefined,
             minWidth: pos.width,
-            maxWidth: 'min(92vw, 420px)',
+            width: 'max-content',
+            maxWidth: 420,
             maxHeight: pos.maxH,
-            background:
-              'linear-gradient(180deg, rgba(255,255,255,0.045), rgba(255,255,255,0.012)), rgba(9,9,11,0.97)',
-            border: '1px solid rgb(var(--nex-accent-rgb) / 0.16)',
-            boxShadow:
-              '0 24px 50px -12px rgba(0,0,0,0.85), inset 0 1px 0 rgba(255,255,255,0.05)',
+            background: '#25262b',
+            border: '1px solid #373a40',
+            boxShadow: '0 20px 60px rgba(0,0,0,0.65)',
           }}
         >
           {options.length === 0 && (
@@ -271,10 +281,10 @@ export default function Select<T extends string | number>({
                 onMouseEnter={() => !opt.disabled && setActive(i)}
                 onClick={() => pick(opt)}
                 className={[
-                  'w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-left text-[13px] font-semibold transition-colors',
+                  'w-full flex items-center gap-2 px-2.5 py-2 rounded-[6px] text-left text-[13px] font-semibold transition-colors',
                   opt.disabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer',
-                  isActive && !opt.disabled ? 'bg-white/[0.08]' : '',
-                  isSel ? 'text-ox-bright' : 'text-ox-text hover:text-ox-bright',
+                  isActive && !opt.disabled ? 'bg-[#2c2e33]' : '',
+                  isSel ? 'text-white' : 'text-ox-text hover:text-white',
                 ].join(' ')}
               >
                 <span className={`flex-1 min-w-0 truncate ${capitalize ? 'capitalize' : ''}`}>

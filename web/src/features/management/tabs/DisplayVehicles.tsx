@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useMgmt } from '../ManagementMenu';
 import { fetchNui } from '@/utils/fetchNui';
 import { overlayFade, dialogPop } from '@/utils/motion';
 import { t } from '@/locale';
+import { useEscapeClose } from '@/utils/escape';
+import { useModalLayer } from '@/utils/layers';
 import type { MgmtDisplayEntry } from '@/types';
 
 const fmtCoord = (n: number) => Number(n).toFixed(2);
@@ -16,6 +19,14 @@ export default function DisplayVehicles() {
   const [editing, setEdit]  = useState<{ index: number; entry: MgmtDisplayEntry } | null>(null);
   const [placing, setPlacing] = useState<PlaceModal>(null);
   const [placeBusy, setPlaceBusy] = useState(false);
+
+  // Each overlay dialog registers on the shared escape + layer stacks: Esc
+  // closes the dialog first (not the whole menu), and the menu behind hides
+  // itself while a dialog is up.
+  useEscapeClose(!!placing, () => setPlacing(null));
+  useModalLayer(!!placing);
+  useEscapeClose(!!editing, () => setEdit(null));
+  useModalLayer(!!editing);
 
   const reload = async () => {
     const resp = await fetchNui<MgmtDisplayEntry[]>('mgmt:displayList', { key: dealershipKey });
@@ -109,9 +120,9 @@ export default function DisplayVehicles() {
 
       {/* Place-in-world prompt. The Lua side hides the menu the moment we
           click Place; it reappears once the player confirms or cancels. */}
-      <AnimatePresence>
+      {createPortal(<AnimatePresence>
       {placing && (
-        <motion.div key="dv-place" className="absolute inset-0 z-20 flex items-center justify-center"
+        <motion.div key="dv-place" className="fixed inset-0 z-20 flex items-center justify-center"
              style={{ background: 'rgba(0,0,0,0.6)' }} {...overlayFade}>
           <motion.div className="ox-panel p-5 w-[440px] flex flex-col gap-4" {...dialogPop}>
             <div className="flex items-center justify-between">
@@ -128,7 +139,7 @@ export default function DisplayVehicles() {
                 disabled={placing.mode === 'reposition'}
                 value={placing.entry.model}
                 onChange={(e) => setPlacing({ ...placing, entry: { ...placing.entry, model: e.target.value.trim().toLowerCase() } })}
-                className="w-full bg-black border border-white/15 rounded-md px-3 py-2 text-[14px] font-mono font-bold text-ox-bright outline-none focus:border-white/40 disabled:opacity-60"
+                className="w-full bg-[#25262b] border border-[#373a40] rounded-md px-3 py-2 text-[14px] font-mono font-bold text-ox-bright outline-none focus:border-white/40 disabled:opacity-60"
               />
             </Field>
 
@@ -156,12 +167,12 @@ export default function DisplayVehicles() {
           </motion.div>
         </motion.div>
       )}
-      </AnimatePresence>
+      </AnimatePresence>, document.body)}
 
       {/* Editor modal */}
-      <AnimatePresence>
+      {createPortal(<AnimatePresence>
       {editing && (
-        <motion.div key="dv-edit" className="absolute inset-0 z-20 flex items-center justify-center"
+        <motion.div key="dv-edit" className="fixed inset-0 z-20 flex items-center justify-center"
              style={{ background: 'rgba(0,0,0,0.6)' }} {...overlayFade}>
           <motion.div className="ox-panel p-5 w-[440px] flex flex-col gap-4" {...dialogPop}>
             <div className="flex items-center justify-between">
@@ -177,7 +188,7 @@ export default function DisplayVehicles() {
                 type="text" placeholder="adder"
                 value={editing.entry.model}
                 onChange={(e) => setEdit({ index: editing.index, entry: { ...editing.entry, model: e.target.value.trim().toLowerCase() } })}
-                className="w-full bg-black border border-white/15 rounded-md px-3 py-2 text-[14px] font-mono font-bold text-ox-bright outline-none focus:border-white/40"
+                className="w-full bg-[#25262b] border border-[#373a40] rounded-md px-3 py-2 text-[14px] font-mono font-bold text-ox-bright outline-none focus:border-white/40"
               />
             </Field>
 
@@ -210,7 +221,7 @@ export default function DisplayVehicles() {
           </motion.div>
         </motion.div>
       )}
-      </AnimatePresence>
+      </AnimatePresence>, document.body)}
     </div>
   );
 }
@@ -233,7 +244,7 @@ function CoordField({ label, value, onChange }:
         type="number" step="0.01"
         value={value}
         onChange={(e) => onChange(parseFloat(e.target.value) || 0)}
-        className="bg-black border border-white/15 rounded-md px-2 py-1.5 text-[13px] font-mono font-bold text-ox-bright tabular-nums outline-none focus:border-white/40"
+        className="bg-[#25262b] border border-[#373a40] rounded-md px-2 py-1.5 text-[13px] font-mono font-bold text-ox-bright tabular-nums outline-none focus:border-white/40"
       />
     </div>
   );

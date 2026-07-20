@@ -1,5 +1,5 @@
 --[[
-    nex_dealerships - client/management.lua
+    nexdev_dealerships - client/management.lua
 
     Client glue for the Phase-2 management dashboard.
 
@@ -26,7 +26,7 @@ local managementMenuOpen = false
 -- ---------------------------------------------------------------------------
 local lastDisplayJson = {}
 
-RegisterNetEvent('nex_dealerships:management:sync', function(payload)
+RegisterNetEvent('nexdev_dealerships:management:sync', function(payload)
     if type(payload) ~= 'table' then return end
     for key, override in pairs(payload) do
         local d = Config.Dealerships and Config.Dealerships[key]
@@ -52,12 +52,12 @@ end)
 CreateThread(function()
     -- Wait for the resource handshake then ask for the current overrides.
     Wait(1500)
-    TriggerServerEvent('nex_dealerships:management:requestSync')
+    TriggerServerEvent('nexdev_dealerships:management:requestSync')
 end)
 
-RegisterNetEvent('esx:playerLoaded',           function() TriggerServerEvent('nex_dealerships:management:requestSync') end)
-RegisterNetEvent('QBCore:Client:OnPlayerLoaded', function() TriggerServerEvent('nex_dealerships:management:requestSync') end)
-RegisterNetEvent('qbx_core:client:playerLoaded', function() TriggerServerEvent('nex_dealerships:management:requestSync') end)
+RegisterNetEvent('esx:playerLoaded',           function() TriggerServerEvent('nexdev_dealerships:management:requestSync') end)
+RegisterNetEvent('QBCore:Client:OnPlayerLoaded', function() TriggerServerEvent('nexdev_dealerships:management:requestSync') end)
+RegisterNetEvent('qbx_core:client:playerLoaded', function() TriggerServerEvent('nexdev_dealerships:management:requestSync') end)
 
 -- ---------------------------------------------------------------------------
 -- /dealershipmgmt command + open / close
@@ -78,7 +78,7 @@ end
 
 -- The /dealershipmgmt command lives on the server (lib.addCommand in
 -- server/management.lua) and triggers this event after the auth pass.
-RegisterNetEvent('nex_dealerships:management:open', function(payload)
+RegisterNetEvent('nexdev_dealerships:management:open', function(payload)
     openManagement(payload)
 end)
 
@@ -96,7 +96,7 @@ end)
 -- of fully exiting. (The admin:open handler re-acquires NUI focus.)
 RegisterNUICallback('management:backToAdmin', function(_, cb)
     closeManagement()
-    TriggerEvent('nex_dealerships:admin:open', {})
+    TriggerEvent('nexdev_dealerships:admin:open', {})
     cb(true)
 end)
 

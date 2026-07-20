@@ -5,7 +5,7 @@
 // black or white from the accent's luminance so it's always readable.
 //
 // Accepts hex ('#e11d48', '#fff') or an "r g b" / "r,g,b" triplet.
-// Ported from nex_hotels so the dealership UI can be recolored server-side.
+// Ported from nexdev_hotels so the dealership UI can be recolored server-side.
 
 function parseColor(color: string): [number, number, number] | null {
   let h = String(color).trim();

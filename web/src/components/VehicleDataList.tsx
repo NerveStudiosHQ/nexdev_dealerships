@@ -51,9 +51,9 @@ export default function VehicleDataList() {
                 style={{ width: `${value}%` }}
               />
               {/* tick markers at 25/50/75 */}
-              <span className="absolute top-0 bottom-0 left-1/4 w-px bg-black/30" />
-              <span className="absolute top-0 bottom-0 left-1/2 w-px bg-black/30" />
-              <span className="absolute top-0 bottom-0 left-3/4 w-px bg-black/30" />
+              <span className="absolute top-0 bottom-0 left-1/4 w-px bg-[#141517]" />
+              <span className="absolute top-0 bottom-0 left-1/2 w-px bg-[#141517]" />
+              <span className="absolute top-0 bottom-0 left-3/4 w-px bg-[#141517]" />
             </div>
           </div>
         );

@@ -1,5 +1,5 @@
 --[[
-    nex_dealerships - server/management.lua
+    nexdev_dealerships - server/management.lua
 
     Server side of the Phase-2 management dashboard.
 
@@ -37,7 +37,7 @@ end
 local function isEnabled() return mc() and mc().Enabled ~= false end
 
 -- ---------------------------------------------------------------------------
--- Persistence: oxmysql `nex_dealership_settings`
+-- Persistence: oxmysql `nexdev_dealership_settings`
 -- ---------------------------------------------------------------------------
 local OVERRIDES = { dealerships = {} }
 
@@ -45,7 +45,7 @@ local function ensureSchema()
     if not _G.MySQL then return end
     pcall(function()
         MySQL.query.await([[
-            CREATE TABLE IF NOT EXISTS nex_dealership_settings (
+            CREATE TABLE IF NOT EXISTS nexdev_dealership_settings (
                 dealership_key   VARCHAR(64) NOT NULL PRIMARY KEY,
                 settings         TEXT,
                 hidden_models    TEXT,
@@ -58,9 +58,9 @@ local function ensureSchema()
         ]])
         -- Migrations for installs that pre-date the owner / balance columns.
         for _, sql in ipairs({
-            "ALTER TABLE nex_dealership_settings ADD COLUMN owner_identifier VARCHAR(64)",
-            "ALTER TABLE nex_dealership_settings ADD COLUMN owner_name VARCHAR(128)",
-            "ALTER TABLE nex_dealership_settings ADD COLUMN bank_balance INT NOT NULL DEFAULT 0",
+            "ALTER TABLE nexdev_dealership_settings ADD COLUMN owner_identifier VARCHAR(64)",
+            "ALTER TABLE nexdev_dealership_settings ADD COLUMN owner_name VARCHAR(128)",
+            "ALTER TABLE nexdev_dealership_settings ADD COLUMN bank_balance INT NOT NULL DEFAULT 0",
         }) do
             pcall(function() MySQL.query.await(sql) end)
         end
@@ -78,7 +78,7 @@ local function loadOverrides()
     OVERRIDES.dealerships = {}
     if not _G.MySQL then return end
     local rows
-    pcall(function() rows = MySQL.query.await('SELECT * FROM nex_dealership_settings') end)
+    pcall(function() rows = MySQL.query.await('SELECT * FROM nexdev_dealership_settings') end)
     if type(rows) ~= 'table' then return end
     for _, r in ipairs(rows) do
         OVERRIDES.dealerships[r.dealership_key] = {
@@ -98,7 +98,7 @@ local function persistKey(key)
     local now = os.time()
     return pcall(function()
         MySQL.query.await([[
-            INSERT INTO nex_dealership_settings
+            INSERT INTO nexdev_dealership_settings
                 (dealership_key, settings, hidden_models, display_vehicles,
                  owner_identifier, owner_name, bank_balance, updated_at)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
@@ -169,7 +169,7 @@ local function buildSyncPayload()
 end
 
 local function syncToAll()
-    TriggerClientEvent('nex_dealerships:management:sync', -1, buildSyncPayload())
+    TriggerClientEvent('nexdev_dealerships:management:sync', -1, buildSyncPayload())
 end
 
 -- Persist a single dealership's bucket to MySQL and re-broadcast to clients.
@@ -194,8 +194,8 @@ NexManagement.Reload = function()
 end
 
 -- Per-client request (fires from client/management.lua on player load)
-RegisterNetEvent('nex_dealerships:management:requestSync', function()
-    TriggerClientEvent('nex_dealerships:management:sync', source, buildSyncPayload())
+RegisterNetEvent('nexdev_dealerships:management:requestSync', function()
+    TriggerClientEvent('nexdev_dealerships:management:sync', source, buildSyncPayload())
 end)
 
 -- Expose the HiddenModels filter for the catalog query in client/utils.lua /
@@ -257,7 +257,7 @@ local function ownershipFor(key, d)
 end
 
 local function hasAce(src)
-    local perm = (mc() and mc().AcePermission) or 'nex_dealerships.manage'
+    local perm = (mc() and mc().AcePermission) or 'nexdev_dealerships.manage'
     return IsPlayerAceAllowed(tostring(src), perm)
 end
 
@@ -340,7 +340,7 @@ function NexManagement.SettingsFor()
 end
 
 -- Assign (or clear, if identifier is nil/empty) a specific player as the
--- dealership's owner. Persists to nex_dealership_settings + broadcasts the
+-- dealership's owner. Persists to nexdev_dealership_settings + broadcasts the
 -- override sync so live management tabs refresh.
 function NexManagement.SetOwner(key, identifier, name)
     if type(key) ~= 'string' or key == '' then return false end
@@ -363,7 +363,7 @@ function NexManagement.EraseDealership(key)
     OVERRIDES.dealerships[key] = nil
     if _G.MySQL then
         pcall(function()
-            MySQL.query.await('DELETE FROM nex_dealership_settings WHERE dealership_key = ?', { key })
+            MySQL.query.await('DELETE FROM nexdev_dealership_settings WHERE dealership_key = ?', { key })
         end)
     end
     syncToAll()
@@ -454,7 +454,7 @@ local function dashboardMetrics(key)
     pcall(function()
         local row = MySQL.single.await([[
             SELECT COUNT(*) AS c, COALESCE(SUM(final_price),0) AS r
-            FROM nex_dealership_sales WHERE dealership_key = ?
+            FROM nexdev_dealership_sales WHERE dealership_key = ?
         ]], { key })
         if row then out.totalSales = row.c or 0 out.totalRevenue = row.r or 0 end
     end)
@@ -462,7 +462,7 @@ local function dashboardMetrics(key)
     pcall(function()
         local row = MySQL.single.await([[
             SELECT COUNT(*) AS c, COALESCE(SUM(final_price),0) AS r
-            FROM nex_dealership_sales WHERE dealership_key = ? AND created_at >= ?
+            FROM nexdev_dealership_sales WHERE dealership_key = ? AND created_at >= ?
         ]], { key, dayCutoff })
         if row then out.salesToday = row.c or 0 out.revenueToday = row.r or 0 end
     end)
@@ -470,14 +470,14 @@ local function dashboardMetrics(key)
     pcall(function()
         local row = MySQL.single.await([[
             SELECT COUNT(*) AS c, COALESCE(SUM(remaining),0) AS r
-            FROM nex_dealership_loans WHERE dealership_key = ? AND status = 'active'
+            FROM nexdev_dealership_loans WHERE dealership_key = ? AND status = 'active'
         ]], { key })
         if row then out.activeLoans = row.c or 0 out.outstandingDebt = row.r or 0 end
     end)
 
     pcall(function()
         local row = MySQL.single.await([[
-            SELECT COUNT(*) AS c FROM nex_dealership_loans WHERE dealership_key = ? AND status = 'repossessed'
+            SELECT COUNT(*) AS c FROM nexdev_dealership_loans WHERE dealership_key = ? AND status = 'repossessed'
         ]], { key })
         if row then out.repossessed = row.c or 0 end
     end)
@@ -486,7 +486,7 @@ local function dashboardMetrics(key)
         out.recentSales = MySQL.query.await([[
             SELECT id, player_name, vehicle_name, vehicle_model, plate, final_price,
                    payment_kind, created_at
-            FROM nex_dealership_sales WHERE dealership_key = ?
+            FROM nexdev_dealership_sales WHERE dealership_key = ?
             ORDER BY created_at DESC LIMIT 8
         ]], { key }) or {}
     end)
@@ -628,7 +628,7 @@ lib.callback.register('mgmt:orders', function(src, key)
             SELECT id, identifier, vehicle_name, vehicle_model, plate, total_with_interest,
                    remaining, payments_made, term, payment_amount, next_due_at, late_count,
                    created_at, status
-            FROM nex_dealership_loans WHERE dealership_key = ? AND status = 'active'
+            FROM nexdev_dealership_loans WHERE dealership_key = ? AND status = 'active'
             ORDER BY next_due_at ASC LIMIT 100
         ]], { key })
     end)
@@ -647,13 +647,13 @@ lib.callback.register('mgmt:sales', function(src, key, page)
         rows = MySQL.query.await([[
             SELECT id, player_name, identifier, vehicle_name, vehicle_model, plate,
                    final_price, payment_kind, account, created_at
-            FROM nex_dealership_sales WHERE dealership_key = ?
+            FROM nexdev_dealership_sales WHERE dealership_key = ?
             ORDER BY created_at DESC LIMIT ? OFFSET ?
         ]], { key, pageSize, offset })
     end)
     pcall(function()
         local row = MySQL.single.await(
-            'SELECT COUNT(*) AS c FROM nex_dealership_sales WHERE dealership_key = ?', { key }
+            'SELECT COUNT(*) AS c FROM nexdev_dealership_sales WHERE dealership_key = ?', { key }
         )
         if row then total = row.c end
     end)
@@ -694,7 +694,7 @@ lib.callback.register('mgmt:cancelLoan', function(src, key, loanId)
     local loan
     pcall(function()
         loan = MySQL.single.await(
-            "SELECT * FROM nex_dealership_loans WHERE id = ? AND dealership_key = ? AND status = 'active'",
+            "SELECT * FROM nexdev_dealership_loans WHERE id = ? AND dealership_key = ? AND status = 'active'",
             { id, key }
         )
     end)
@@ -707,7 +707,7 @@ lib.callback.register('mgmt:cancelLoan', function(src, key, loanId)
             MySQL.query.await('DELETE FROM player_vehicles WHERE plate = ?', { loan.plate })
         end
         MySQL.update.await(
-            "UPDATE nex_dealership_loans SET status = 'repossessed', updated_at = ? WHERE id = ?",
+            "UPDATE nexdev_dealership_loans SET status = 'repossessed', updated_at = ? WHERE id = ?",
             { os.time(), id }
         )
     end)
@@ -733,7 +733,7 @@ local function openForSource(src, selectedKey)
         Bridge.NotifyServer(src, L('notify.error'), L('mgmt.no_access'), 'error')
         return
     end
-    TriggerClientEvent('nex_dealerships:management:open', src, {
+    TriggerClientEvent('nexdev_dealerships:management:open', src, {
         keys        = keys,
         tabs        = {},
         selectedKey = selectedKey,
@@ -749,7 +749,7 @@ function NexManagement.OpenForAdmin(src, key)
     if not isEnabled() then return end
     local d = Config.Dealerships and Config.Dealerships[key]
     if not d then return end
-    TriggerClientEvent('nex_dealerships:management:open', src, {
+    TriggerClientEvent('nexdev_dealerships:management:open', src, {
         keys        = { key },
         items       = { { key = key, name = (d.Blip and d.Blip.Name) or key } },
         tabs        = {},
@@ -765,6 +765,6 @@ lib.addCommand((mc() and mc().Command) or 'dealershipmgmt', {
 end)
 
 -- Kept for back-compat in case any client integration still triggers it.
-RegisterNetEvent('nex_dealerships:management:requestOpen', function()
+RegisterNetEvent('nexdev_dealerships:management:requestOpen', function()
     openForSource(source)
 end)

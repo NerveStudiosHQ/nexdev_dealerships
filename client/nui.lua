@@ -1,5 +1,5 @@
 --[[
-    nex_dealerships
+    nexdev_dealerships
 
     NUI callbacks. Mirrors the contract used by web/src (App.vue,
     stores/data.js, components/ButtonsList.vue and components/ColorsList.vue).
@@ -65,7 +65,7 @@ RegisterNUICallback('purchaseVehicle', function(data, cb)
     local rgb  = Dealership.previewRGB
 
     local success = lib.callback.await(
-        'nex_dealerships:purchase', false,
+        'nexdev_dealerships:purchase', false,
         Dealership.current, data.model, data.type, kind, term, rgb
     )
 
@@ -76,7 +76,7 @@ RegisterNUICallback('purchaseVehicle', function(data, cb)
 end)
 
 RegisterNUICallback('finance:config', function(_, cb)
-    local resp = lib.callback.await('nex_dealerships:financeConfig', false)
+    local resp = lib.callback.await('nexdev_dealerships:financeConfig', false)
     reply(cb, resp or { enabled = false })
 end)
 

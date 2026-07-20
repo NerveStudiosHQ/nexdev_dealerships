@@ -1,5 +1,5 @@
 --[[
-    nex_dealerships - shared/vehicle_builds.lua
+    nexdev_dealerships - shared/vehicle_builds.lua
 
     GTA Online DLC vehicle → minimum game-build map.
 

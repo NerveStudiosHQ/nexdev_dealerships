@@ -1,5 +1,5 @@
 /**
- * nex_dealerships - root view
+ * nexdev_dealerships - root view
  *
  * Wires the NUI contract identical to the original Vue UI:
  *   inbound  : setLocales, openMenu, open
@@ -11,11 +11,12 @@ import { useNuiEvent } from '@/hooks/useNuiEvent';
 import { fetchNui } from '@/utils/fetchNui';
 import { domainFor } from '@/utils/vehicleType';
 import { applyAccent } from '@/utils/theme';
+import { useEscapeClose } from '@/utils/escape';
+import { useModalDepth } from '@/utils/layers';
 import { t } from '@/locale';
 import type { BuildInfo, Locales, Vehicle } from '@/types';
 import type { DealershipInfo } from '@/store/MenuContext';
 
-import Aurora from '@/components/Aurora';
 import HeaderText from '@/components/HeaderText';
 import SearchInput from '@/components/SearchInput';
 import CategoryList from '@/components/CategoryList';
@@ -106,19 +107,16 @@ export default function App() {
 
   useEffect(() => { fetchNui('loaded'); }, []);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      if (adminOpen)        closeAdmin();
-      else if (sellOpen)    closeSell();
-      else if (managementOpen) closeManagement();
-      else if (financeOpen) closeFinance();
-      else if (open)        toggleMenu(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, financeOpen, managementOpen, adminOpen, sellOpen,
-      toggleMenu, closeFinance, closeManagement, closeAdmin, closeSell]);
+  // Esc for the main dealership view. Every other menu and dialog registers
+  // its own handler on the shared escape stack, so Esc always unwinds the
+  // topmost layer first — one layer per press, never everything at once.
+  const dealershipEscActive =
+    open && !placementMode && !adminOpen && !sellOpen && !managementOpen && !financeOpen;
+  useEscapeClose(dealershipEscActive, () => toggleMenu(false));
+
+  // Only the topmost layer stays visible: while a dialog is open the panels
+  // behind it step aside completely and return when it closes.
+  const modalDepth = useModalDepth();
 
   // While the player is placing a display vehicle in-world, swap to the
   // placement HUD overlay (crosshair + bottom keybind dock). Every other
@@ -134,12 +132,11 @@ export default function App() {
   if (!open && !closing) return null;
 
   return (
-    <main className={`w-screen h-screen relative font-sans text-ox-text overflow-hidden ${closing ? 'animate-fade-out' : 'animate-fade-in'}`}>
+    <main className={`w-full h-full relative font-sans text-ox-text overflow-hidden ${closing ? 'animate-fade-out' : 'animate-fade-in'}`}>
       {/* Living backdrop — focus vignette + breathing accent glow blobs */}
-      <Aurora variant="split" />
 
       {/* LEFT — vehicle list, unified panel from top to bottom */}
-      <section className="absolute left-[2.5vw] top-[6vh] bottom-[6vh] w-[26vw]">
+      <section className={`absolute left-[48px] top-[65px] bottom-[65px] w-[500px] transition-opacity duration-200 ${modalDepth > 0 ? 'opacity-0 pointer-events-none' : ''}`}>
         <div className="ox-panel h-full flex flex-col gap-5 px-6 py-6">
           <HeaderText
             title={menu.dealership?.name || t('header.title')}
@@ -154,7 +151,7 @@ export default function App() {
       </section>
 
       {/* RIGHT — selection details + purchase actions, unified panel */}
-      <section className="absolute right-[2.5vw] top-[6vh] w-[26vw] max-h-[88vh]">
+      <section className={`absolute right-[48px] top-[65px] w-[500px] max-h-[950px] transition-opacity duration-200 ${modalDepth > 0 ? 'opacity-0 pointer-events-none' : ''}`}>
         <div className="ox-panel flex flex-col gap-5 px-6 py-6 overflow-y-auto">
           <VehicleSummary />
 
@@ -169,8 +166,8 @@ export default function App() {
       </section>
 
       {/* Watermark */}
-      <span className="absolute right-4 bottom-3 text-[10px] font-mono font-medium tracking-wider text-white/35 pointer-events-none select-none">
-        nex_dealerships
+      <span className="absolute right-4 bottom-3 text-[10px] font-mono font-medium tracking-wider text-[#5c5f66] pointer-events-none select-none">
+        nexdev_dealerships
       </span>
     </main>
   );

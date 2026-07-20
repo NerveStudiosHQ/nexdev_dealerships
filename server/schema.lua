@@ -1,7 +1,7 @@
 --[[
-    nex_dealerships - server/schema.lua
+    nexdev_dealerships - server/schema.lua
 
-    Bootstrap for the additional `nex_dealership_*` tables that back the
+    Bootstrap for the additional `nexdev_dealership_*` tables that back the
     employees / stock / restock-orders / display-vehicles features.
 
     Existing tables (loans, payments, sales, settings, vehicles) live in
@@ -32,7 +32,7 @@ local function ensureSchema()
     -- Tracks who works at which dealership and what role they hold.
     -- Roles: 'owner' | 'manager' | 'employee'  (configurable; freeform string)
     exec [[
-        CREATE TABLE IF NOT EXISTS nex_dealership_employees (
+        CREATE TABLE IF NOT EXISTS nexdev_dealership_employees (
             id              INT AUTO_INCREMENT PRIMARY KEY,
             dealership_key  VARCHAR(64) NOT NULL,
             identifier      VARCHAR(64) NOT NULL,
@@ -51,7 +51,7 @@ local function ensureSchema()
     -- on-hand quantity; `price_override` lets a dealership sell a model
     -- at a different price than the global catalog default.
     exec [[
-        CREATE TABLE IF NOT EXISTS nex_dealership_stock (
+        CREATE TABLE IF NOT EXISTS nexdev_dealership_stock (
             dealership_key   VARCHAR(64) NOT NULL,
             model            VARCHAR(64) NOT NULL,
             stock            INT NOT NULL DEFAULT 0,
@@ -67,7 +67,7 @@ local function ensureSchema()
     -- delivery_seconds elapse the stock is incremented and the order is
     -- marked fulfilled.
     exec [[
-        CREATE TABLE IF NOT EXISTS nex_dealership_orders (
+        CREATE TABLE IF NOT EXISTS nexdev_dealership_orders (
             id                INT AUTO_INCREMENT PRIMARY KEY,
             dealership_key    VARCHAR(64) NOT NULL,
             model             VARCHAR(64) NOT NULL,
@@ -88,7 +88,7 @@ local function ensureSchema()
     --     management overrides row; promoted to its own table for
     --     queryability) ────────────────────────────────────────────────
     exec [[
-        CREATE TABLE IF NOT EXISTS nex_dealership_dispveh (
+        CREATE TABLE IF NOT EXISTS nexdev_dealership_dispveh (
             id              INT AUTO_INCREMENT PRIMARY KEY,
             dealership_key  VARCHAR(64) NOT NULL,
             model           VARCHAR(64) NOT NULL,
@@ -102,7 +102,7 @@ local function ensureSchema()
     -- ── Optional financing-on-vehicle columns ───────────────────────────
     -- Mirrors the convention some other dealership scripts use: a flag
     -- and a JSON blob on the player's vehicle row. Not required by the
-    -- core financing flow (we still keep nex_dealership_loans), but lets
+    -- core financing flow (we still keep nexdev_dealership_loans), but lets
     -- third-party garage/repair scripts see at-a-glance whether a vehicle
     -- is under finance.
     if Bridge and Bridge.Framework == 'esx' then
@@ -119,7 +119,7 @@ NexSchema.Ensure = ensureSchema
 CreateThread(function()
     Wait(1100)  -- after Bridge.Framework + financing/management schemas
     if not _G.MySQL then
-        print('^3[nex_dealerships]^7 oxmysql is not running; extra schema not bootstrapped.')
+        print('^3[nexdev_dealerships]^7 oxmysql is not running; extra schema not bootstrapped.')
         return
     end
     pcall(ensureSchema)

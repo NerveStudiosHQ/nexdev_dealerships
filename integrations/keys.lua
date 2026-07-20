@@ -1,5 +1,5 @@
 --[[
-    nex_dealerships - integrations/keys.lua
+    nexdev_dealerships - integrations/keys.lua
 
     User-editable vehicle-keys adapter. Hands the new vehicle's keys to
     the player using the configured keys script.
@@ -24,7 +24,7 @@
       'none'              do nothing (e.g. keys handled via DB triggers)
 
     Systems whose give-keys API lives server-side (wasabi, jaksam, MrNewb,
-    qbx, Renewed) are reached through the nex_dealerships:keys:give event;
+    qbx, Renewed) are reached through the nexdev_dealerships:keys:give event;
     the escrowed server.lua validates the plate belongs to the caller (or is
     the test-drive plate) before calling the export.
 
@@ -39,7 +39,7 @@
 NexKeys = NexKeys or {}
 
 local function dbg(...)
-    if Config and Config.Debug then print('[nex_dealerships:keys]', ...) end
+    if Config and Config.Debug then print('[nexdev_dealerships:keys]', ...) end
 end
 
 -- Detection order. Dedicated key resources come first; cd_garage's built-in
@@ -86,7 +86,7 @@ local function serverGive(system, plate, model, vehicle, kind)
     if vehicle and vehicle ~= 0 and DoesEntityExist(vehicle) then
         netId = NetworkGetNetworkIdFromEntity(vehicle)
     end
-    TriggerServerEvent('nex_dealerships:keys:give', {
+    TriggerServerEvent('nexdev_dealerships:keys:give', {
         system = system, plate = plate, model = model,
         netId  = netId,  kind  = kind,
     })
@@ -112,7 +112,7 @@ function NexKeys.Apply(vehicle, plate, model, kind)
     local fn = (Config and (Config.KeyFn or Config.KeyExport)) or nil
     if type(fn) == 'function' then
         local ok, err = pcall(fn, vehicle, plate, model)
-        if not ok then print('[nex_dealerships] KeyFn error:', err) end
+        if not ok then print('[nexdev_dealerships] KeyFn error:', err) end
         return
     end
 

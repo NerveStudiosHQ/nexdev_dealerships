@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { FaTrash, FaUserPlus, FaMagnifyingGlass } from 'react-icons/fa6';
 import { useMgmt } from '../ManagementMenu';
@@ -6,6 +7,8 @@ import { fetchNui } from '@/utils/fetchNui';
 import { overlayFade, dialogPop } from '@/utils/motion';
 import Select from '@/components/Select';
 import { t } from '@/locale';
+import { useEscapeClose } from '@/utils/escape';
+import { useModalLayer } from '@/utils/layers';
 
 interface OnlinePlayer {
   identifier: string;
@@ -142,7 +145,7 @@ export default function Employees() {
               <input type="number" min={0} max={data.maxPct} defaultValue={e.commission_pct}
                      onBlur={(ev) => onChangeCommission(e, parseInt(ev.target.value, 10) || 0)}
                      disabled={!data.canSetCommission}
-                     className="bg-black border border-white/15 rounded-md px-2 py-1 text-[12px] font-mono text-ox-bright outline-none w-16 disabled:opacity-50" />
+                     className="bg-[#25262b] border border-[#373a40] rounded-md px-2 py-1 text-[12px] font-mono text-ox-bright outline-none w-16 disabled:opacity-50" />
             )}
             {e.role !== 'owner' && data.canHire ? (
               <button type="button" onClick={() => onFire(e)}
@@ -237,12 +240,15 @@ function HireModal(p: HireProps) {
     await p.onHired(result);
   };
 
-  return (
-    <motion.div className="absolute inset-0 z-30 flex items-center justify-center"
+  useEscapeClose(true, p.onClose);
+  useModalLayer(true);
+
+  return createPortal(
+    <motion.div className="fixed inset-0 z-30 flex items-center justify-center"
          style={{ background: 'rgba(0,0,0,0.72)' }}
          onClick={p.onClose}
          {...overlayFade}>
-      <motion.div className="ox-panel p-5 w-[520px] flex flex-col gap-3 max-h-[88vh]"
+      <motion.div className="ox-panel p-5 w-[520px] flex flex-col gap-3 max-h-[950px]"
            onClick={(e) => e.stopPropagation()}
            {...dialogPop}>
         <div className="flex items-center justify-between">
@@ -257,7 +263,7 @@ function HireModal(p: HireProps) {
                     className={`flex-1 px-3 py-1.5 rounded-md text-[12px] font-bold border capitalize transition-colors ${
                       tab === t2
                         ? 'bg-ox-bright text-ox-bg border-white'
-                        : 'bg-transparent text-ox-text border-white/15 hover:border-white/40'
+                        : 'bg-transparent text-ox-text border-[#373a40] hover:border-white/40'
                     }`}>
               {t2 === 'online' ? t('picker.online_tab', online.length) : t('picker.manual_tab')}
             </button>
@@ -270,7 +276,7 @@ function HireModal(p: HireProps) {
               <FaMagnifyingGlass size={12}
                 className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-ox-subtle" />
               <input type="text" value={q} onChange={(e) => setQ(e.target.value)} placeholder="…"
-                     className="w-full bg-black border border-white/15 rounded-md pl-9 pr-3 py-2 text-[13px] font-semibold text-ox-bright placeholder:text-ox-subtle outline-none focus:border-white/40" />
+                     className="w-full bg-[#25262b] border border-[#373a40] rounded-md pl-9 pr-3 py-2 text-[13px] font-semibold text-ox-bright placeholder:text-ox-subtle outline-none focus:border-white/40" />
             </div>
             <div className="mt-2 flex flex-col gap-1 max-h-[240px] overflow-y-auto pr-1 -mr-1">
               {filtered.length === 0 && (
@@ -283,8 +289,8 @@ function HireModal(p: HireProps) {
                         onClick={() => setPicked(o)}
                         className={`text-left px-3 py-2 rounded-md border text-[13px] transition-colors ${
                           picked?.identifier === o.identifier
-                            ? 'bg-white/10 border-white/45'
-                            : 'bg-transparent border-white/10 hover:border-white/30'
+                            ? 'bg-[#2c2e33] border-white/45'
+                            : 'bg-transparent border-[#2c2e33] hover:border-[#5c5f66]'
                         }`}>
                   <div className="flex justify-between items-start gap-2">
                     <div className="flex flex-col min-w-0">
@@ -304,12 +310,12 @@ function HireModal(p: HireProps) {
             <Field label={t('picker.identifier_label')}>
               <input type="text" value={manualId} onChange={(e) => setManualId(e.target.value)}
                      placeholder={t('picker.identifier_ph')}
-                     className="bg-black border border-white/15 rounded-md px-3 py-2 text-[13px] font-mono font-bold text-ox-bright outline-none focus:border-white/40" />
+                     className="bg-[#25262b] border border-[#373a40] rounded-md px-3 py-2 text-[13px] font-mono font-bold text-ox-bright outline-none focus:border-white/40" />
             </Field>
             <Field label={t('picker.display_name_label')}>
               <input type="text" value={manualName} onChange={(e) => setManualName(e.target.value)}
                      placeholder={t('common.name_ph')}
-                     className="bg-black border border-white/15 rounded-md px-3 py-2 text-[13px] font-semibold text-ox-bright outline-none focus:border-white/40" />
+                     className="bg-[#25262b] border border-[#373a40] rounded-md px-3 py-2 text-[13px] font-semibold text-ox-bright outline-none focus:border-white/40" />
             </Field>
           </>
         )}
@@ -326,7 +332,7 @@ function HireModal(p: HireProps) {
           <Field label={t('mgmt.employees.commission_max', p.maxPct)}>
             <input type="number" min={0} max={p.maxPct} value={pct}
                    onChange={(e) => setPct(parseInt(e.target.value, 10) || 0)}
-                   className="bg-black border border-white/15 rounded-md px-3 py-2 text-[13px] font-mono font-bold text-ox-bright outline-none focus:border-white/40" />
+                   className="bg-[#25262b] border border-[#373a40] rounded-md px-3 py-2 text-[13px] font-mono font-bold text-ox-bright outline-none focus:border-white/40" />
           </Field>
         </div>
 
@@ -343,7 +349,8 @@ function HireModal(p: HireProps) {
           </button>
         </div>
       </motion.div>
-    </motion.div>
+    </motion.div>,
+    document.body
   );
 }
 

@@ -100,7 +100,7 @@ export default function Stock() {
       </div>
 
       {!data.applies && (
-        <div className="text-[12px] font-medium text-ox-subtle bg-white/5 border border-white/10 rounded-md px-3 py-2">
+        <div className="text-[12px] font-medium text-ox-subtle bg-[#25262b] border border-[#2c2e33] rounded-md px-3 py-2">
           {t('mgmt.stock.not_enforced')}
         </div>
       )}
@@ -113,7 +113,7 @@ export default function Stock() {
       <div className="flex items-center gap-2 flex-wrap">
         <input type="text" placeholder={t('mgmt.stock.filter_ph')}
                value={q} onChange={(e) => setQ(e.target.value)}
-               className="flex-1 min-w-[220px] bg-black border border-white/15 rounded-md px-3 py-2 text-[13px] font-semibold text-ox-bright placeholder:text-ox-subtle outline-none focus:border-white/40" />
+               className="flex-1 min-w-[220px] bg-[#25262b] border border-[#373a40] rounded-md px-3 py-2 text-[13px] font-semibold text-ox-bright placeholder:text-ox-subtle outline-none focus:border-white/40" />
         <Select
           size="sm" capitalize className="font-bold"
           value={cat} onChange={setCat}
@@ -133,7 +133,7 @@ export default function Stock() {
           ]}
         />
         <button type="button" onClick={reload}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-[12px] font-bold text-ox-bright border border-white/15 hover:border-white/40 whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-[12px] font-bold text-ox-bright border border-[#373a40] hover:border-white/40 whitespace-nowrap"
                 title={t('mgmt.stock.reload_title')}>
           <FaArrowRotateRight size={11} /> {t('common.refresh')}
         </button>
@@ -190,7 +190,7 @@ export default function Stock() {
                        const v = parseInt(e.target.value, 10);
                        onSetPrice(r, isNaN(v) || v <= 0 ? null : v);
                      }}
-                     className="w-24 bg-black border border-white/15 rounded-md px-2 py-1 text-[12px] font-mono text-ox-bright outline-none placeholder:text-ox-subtle/50" />
+                     className="w-24 bg-[#25262b] border border-[#373a40] rounded-md px-2 py-1 text-[12px] font-mono text-ox-bright outline-none placeholder:text-ox-subtle/50" />
             </div>
           );
         })}

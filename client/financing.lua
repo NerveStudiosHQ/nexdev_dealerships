@@ -1,5 +1,5 @@
 --[[
-    nex_dealerships - client/financing.lua
+    nexdev_dealerships - client/financing.lua
 
     Client glue for the financing subsystem.
 
@@ -38,7 +38,7 @@ end
 
 -- Open is triggered by the server-side lib.addCommand registration in
 -- server/financing.lua. Keeps command auth + chat suggestions in one place.
-RegisterNetEvent('nex_dealerships:finance:open', function()
+RegisterNetEvent('nexdev_dealerships:finance:open', function()
     openFinanceMenu()
 end)
 
@@ -51,14 +51,14 @@ RegisterNUICallback('closeFinanceMenu', function(_, cb)
 end)
 
 RegisterNUICallback('finance:list', function(_, cb)
-    local resp = lib.callback.await('nex_dealerships:listLoans', false)
+    local resp = lib.callback.await('nexdev_dealerships:listLoans', false)
     cb(resp or { enabled = false, loans = {} })
 end)
 
 RegisterNUICallback('finance:payNext', function(data, cb)
     if not data or not data.id then return cb(false) end
     local ok = lib.callback.await(
-        'nex_dealerships:payLoanInstallment', false,
+        'nexdev_dealerships:payLoanInstallment', false,
         tonumber(data.id), data.account
     )
     cb(ok and true or false)
@@ -67,7 +67,7 @@ end)
 RegisterNUICallback('finance:payInFull', function(data, cb)
     if not data or not data.id then return cb(false) end
     local ok = lib.callback.await(
-        'nex_dealerships:payLoanInFull', false,
+        'nexdev_dealerships:payLoanInFull', false,
         tonumber(data.id), data.account
     )
     cb(ok and true or false)

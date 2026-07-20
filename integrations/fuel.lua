@@ -1,5 +1,5 @@
 --[[
-    nex_dealerships - integrations/fuel.lua
+    nexdev_dealerships - integrations/fuel.lua
 
     User-editable fuel adapter. Sets the spawn fuel level on a freshly
     purchased vehicle using whichever fuel script is configured.

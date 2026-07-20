@@ -119,18 +119,18 @@ export default function VehiclesView({ onBack }: Props) {
               className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-ox-subtle" />
             <input type="text" placeholder={t('common.search_ph')}
                    value={q} onChange={(e) => setQ(e.target.value)}
-                   className="w-full bg-black border border-white/15 rounded-md pl-9 pr-[68px] py-2 text-[13px] font-semibold text-ox-bright placeholder:text-ox-subtle outline-none focus:border-white/40" />
+                   className="w-full bg-[#25262b] border border-[#373a40] rounded-md pl-9 pr-[68px] py-2 text-[13px] font-semibold text-ox-bright placeholder:text-ox-subtle outline-none focus:border-white/40" />
             {q && (
               <button type="button" onClick={() => setQ('')} aria-label={t('common.clear_search')}
-                      className="absolute right-9 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full flex items-center justify-center text-ox-subtle hover:text-ox-bright hover:bg-white/10 transition-colors">
+                      className="absolute right-9 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full flex items-center justify-center text-ox-subtle hover:text-ox-bright hover:bg-[#2c2e33] transition-colors">
                 <FaXmark size={10} />
               </button>
             )}
             <button type="button" onClick={() => setFilterOpen((o) => !o)} aria-label={t('filter.title')}
                     className={`absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-md flex items-center justify-center transition-colors ${
                       filterOpen || originFilter !== 'all' || sortBy !== 'category'
-                        ? 'text-ox-bright bg-white/10'
-                        : 'text-ox-subtle hover:text-ox-bright hover:bg-white/5'
+                        ? 'text-ox-bright bg-[#2c2e33]'
+                        : 'text-ox-subtle hover:text-ox-bright hover:bg-[#25262b]'
                     }`}>
               <FaFilter size={12} />
             </button>
@@ -152,7 +152,7 @@ export default function VehiclesView({ onBack }: Props) {
                               className={`flex-1 px-2 py-1 rounded-md text-[11px] font-bold border capitalize transition-colors ${
                                 originFilter === o
                                   ? 'bg-ox-bright text-ox-bg border-white'
-                                  : 'bg-transparent text-ox-text border-white/15 hover:border-white/40'
+                                  : 'bg-transparent text-ox-text border-[#373a40] hover:border-white/40'
                               }`}>
                         {o === 'override' ? t('filter.edited') : o === 'static' ? t('filter.static') : t('filter.all')}
                       </button>
@@ -199,9 +199,9 @@ export default function VehiclesView({ onBack }: Props) {
           <VehicleTable rows={pageRows} onEdit={setEditing} />
         </div>
 
-        <footer className="flex items-center justify-between gap-3 pt-1 border-t border-white/10 mt-1">
+        <footer className="flex items-center justify-between gap-3 pt-1 border-t border-[#2c2e33] mt-1">
           <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)}
-                  className="px-3 py-1.5 rounded-md text-[12px] font-bold border border-white/15 text-ox-text disabled:opacity-30 hover:border-white/40 transition-colors">
+                  className="px-3 py-1.5 rounded-md text-[12px] font-bold border border-[#373a40] text-ox-text disabled:opacity-30 hover:border-white/40 transition-colors">
             ← {t('common.previous')}
           </button>
           <div className="flex items-center gap-3 text-[12px] text-ox-subtle font-semibold">
@@ -222,7 +222,7 @@ export default function VehiclesView({ onBack }: Props) {
             <span>{filtered.length} {filtered.length === 1 ? t('common.vehicle_one') : t('common.vehicle_many')}</span>
           </div>
           <button type="button" disabled={page >= totalPages} onClick={() => setPage(page + 1)}
-                  className="px-3 py-1.5 rounded-md text-[12px] font-bold border border-white/15 text-ox-text disabled:opacity-30 hover:border-white/40 transition-colors">
+                  className="px-3 py-1.5 rounded-md text-[12px] font-bold border border-[#373a40] text-ox-text disabled:opacity-30 hover:border-white/40 transition-colors">
             {t('common.next')} →
           </button>
         </footer>

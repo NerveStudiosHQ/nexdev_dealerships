@@ -1,7 +1,7 @@
 -- Auto-generated from vehicles.lua
 -- 864 vehicles
 
-INSERT INTO `nex_dealership_vehicles` (`model`, `name`, `brand`, `price`, `category`, `dealerships`, `deleted`, `created_at`, `updated_at`) VALUES
+INSERT INTO `nexdev_dealership_vehicles` (`model`, `name`, `brand`, `price`, `category`, `dealerships`, `deleted`, `created_at`, `updated_at`) VALUES
 ('adder', 'Adder', 'Truffade', 4500000, 'super', NULL, 0, 1778779557, 1778779557),
 ('airbus', 'Airport Bus', '', 42321, 'service', NULL, 0, 1778779557, 1778779557),
 ('airtug', 'Airtug', 'HVY', 18786, 'utility', NULL, 0, 1778779557, 1778779557),
@@ -204,7 +204,7 @@ INSERT INTO `nex_dealership_vehicles` (`model`, `name`, `brand`, `price`, `categ
 ('dinghy', 'Dinghy', 'Nagasaki', 446680, 'boats', NULL, 0, 1778779557, 1778779557)
 ON DUPLICATE KEY UPDATE `name` = VALUES(`name`), `brand` = VALUES(`brand`), `price` = VALUES(`price`), `category` = VALUES(`category`), `updated_at` = VALUES(`updated_at`);
 
-INSERT INTO `nex_dealership_vehicles` (`model`, `name`, `brand`, `price`, `category`, `dealerships`, `deleted`, `created_at`, `updated_at`) VALUES
+INSERT INTO `nexdev_dealership_vehicles` (`model`, `name`, `brand`, `price`, `category`, `dealerships`, `deleted`, `created_at`, `updated_at`) VALUES
 ('dinghy2', 'Dinghy', 'Nagasaki', 446680, 'boats', NULL, 0, 1778779557, 1778779557),
 ('dinghy3', 'Dinghy (Heist)', 'Nagasaki', 446680, 'boats', NULL, 0, 1778779557, 1778779557),
 ('dinghy4', 'Dinghy (Yacht)', 'Nagasaki', 446680, 'boats', NULL, 0, 1778779557, 1778779557),
@@ -407,7 +407,7 @@ INSERT INTO `nex_dealership_vehicles` (`model`, `name`, `brand`, `price`, `categ
 ('khamelion', 'Khamelion', 'Hijak', 700000, 'sports', NULL, 0, 1778779557, 1778779557)
 ON DUPLICATE KEY UPDATE `name` = VALUES(`name`), `brand` = VALUES(`brand`), `price` = VALUES(`price`), `category` = VALUES(`category`), `updated_at` = VALUES(`updated_at`);
 
-INSERT INTO `nex_dealership_vehicles` (`model`, `name`, `brand`, `price`, `category`, `dealerships`, `deleted`, `created_at`, `updated_at`) VALUES
+INSERT INTO `nexdev_dealership_vehicles` (`model`, `name`, `brand`, `price`, `category`, `dealerships`, `deleted`, `created_at`, `updated_at`) VALUES
 ('khanjali', 'TM-02 Khanjali', '', 30243, 'military', NULL, 0, 1778779557, 1778779557),
 ('komoda', 'Komoda', 'Lampadati', 1000000, 'sports', NULL, 0, 1778779557, 1778779557),
 ('kosatka', 'Kosatka', 'RUNE', 624016, 'boats', NULL, 0, 1778779557, 1778779557),
@@ -610,7 +610,7 @@ INSERT INTO `nex_dealership_vehicles` (`model`, `name`, `brand`, `price`, `categ
 ('rumpo3', 'Rumpo Custom', 'Bravado', 72000, 'vans', NULL, 0, 1778779557, 1778779557)
 ON DUPLICATE KEY UPDATE `name` = VALUES(`name`), `brand` = VALUES(`brand`), `price` = VALUES(`price`), `category` = VALUES(`category`), `updated_at` = VALUES(`updated_at`);
 
-INSERT INTO `nex_dealership_vehicles` (`model`, `name`, `brand`, `price`, `category`, `dealerships`, `deleted`, `created_at`, `updated_at`) VALUES
+INSERT INTO `nexdev_dealership_vehicles` (`model`, `name`, `brand`, `price`, `category`, `dealerships`, `deleted`, `created_at`, `updated_at`) VALUES
 ('ruston', 'Ruston', 'Hijak', 850000, 'sports', NULL, 0, 1778779557, 1778779557),
 ('s80', 'S80RR', 'Annis', 3200000, 'super', NULL, 0, 1778779557, 1778779557),
 ('sabregt', 'Sabre Turbo', 'Declasse', 115000, 'muscle', NULL, 0, 1778779557, 1778779557),
@@ -813,7 +813,7 @@ INSERT INTO `nex_dealership_vehicles` (`model`, `name`, `brand`, `price`, `categ
 ('velum', 'Velum', 'JoBuilt', 1439638, 'planes', NULL, 0, 1778779557, 1778779557)
 ON DUPLICATE KEY UPDATE `name` = VALUES(`name`), `brand` = VALUES(`brand`), `price` = VALUES(`price`), `category` = VALUES(`category`), `updated_at` = VALUES(`updated_at`);
 
-INSERT INTO `nex_dealership_vehicles` (`model`, `name`, `brand`, `price`, `category`, `dealerships`, `deleted`, `created_at`, `updated_at`) VALUES
+INSERT INTO `nexdev_dealership_vehicles` (`model`, `name`, `brand`, `price`, `category`, `dealerships`, `deleted`, `created_at`, `updated_at`) VALUES
 ('velum2', 'Velum', 'JoBuilt', 1439638, 'planes', NULL, 0, 1778779557, 1778779557),
 ('verlierer2', 'Verlierer', 'Bravado', 1200000, 'sports', NULL, 0, 1778779557, 1778779557),
 ('verus', 'Verus', 'Dinka', 14000, 'offroad', NULL, 0, 1778779557, 1778779557),

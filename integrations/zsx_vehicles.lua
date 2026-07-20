@@ -1,5 +1,5 @@
 --[[
-    nex_dealerships - integrations/zsx_vehicles.lua
+    nexdev_dealerships - integrations/zsx_vehicles.lua
 
     ZSX_Garages vehicle-list sync (server side).
 
@@ -20,7 +20,7 @@
 
     THE FIX
     -------
-    Mirror the dealership catalogue (DB table nex_dealership_vehicles, the
+    Mirror the dealership catalogue (DB table nexdev_dealership_vehicles, the
     same data /dealershipadmin manages) into ZSX's config_vehicles.lua.
     Entries are appended AFTER the stock table between marker comments as
         Config.Vehicles[#Config.Vehicles + 1] = { brand = ..., label = ..., model = ... }
@@ -42,8 +42,8 @@ NexZSX = NexZSX or {}
 local TARGET_RESOURCE = 'ZSX_Garages'
 local TARGET_FILE     = 'shared/config_vehicles.lua'
 
-local MARK_BEGIN = '-- >>> nex_dealerships auto-sync (generated - edits between these markers are overwritten)'
-local MARK_END   = '-- <<< nex_dealerships auto-sync'
+local MARK_BEGIN = '-- >>> nexdev_dealerships auto-sync (generated - edits between these markers are overwritten)'
+local MARK_END   = '-- <<< nexdev_dealerships auto-sync'
 
 local function enabled()
     if Config.Garage and Config.Garage.SyncZSXVehicleList == false then return false end
@@ -85,7 +85,7 @@ function NexZSX.Sync()
 
     local content = LoadResourceFile(TARGET_RESOURCE, TARGET_FILE)
     if type(content) ~= 'string' or content == '' then
-        print(('^3[nex_dealerships]^7 could not read %s/%s - add your dealership '
+        print(('^3[nexdev_dealerships]^7 could not read %s/%s - add your dealership '
             .. 'vehicles to it manually or they will not show in ZSX garages.')
             :format(TARGET_RESOURCE, TARGET_FILE))
         return
@@ -126,9 +126,9 @@ function NexZSX.Sync()
     table.sort(missing, function(a, b) return a.model < b.model end)
 
     local lines = { MARK_BEGIN }
-    lines[#lines + 1] = '-- Custom dealership vehicles mirrored from nex_dealerships so they show'
+    lines[#lines + 1] = '-- Custom dealership vehicles mirrored from nexdev_dealerships so they show'
     lines[#lines + 1] = '-- in the garage list. Managed automatically; disable via'
-    lines[#lines + 1] = '-- Config.Garage.SyncZSXVehicleList = false in nex_dealerships.'
+    lines[#lines + 1] = '-- Config.Garage.SyncZSXVehicleList = false in nexdev_dealerships.'
     for _, e in ipairs(missing) do
         lines[#lines + 1] = entryLine(e)
     end
@@ -141,13 +141,13 @@ function NexZSX.Sync()
     local newContent = native:gsub('%s+$', '') .. '\n\n' .. block .. '\n'
     local ok = SaveResourceFile(TARGET_RESOURCE, TARGET_FILE, newContent, -1)
     if not ok then
-        print(('^3[nex_dealerships]^7 failed to write %s/%s (file permissions?). '
+        print(('^3[nexdev_dealerships]^7 failed to write %s/%s (file permissions?). '
             .. 'Add your dealership vehicles to it manually or they will not '
             .. 'show in ZSX garages.'):format(TARGET_RESOURCE, TARGET_FILE))
         return
     end
 
-    print(('^5[nex_dealerships]^7 synced %d custom vehicle(s) into %s/%s - '
+    print(('^5[nexdev_dealerships]^7 synced %d custom vehicle(s) into %s/%s - '
         .. 'restart it (^5ensure %s^7) to make them visible in garages.')
         :format(#missing, TARGET_RESOURCE, TARGET_FILE, TARGET_RESOURCE))
 end
@@ -164,7 +164,7 @@ function NexZSX.QueueSync()
         pending = false
         local ok, err = pcall(NexZSX.Sync)
         if not ok then
-            print('^3[nex_dealerships]^7 ZSX vehicle-list sync failed: ' .. tostring(err))
+            print('^3[nexdev_dealerships]^7 ZSX vehicle-list sync failed: ' .. tostring(err))
         end
     end)
 end

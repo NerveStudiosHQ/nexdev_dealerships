@@ -1,5 +1,5 @@
 --[[
-    nex_dealerships - server/sellvehicle.lua
+    nexdev_dealerships - server/sellvehicle.lua
 
     Players can sell an owned vehicle back to a dealership for a percentage
     of its catalog price (Config.SellVehicle.BuybackPercent). The vehicle
@@ -104,7 +104,7 @@ end
 -- ---------------------------------------------------------------------------
 -- ox_lib callbacks
 -- ---------------------------------------------------------------------------
-lib.callback.register('nex_dealerships:sell:list', function(src)
+lib.callback.register('nexdev_dealerships:sell:list', function(src)
     if not isEnabled() then return { enabled = false, vehicles = {}, dealerships = {} } end
     local player = ServerBridge.GetPlayer(src)
     if not player then return { enabled = true, vehicles = {}, dealerships = {} } end
@@ -135,7 +135,7 @@ lib.callback.register('nex_dealerships:sell:list', function(src)
     }
 end)
 
-lib.callback.register('nex_dealerships:sell:confirm', function(src, dealershipKey, plate)
+lib.callback.register('nexdev_dealerships:sell:confirm', function(src, dealershipKey, plate)
     if not isEnabled() then return false end
     if type(plate) ~= 'string' or plate == '' then return false end
 
@@ -204,5 +204,5 @@ lib.addCommand((svc() and svc().Command) or 'sellvehicle', {
         Bridge.NotifyServer(source, L('notify.info'), L('sell.disabled'), 'inform')
         return
     end
-    TriggerClientEvent('nex_dealerships:sell:open', source)
+    TriggerClientEvent('nexdev_dealerships:sell:open', source)
 end)

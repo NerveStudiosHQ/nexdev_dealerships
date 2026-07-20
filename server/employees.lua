@@ -1,13 +1,13 @@
 --[[
-    nex_dealerships - server/employees.lua
+    nexdev_dealerships - server/employees.lua
 
     Per-dealership employee roster. Owners (the player whose identifier
-    matches nex_dealership_settings.owner_identifier) and managers can
+    matches nexdev_dealership_settings.owner_identifier) and managers can
     hire / fire other players, change their roles, and adjust commission.
 
     Commission is applied at sale time via Config.Employees.Permissions.
 
-    Backed by `nex_dealership_employees` (created by server/schema.lua).
+    Backed by `nexdev_dealership_employees` (created by server/schema.lua).
 ]]
 
 NexEmployees = NexEmployees or {}
@@ -111,7 +111,7 @@ local function fetchEmployee(key, identifier)
     local row
     pcall(function()
         row = MySQL.single.await(
-            'SELECT * FROM nex_dealership_employees WHERE dealership_key = ? AND identifier = ?',
+            'SELECT * FROM nexdev_dealership_employees WHERE dealership_key = ? AND identifier = ?',
             { key, identifier }
         )
     end)
@@ -120,7 +120,7 @@ end
 
 -- Role resolution (highest first):
 --   admin / dashboard-authorised user -> owner
---   row in nex_dealership_employees   -> that row's role
+--   row in nexdev_dealership_employees   -> that row's role
 --   none of the above                 -> nil  (no access)
 local function callerRole(src, key)
     if isOwnerLevel(src, key) then return 'owner' end
@@ -175,7 +175,7 @@ lib.callback.register('mgmt:employees:list', function(src, key)
     if _G.MySQL then
         pcall(function()
             rows = MySQL.query.await(
-                'SELECT * FROM nex_dealership_employees WHERE dealership_key = ? ORDER BY hired_at DESC',
+                'SELECT * FROM nexdev_dealership_employees WHERE dealership_key = ? ORDER BY hired_at DESC',
                 { key }
             ) or {}
         end)
@@ -239,7 +239,7 @@ lib.callback.register('mgmt:employees:hire', function(src, key, identifier, name
 
     local insertOk = pcall(function()
         MySQL.query.await([[
-            INSERT INTO nex_dealership_employees
+            INSERT INTO nexdev_dealership_employees
                 (dealership_key, identifier, display_name, role, commission_pct, hired_at)
             VALUES (?, ?, ?, ?, ?, ?)
             ON DUPLICATE KEY UPDATE
@@ -288,7 +288,7 @@ lib.callback.register('mgmt:employees:fire', function(src, key, identifier)
 
     local deleteOk = pcall(function()
         MySQL.query.await(
-            'DELETE FROM nex_dealership_employees WHERE dealership_key = ? AND identifier = ?',
+            'DELETE FROM nexdev_dealership_employees WHERE dealership_key = ? AND identifier = ?',
             { key, identifier }
         )
     end)
@@ -312,7 +312,7 @@ lib.callback.register('mgmt:employees:setRole', function(src, key, identifier, r
     local affected
     local ok = pcall(function()
         affected = MySQL.update.await(
-            'UPDATE nex_dealership_employees SET role = ? WHERE dealership_key = ? AND identifier = ?',
+            'UPDATE nexdev_dealership_employees SET role = ? WHERE dealership_key = ? AND identifier = ?',
             { role or 'employee', key, identifier }
         )
     end)
@@ -341,7 +341,7 @@ lib.callback.register('mgmt:employees:setCommission', function(src, key, identif
     local affected
     local ok = pcall(function()
         affected = MySQL.update.await(
-            'UPDATE nex_dealership_employees SET commission_pct = ? WHERE dealership_key = ? AND identifier = ?',
+            'UPDATE nexdev_dealership_employees SET commission_pct = ? WHERE dealership_key = ? AND identifier = ?',
             { pct, key, identifier }
         )
     end)

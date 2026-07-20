@@ -47,7 +47,7 @@ export default function CategoryList() {
               className={`relative shrink-0 px-3 py-1.5 rounded-md border whitespace-nowrap text-[12px] font-bold tracking-tight transition-all duration-150 flex items-center gap-2 ${
                 active
                   ? 'bg-ox-bright text-accent-fg border-white'
-                  : 'bg-transparent text-ox-text border-white/15 hover:border-white/40 hover:text-ox-bright'
+                  : 'bg-transparent text-ox-text border-[#373a40] hover:border-white/40 hover:text-ox-bright'
               }`}
             >
               <span>{titleFor(category)}</span>

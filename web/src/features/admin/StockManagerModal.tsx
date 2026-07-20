@@ -2,7 +2,7 @@
  * StockManagerModal — admin-only stock editor for one dealership.
  *
  * Opens from /dealershipadmin's Dealerships table. Lists every model that
- * has (or could have) a row in nex_dealership_stock and lets the admin
+ * has (or could have) a row in nexdev_dealership_stock and lets the admin
  * set the on-hand quantity directly. The dealership owner only ever sees
  * a read-only view of this data inside /dealershipmgmt.
  */
@@ -102,7 +102,7 @@ export default function StockManagerModal({ dealership, onClose }: Props) {
 
       {data && (
         <>
-          <div className="text-[12px] font-medium text-ox-subtle bg-white/5 border border-white/10 rounded-md px-3 py-2 leading-snug">
+          <div className="text-[12px] font-medium text-ox-subtle bg-[#25262b] border border-[#2c2e33] rounded-md px-3 py-2 leading-snug">
             {t('admin.stock_intro', dealership.key)}
           </div>
 
@@ -110,7 +110,7 @@ export default function StockManagerModal({ dealership, onClose }: Props) {
           <div className="flex items-center gap-2 flex-wrap">
             <input type="text" placeholder={t('mgmt.stock.filter_ph')}
                    value={q} onChange={(e) => setQ(e.target.value)}
-                   className="flex-1 min-w-[200px] bg-black border border-white/15 rounded-md px-3 py-2 text-[13px] font-semibold text-ox-bright placeholder:text-ox-subtle outline-none focus:border-white/40" />
+                   className="flex-1 min-w-[200px] bg-[#25262b] border border-[#373a40] rounded-md px-3 py-2 text-[13px] font-semibold text-ox-bright placeholder:text-ox-subtle outline-none focus:border-white/40" />
             <Select
               size="sm" capitalize className="font-bold"
               value={cat} onChange={setCat}
@@ -130,12 +130,12 @@ export default function StockManagerModal({ dealership, onClose }: Props) {
               ]}
             />
             <button type="button" onClick={reload}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-[12px] font-bold text-ox-bright border border-white/15 hover:border-white/40 whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-[12px] font-bold text-ox-bright border border-[#373a40] hover:border-white/40 whitespace-nowrap"
                     title={t('admin.reload_title')}>
               <FaArrowRotateRight size={11} /> {t('common.refresh')}
             </button>
             <button type="button" disabled={seeding} onClick={onSeed}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-[12px] font-bold bg-white/10 text-ox-bright border border-white/15 hover:border-white/40 whitespace-nowrap disabled:opacity-50">
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-[12px] font-bold bg-[#2c2e33] text-ox-bright border border-[#373a40] hover:border-white/40 whitespace-nowrap disabled:opacity-50">
               <FaSeedling size={11} /> {seeding ? t('admin.seeding') : t('admin.seed')}
             </button>
           </div>
@@ -187,10 +187,10 @@ export default function StockManagerModal({ dealership, onClose }: Props) {
                   <div className="flex items-center gap-2">
                     <input key={r.stock} type="number" min={0} defaultValue={r.stock}
                            onBlur={(e) => onSetQty(r, parseInt(e.target.value, 10) || 0)}
-                           className={`w-16 bg-black border rounded-md px-2 py-1 text-[12px] font-mono font-bold tabular-nums outline-none focus:border-white/40 ${
+                           className={`w-16 bg-[#25262b] border rounded-md px-2 py-1 text-[12px] font-mono font-bold tabular-nums outline-none focus:border-white/40 ${
                              out ? 'border-red-400/40 text-red-200'
                              : low ? 'border-amber-400/40 text-amber-200'
-                             : 'border-white/15 text-ox-bright'
+                             : 'border-[#373a40] text-ox-bright'
                            }`} />
                     {out && <span className="ox-pill ox-pill-danger">{t('status.out')}</span>}
                     {low && <span className="ox-pill ox-pill-warn">{t('status.low')}</span>}

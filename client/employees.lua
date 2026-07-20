@@ -1,5 +1,5 @@
 --[[
-    nex_dealerships - client/employees.lua
+    nexdev_dealerships - client/employees.lua
 
     NUI bridges for the management Employees tab.
 ]]

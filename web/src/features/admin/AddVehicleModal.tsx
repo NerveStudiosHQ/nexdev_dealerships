@@ -1,10 +1,13 @@
 import * as React from 'react';
+import { createPortal } from 'react-dom';
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { fetchNui } from '@/utils/fetchNui';
 import { overlayFade, dialogPop } from '@/utils/motion';
 import Select from '@/components/Select';
 import { t } from '@/locale';
+import { useEscapeClose } from '@/utils/escape';
+import { useModalLayer } from '@/utils/layers';
 import type { AdminVehicleRow } from '@/types';
 
 interface Props {
@@ -166,10 +169,10 @@ function ChipTri({ label, active, disabled, onClick }:
             title={disabled ? t('admin.chip_disabled_title') : undefined}
             className={`px-2.5 py-1 rounded-md text-[11px] font-bold border transition-colors ${
               disabled
-                ? 'bg-transparent text-ox-subtle/40 border-white/5 cursor-not-allowed line-through'
+                ? 'bg-transparent text-ox-subtle/40 border-[#2c2e33] cursor-not-allowed line-through'
                 : active
                   ? 'bg-ox-bright text-ox-bg border-white'
-                  : 'bg-transparent text-ox-text border-white/15 hover:border-white/40'
+                  : 'bg-transparent text-ox-text border-[#373a40] hover:border-white/40'
             }`}>
       {label}
     </button>
@@ -184,25 +187,24 @@ export function Modal({ onClose, title, children, wide }:
   { onClose: () => void; title: string; children: React.ReactNode; wide?: boolean }) {
   // ESC closes the modal — keeps the modal mass equivalent to other panels
   // in the app (Finance, Management, Dealership browse all bind ESC).
-  React.useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  useEscapeClose(true, onClose);
+  useModalLayer(true);
 
-  return (
-    <motion.div className="absolute inset-0 z-30 flex items-center justify-center"
+  // Portal to the screen root: the parent panel hides itself while a dialog
+  // layer is open, so the dialog must not live inside the panel's DOM tree.
+  return createPortal(
+    <motion.div className="fixed inset-0 z-30 flex items-center justify-center"
          style={{ background: 'rgba(0,0,0,0.72)' }}
          onClick={onClose}
          {...overlayFade}>
-      <motion.div className={`ox-panel flex flex-col max-h-[88vh] ${wide ? 'w-[560px]' : 'w-[440px]'} max-w-[92vw]`}
+      <motion.div className={`ox-panel flex flex-col max-h-[950px] ${wide ? 'w-[560px]' : 'w-[440px]'}`}
            onClick={(e) => e.stopPropagation()}
            {...dialogPop}>
         {/* Sticky header so the title stays visible while the body scrolls. */}
-        <div className="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-white/10">
+        <div className="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-[#2c2e33]">
           <span className="text-[15px] font-bold text-ox-bright tracking-tight truncate">{title}</span>
           <button type="button" onClick={onClose} aria-label={t('common.close')}
-                  className="w-7 h-7 rounded-md flex items-center justify-center text-ox-subtle hover:text-ox-bright hover:bg-white/10 transition-colors text-[18px] font-bold leading-none">
+                  className="w-7 h-7 rounded-md flex items-center justify-center text-ox-subtle hover:text-ox-bright hover:bg-[#2c2e33] transition-colors text-[18px] font-bold leading-none">
             ×
           </button>
         </div>
@@ -211,7 +213,8 @@ export function Modal({ onClose, title, children, wide }:
           {children}
         </div>
       </motion.div>
-    </motion.div>
+    </motion.div>,
+    document.body
   );
 }
 
@@ -288,7 +291,7 @@ export function Chip({ label, active, onClick }:
             className={`px-2.5 py-1 rounded-md text-[11px] font-bold border transition-colors ${
               active
                 ? 'bg-ox-bright text-ox-bg border-white'
-                : 'bg-transparent text-ox-text border-white/15 hover:border-white/40'
+                : 'bg-transparent text-ox-text border-[#373a40] hover:border-white/40'
             }`}>
       {label}
     </button>

@@ -1,15 +1,15 @@
 --[[
-    nex_dealerships - server/stock.lua
+    nexdev_dealerships - server/stock.lua
 
     Per-dealership inventory + restock order queue.
 
-      * Stock rows live in `nex_dealership_stock` (PK = dealership_key + model).
+      * Stock rows live in `nexdev_dealership_stock` (PK = dealership_key + model).
         Manual stock edits are gated to server admins; owners cannot fabricate
         inventory — they have to place a restock order.
-      * Restock orders live in `nex_dealership_orders`. Owners place an order;
+      * Restock orders live in `nexdev_dealership_orders`. Owners place an order;
         cost is debited from the dealership's society/job account (esx_addonaccount,
         qb-management, qbx_management, qb-banking) with a fall-back to the
-        internal nex_dealership_settings.bank_balance counter when no society
+        internal nexdev_dealership_settings.bank_balance counter when no society
         integration is reachable. A background scheduler thread fulfills orders
         whose delivery time has elapsed (incrementing stock + marking fulfilled).
       * NexStock.Available(key, model)            -> n
@@ -49,7 +49,7 @@ local function fetchStockRow(key, model)
     local row
     pcall(function()
         row = MySQL.single.await(
-            'SELECT stock, price_override FROM nex_dealership_stock WHERE dealership_key = ? AND model = ?',
+            'SELECT stock, price_override FROM nexdev_dealership_stock WHERE dealership_key = ? AND model = ?',
             { key, model }
         )
     end)
@@ -77,7 +77,7 @@ function NexStock.Decrement(key, model, by)
     by = tonumber(by) or 1
     local ok = pcall(function()
         MySQL.query.await([[
-            UPDATE nex_dealership_stock SET stock = GREATEST(stock - ?, 0), updated_at = ?
+            UPDATE nexdev_dealership_stock SET stock = GREATEST(stock - ?, 0), updated_at = ?
             WHERE dealership_key = ? AND model = ? AND stock >= ?
         ]], { by, os.time(), key, model, by })
     end)
@@ -89,7 +89,7 @@ function NexStock.Increment(key, model, by)
     by = tonumber(by) or 1
     return pcall(function()
         MySQL.query.await([[
-            INSERT INTO nex_dealership_stock (dealership_key, model, stock, updated_at)
+            INSERT INTO nexdev_dealership_stock (dealership_key, model, stock, updated_at)
             VALUES (?, ?, ?, ?)
             ON DUPLICATE KEY UPDATE
                 stock = stock + VALUES(stock),
@@ -128,7 +128,7 @@ function NexStock.SeedForCategory(model, category)
         if dealershipAcceptsCategory(d, category) then
             local ok = pcall(function()
                 MySQL.query.await([[
-                    INSERT IGNORE INTO nex_dealership_stock
+                    INSERT IGNORE INTO nexdev_dealership_stock
                         (dealership_key, model, stock, updated_at)
                     VALUES (?, ?, ?, ?)
                 ]], { key, model, starting, now })
@@ -160,7 +160,7 @@ local function listStockRows(key)
     local rows = {}
     pcall(function()
         rows = MySQL.query.await(
-            'SELECT * FROM nex_dealership_stock WHERE dealership_key = ? ORDER BY model ASC',
+            'SELECT * FROM nexdev_dealership_stock WHERE dealership_key = ? ORDER BY model ASC',
             { key }
         ) or {}
     end)
@@ -179,13 +179,13 @@ end
 -- Per-dealership price-override map, consumed by the in-game browse menu
 -- so the displayed price actually matches what the server charges. Returns
 -- { model = override_price, ... } only for rows whose override > 0.
-lib.callback.register('nex_dealerships:priceOverrides', function(_, key)
+lib.callback.register('nexdev_dealerships:priceOverrides', function(_, key)
     if type(key) ~= 'string' or key == '' then return {} end
     if not _G.MySQL then return {} end
     local out = {}
     pcall(function()
         local rows = MySQL.query.await(
-            'SELECT model, price_override FROM nex_dealership_stock WHERE dealership_key = ? AND price_override IS NOT NULL AND price_override > 0',
+            'SELECT model, price_override FROM nexdev_dealership_stock WHERE dealership_key = ? AND price_override IS NOT NULL AND price_override > 0',
             { key }
         ) or {}
         for _, r in ipairs(rows) do
@@ -202,14 +202,14 @@ end)
 -- lots where stock isn't enforced (self-service / stock disabled) so the
 -- client leaves the full catalog visible. Best-effort: an empty/failed query
 -- with applies=true simply hides nothing extra that has no row.
-lib.callback.register('nex_dealerships:stockLevels', function(_, key)
+lib.callback.register('nexdev_dealerships:stockLevels', function(_, key)
     if type(key) ~= 'string' or key == '' then return { applies = false, levels = {} } end
     if not applies(key) then return { applies = false, levels = {} } end
     local levels = {}
     if _G.MySQL then
         pcall(function()
             local rows = MySQL.query.await(
-                'SELECT model, stock FROM nex_dealership_stock WHERE dealership_key = ?', { key }
+                'SELECT model, stock FROM nexdev_dealership_stock WHERE dealership_key = ?', { key }
             ) or {}
             for _, r in ipairs(rows) do
                 levels[r.model] = tonumber(r.stock) or 0
@@ -238,7 +238,7 @@ lib.callback.register('mgmt:stock:setPriceOverride', function(src, key, model, p
     if override and override <= 0 then override = nil end
     return pcall(function()
         MySQL.query.await([[
-            INSERT INTO nex_dealership_stock (dealership_key, model, stock, price_override, updated_at)
+            INSERT INTO nexdev_dealership_stock (dealership_key, model, stock, price_override, updated_at)
             VALUES (?, ?, 0, ?, ?)
             ON DUPLICATE KEY UPDATE
                 price_override = VALUES(price_override),
@@ -268,7 +268,7 @@ lib.callback.register('admin:stock:setQty', function(src, key, model, qty)
     qty = math.max(0, math.floor(tonumber(qty) or 0))
     return pcall(function()
         MySQL.query.await([[
-            INSERT INTO nex_dealership_stock (dealership_key, model, stock, updated_at)
+            INSERT INTO nexdev_dealership_stock (dealership_key, model, stock, updated_at)
             VALUES (?, ?, ?, ?)
             ON DUPLICATE KEY UPDATE
                 stock = VALUES(stock),
@@ -302,7 +302,7 @@ lib.callback.register('admin:stock:seed', function(src, key)
         if v and v.category and cats[v.category] then
             local ok = pcall(function()
                 MySQL.query.await([[
-                    INSERT IGNORE INTO nex_dealership_stock
+                    INSERT IGNORE INTO nexdev_dealership_stock
                         (dealership_key, model, stock, updated_at)
                     VALUES (?, ?, ?, ?)
                 ]], { key, model, starting, now })
@@ -346,7 +346,7 @@ local function resolveSociety(d)
     return nil
 end
 
--- Internal counter on nex_dealership_settings.bank_balance. Used as a fall
+-- Internal counter on nexdev_dealership_settings.bank_balance. Used as a fall
 -- back when no real society account is reachable so single-player / testing
 -- setups still work.
 local function debitInternalBalance(key, amount)
@@ -354,14 +354,14 @@ local function debitInternalBalance(key, amount)
     local row
     pcall(function()
         row = MySQL.single.await(
-            'SELECT bank_balance FROM nex_dealership_settings WHERE dealership_key = ?', { key }
+            'SELECT bank_balance FROM nexdev_dealership_settings WHERE dealership_key = ?', { key }
         )
     end)
     local bal = (row and tonumber(row.bank_balance)) or 0
     if bal < amount then return false end
     local ok = pcall(function()
         MySQL.query.await(
-            'UPDATE nex_dealership_settings SET bank_balance = bank_balance - ? WHERE dealership_key = ?',
+            'UPDATE nexdev_dealership_settings SET bank_balance = bank_balance - ? WHERE dealership_key = ?',
             { amount, key }
         )
     end)
@@ -372,7 +372,7 @@ local function creditInternalBalance(key, amount)
     if not _G.MySQL or amount <= 0 then return false end
     return pcall(function()
         MySQL.query.await(
-            'UPDATE nex_dealership_settings SET bank_balance = bank_balance + ? WHERE dealership_key = ?',
+            'UPDATE nexdev_dealership_settings SET bank_balance = bank_balance + ? WHERE dealership_key = ?',
             { amount, key }
         )
     end)
@@ -413,7 +413,7 @@ lib.callback.register('mgmt:orders:list', function(src, key)
     local rows
     pcall(function()
         rows = MySQL.query.await(
-            'SELECT * FROM nex_dealership_orders WHERE dealership_key = ? ORDER BY placed_at DESC LIMIT 100',
+            'SELECT * FROM nexdev_dealership_orders WHERE dealership_key = ? ORDER BY placed_at DESC LIMIT 100',
             { key }
         ) or {}
     end)
@@ -455,7 +455,7 @@ lib.callback.register('mgmt:orders:place', function(src, key, model, quantity)
     local inserted = false
     pcall(function()
         MySQL.insert.await([[
-            INSERT INTO nex_dealership_orders
+            INSERT INTO nexdev_dealership_orders
                 (dealership_key, model, quantity, cost_total, placed_by, placed_at,
                  delivery_seconds, status)
             VALUES (?, ?, ?, ?, ?, ?, ?, 'pending')
@@ -487,7 +487,7 @@ lib.callback.register('mgmt:orders:cancel', function(src, key, id)
     local row
     pcall(function()
         row = MySQL.single.await(
-            "SELECT * FROM nex_dealership_orders WHERE id = ? AND dealership_key = ? AND status = 'pending'",
+            "SELECT * FROM nexdev_dealership_orders WHERE id = ? AND dealership_key = ? AND status = 'pending'",
             { tonumber(id), key }
         )
     end)
@@ -501,7 +501,7 @@ lib.callback.register('mgmt:orders:cancel', function(src, key, id)
 
     pcall(function()
         MySQL.query.await(
-            "UPDATE nex_dealership_orders SET status = 'cancelled' WHERE id = ?",
+            "UPDATE nexdev_dealership_orders SET status = 'cancelled' WHERE id = ?",
             { row.id }
         )
     end)
@@ -523,7 +523,7 @@ CreateThread(function()
         if isEnabled() and _G.MySQL then
             pcall(function()
                 local rows = MySQL.query.await(
-                    "SELECT * FROM nex_dealership_orders WHERE status = 'pending'"
+                    "SELECT * FROM nexdev_dealership_orders WHERE status = 'pending'"
                 ) or {}
                 local now = os.time()
                 for _, o in ipairs(rows) do
@@ -531,7 +531,7 @@ CreateThread(function()
                     if now >= readyAt then
                         NexStock.Increment(o.dealership_key, o.model, o.quantity)
                         MySQL.query.await(
-                            "UPDATE nex_dealership_orders SET status = 'fulfilled', fulfilled_at = ? WHERE id = ?",
+                            "UPDATE nexdev_dealership_orders SET status = 'fulfilled', fulfilled_at = ? WHERE id = ?",
                             { now, o.id }
                         )
                     end

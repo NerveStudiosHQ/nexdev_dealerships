@@ -1,5 +1,5 @@
 --[[
-    nex_dealerships - integrations/target.lua
+    nexdev_dealerships - integrations/target.lua
 
     User-editable target adapter. The escrowed core calls
     NexTarget.Attach(key, data, ped) and expects the player to be able
@@ -32,7 +32,7 @@ local function pickSystem()
     -- Nothing detected. If the user insisted on target mode, warn and still
     -- fall through to textui so the dealership stays usable.
     if mode == 'target' then
-        print('^3[nex_dealerships]^7 Config.Interaction = "target" but no supported target script is running; falling back to textui.')
+        print('^3[nexdev_dealerships]^7 Config.Interaction = "target" but no supported target script is running; falling back to textui.')
     end
     return 'textui'
 end
@@ -53,7 +53,7 @@ function NexTarget.Attach(key, data, ped, openFn, canInteract)
 
     if sys == 'ox_target' then
         exports.ox_target:addLocalEntity(ped, { {
-            name        = 'nex_dealerships_open_' .. key,
+            name        = 'nexdev_dealerships_open_' .. key,
             icon        = icon,
             label       = label,
             distance    = dist,

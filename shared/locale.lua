@@ -21,7 +21,7 @@ local function LoadLocale(code)
     if not raw then return nil end
     local ok, decoded = pcall(json.decode, raw)
     if not ok or type(decoded) ~= "table" then
-        print(("^1[nex_dealerships]^7 locales/%s.json is not valid JSON."):format(tostring(code)))
+        print(("^1[nexdev_dealerships]^7 locales/%s.json is not valid JSON."):format(tostring(code)))
         return nil
     end
     return decoded
@@ -33,13 +33,13 @@ local requested = (Config and Config.Locale) or "en"
 Locale_Active   = LoadLocale(requested)
 if not Locale_Active then
     if requested ~= "en" then
-        print(("^1[nex_dealerships]^7 Locale '%s' not found in locales/ — falling back to 'en'."):format(tostring(requested)))
+        print(("^1[nexdev_dealerships]^7 Locale '%s' not found in locales/ — falling back to 'en'."):format(tostring(requested)))
     end
     Locale_Active = Locale_Fallback
 end
 
 if not next(Locale_Active) then
-    print("^1[nex_dealerships]^7 WARNING: no locale loaded — check that locales/en.json exists and is valid JSON.")
+    print("^1[nexdev_dealerships]^7 WARNING: no locale loaded — check that locales/en.json exists and is valid JSON.")
 end
 
 -- The active locale table. `Locale.ui` is the subtree the NUI receives.

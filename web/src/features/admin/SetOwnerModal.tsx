@@ -95,7 +95,7 @@ export default function SetOwnerModal(p: Props) {
                   className={`flex-1 px-3 py-1.5 rounded-md text-[12px] font-bold border capitalize transition-colors ${
                     tab === t2
                       ? 'bg-ox-bright text-ox-bg border-white'
-                      : 'bg-transparent text-ox-text border-white/15 hover:border-white/40'
+                      : 'bg-transparent text-ox-text border-[#373a40] hover:border-white/40'
                   }`}>
             {t2 === 'online' ? t('picker.online_tab', p.online.length) : t('picker.manual_tab')}
           </button>
@@ -114,8 +114,8 @@ export default function SetOwnerModal(p: Props) {
                       onClick={() => setPicked(o)}
                       className={`text-left px-3 py-2 rounded-md border text-[13px] transition-colors ${
                         picked?.identifier === o.identifier
-                          ? 'bg-white/10 border-white/45'
-                          : 'bg-transparent border-white/10 hover:border-white/30'
+                          ? 'bg-[#2c2e33] border-white/45'
+                          : 'bg-transparent border-[#2c2e33] hover:border-[#5c5f66]'
                       }`}>
                 <div className="flex justify-between items-start gap-2">
                   <div className="flex flex-col min-w-0">

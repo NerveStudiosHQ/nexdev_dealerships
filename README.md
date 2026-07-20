@@ -1,4 +1,4 @@
-# nex_dealerships
+# nexdev_dealerships
 
 A multi-framework vehicle dealership for FiveM with a modern React + Tailwind UI.
 Sells cars, bikes, boats, helicopters and planes — the UI adapts its labels
@@ -32,9 +32,9 @@ can plug it in without touching the core.
 
 ## Installation
 
-1. Drop the `nex_dealerships` folder into your `resources/` directory.
-2. Add `ensure nex_dealerships` to your `server.cfg`.
-3. Make sure `ox_lib` and `oxmysql` start **before** `nex_dealerships`.
+1. Drop the `nexdev_dealerships` folder into your `resources/` directory.
+2. Add `ensure nexdev_dealerships` to your `server.cfg`.
+3. Make sure `ox_lib` and `oxmysql` start **before** `nexdev_dealerships`.
 4. Restart the server.
 
 That's it — the three default dealerships will appear on the map.

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { FaCreditCard, FaKey, FaMoneyBill1, FaXmark } from 'react-icons/fa6';
 import { useMenu } from '@/store/MenuContext';
@@ -6,6 +7,8 @@ import { fetchNui } from '@/utils/fetchNui';
 import { domainFor, testDriveLabel } from '@/utils/vehicleType';
 import { useCountUp, overlayFade, dialogPop } from '@/utils/motion';
 import { t } from '@/locale';
+import { useEscapeClose } from '@/utils/escape';
+import { useModalLayer } from '@/utils/layers';
 import type { PaymentType } from '@/types';
 
 const formatPrice = (n: number) =>
@@ -90,7 +93,7 @@ export default function ButtonsList() {
     <div className="flex flex-col gap-3">
       {/* Total price strip — brand/category lives in VehicleSummary above,
           so this row stays focused on the actual number. */}
-      <div className="flex flex-col gap-1 border-l-2 border-white/20 pl-3">
+      <div className="flex flex-col gap-1 border-l-2 border-[#5c5f66] pl-3">
         <span className="text-[10px] tracking-[0.08em] text-ox-subtle font-bold uppercase">
           {t('buttons.total_price')}
         </span>
@@ -207,23 +210,21 @@ interface PurchaseModalProps {
 }
 
 function PurchaseModal(p: PurchaseModalProps) {
-  // ESC closes
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') p.onCancel(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [p.onCancel]);
+  // Esc closes just this dialog (topmost layer on the shared stack); while
+  // open, everything beneath hides itself via the layer depth.
+  useEscapeClose(true, p.onCancel);
+  useModalLayer(true);
 
   const methods = p.payMethods && p.payMethods.length > 0
     ? p.payMethods
     : (['bank', 'cash'] as PaymentType[]);
 
-  return (
+  return createPortal(
     <motion.div className="fixed inset-0 z-50 flex items-center justify-center"
          style={{ background: 'rgba(0,0,0,0.72)' }}
          onClick={p.onCancel}
          {...overlayFade}>
-      <motion.div className="ox-panel w-[460px] max-w-[92vw] flex flex-col gap-4 px-6 py-5"
+      <motion.div className="ox-panel w-[460px] flex flex-col gap-4 px-6 py-5"
            onClick={(e) => e.stopPropagation()}
            {...dialogPop}>
         {/* Header */}
@@ -255,7 +256,7 @@ function PurchaseModal(p: PurchaseModalProps) {
                   className={`px-2 py-2 rounded-md text-[13px] font-bold border transition-colors ${
                     p.term === t
                       ? 'bg-ox-bright text-accent-fg border-white'
-                      : 'bg-transparent text-ox-text border-white/15 hover:border-white/40'
+                      : 'bg-transparent text-ox-text border-[#373a40] hover:border-white/40'
                   }`}>
                   {t}
                 </button>
@@ -279,7 +280,7 @@ function PurchaseModal(p: PurchaseModalProps) {
                 className={`px-3 py-2 rounded-md text-[13px] font-bold border transition-colors capitalize ${
                   p.account === m
                     ? 'bg-ox-bright text-ox-bg border-white'
-                    : 'bg-transparent text-ox-text border-white/15 hover:border-white/40'
+                    : 'bg-transparent text-ox-text border-[#373a40] hover:border-white/40'
                 }`}>
                 {t(`account.${m}`)}
               </button>
@@ -289,7 +290,7 @@ function PurchaseModal(p: PurchaseModalProps) {
 
         {/* Detail rows */}
         {p.rows.length > 0 && (
-          <div className="flex flex-col ox-card divide-y divide-white/5 px-3 py-1">
+          <div className="flex flex-col ox-card divide-y divide-[#2c2e33] px-3 py-1">
             {p.rows.map((r) => (
               <div key={r.label} className="flex justify-between items-baseline gap-3 text-[13px] py-2">
                 <div className="flex flex-col">
@@ -308,7 +309,7 @@ function PurchaseModal(p: PurchaseModalProps) {
 
         <div className="flex gap-2 pt-1">
           <button type="button" onClick={p.onCancel}
-                  className="px-4 py-2.5 rounded-md text-[13px] font-bold text-ox-text border border-white/15 hover:border-white/40 transition-colors">
+                  className="px-4 py-2.5 rounded-md text-[13px] font-bold text-ox-text border border-[#373a40] hover:border-white/40 transition-colors">
             {t('common.cancel')}
           </button>
           <button type="button" onClick={p.onConfirm}
@@ -317,7 +318,8 @@ function PurchaseModal(p: PurchaseModalProps) {
           </button>
         </div>
       </motion.div>
-    </motion.div>
+    </motion.div>,
+    document.body
   );
 }
 

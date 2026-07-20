@@ -1,5 +1,5 @@
 --[[
-    nex_dealerships
+    nexdev_dealerships
 
     Preview vehicle and helpers. Spawns a non-networked preview vehicle at
     the dealership's PreviewCoords and orbits a camera around it. Updated

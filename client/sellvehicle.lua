@@ -1,10 +1,10 @@
 --[[
-    nex_dealerships - client/sellvehicle.lua
+    nexdev_dealerships - client/sellvehicle.lua
 ]]
 
 local sellOpen = false
 
-RegisterNetEvent('nex_dealerships:sell:open', function()
+RegisterNetEvent('nexdev_dealerships:sell:open', function()
     if sellOpen then return end
     sellOpen = true
     SendNUIMessage({ action = 'setLocales', locales = (Locale and Locale.ui) or {} })
@@ -19,8 +19,8 @@ RegisterNUICallback('closeSellMenu', function(_, cb)
 end)
 
 RegisterNUICallback('sell:list', function(_, cb)
-    cb(lib.callback.await('nex_dealerships:sell:list', false) or { enabled = false, vehicles = {}, dealerships = {} })
+    cb(lib.callback.await('nexdev_dealerships:sell:list', false) or { enabled = false, vehicles = {}, dealerships = {} })
 end)
 RegisterNUICallback('sell:confirm', function(d, cb)
-    cb(lib.callback.await('nex_dealerships:sell:confirm', false, d.dealershipKey, d.plate) and true or false)
+    cb(lib.callback.await('nexdev_dealerships:sell:confirm', false, d.dealershipKey, d.plate) and true or false)
 end)

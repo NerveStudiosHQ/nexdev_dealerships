@@ -1,8 +1,8 @@
 --[[
-    nex_dealerships - shared/vehicles.lua
+    nexdev_dealerships - shared/vehicles.lua
 
     Vehicle catalog placeholder. The runtime catalog is the oxmysql table
-    `nex_dealership_vehicles`, NOT this file.
+    `nexdev_dealership_vehicles`, NOT this file.
 
     To populate the catalog, run /dealershipadmin → Import vehicles and
     pick QBCore / Qbox / ESX (or pick "Auto" to use the active framework).

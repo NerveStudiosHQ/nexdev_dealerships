@@ -1,7 +1,7 @@
 {
-  "name": "nex_dealerships",
+  "name": "nexdev_dealerships",
   "version": "1.0.0",
-  "description": "nex_dealerships UI",
+  "description": "nexdev_dealerships UI",
   "private": true,
   "type": "module",
   "scripts": {

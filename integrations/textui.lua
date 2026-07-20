@@ -1,5 +1,5 @@
 --[[
-    nex_dealerships - integrations/textui.lua
+    nexdev_dealerships - integrations/textui.lua
 
     User-editable text-UI adapter. Used as the proximity prompt when no
     target script is available, or when Config.Target.System = 'textui'.

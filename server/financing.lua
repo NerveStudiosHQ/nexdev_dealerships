@@ -1,12 +1,12 @@
 --[[
-    nex_dealerships - server/financing.lua
+    nexdev_dealerships - server/financing.lua
 
     Vehicle financing subsystem.
 
       * Bootstraps three tables on resource start (idempotent):
-          nex_dealership_loans     -- one row per active financed vehicle
-          nex_dealership_payments  -- ledger of every installment / payoff
-          nex_dealership_sales     -- every transaction (paid-in-full + financed-completed)
+          nexdev_dealership_loans     -- one row per active financed vehicle
+          nexdev_dealership_payments  -- ledger of every installment / payoff
+          nexdev_dealership_sales     -- every transaction (paid-in-full + financed-completed)
 
       * Intercepts the purchase callback when the player picks "finance".
         Takes the down payment, creates the loan + sale row, hands over the
@@ -17,9 +17,9 @@
         applies LatePolicy when there isn't enough to cover the payment.
 
       * Exposes lib.callback handlers for the React UI:
-          nex_dealerships:listLoans          -> list of caller's active + paid loans
-          nex_dealerships:payLoanInstallment -> pay the next installment manually
-          nex_dealerships:payLoanInFull      -> wipe the remaining balance
+          nexdev_dealerships:listLoans          -> list of caller's active + paid loans
+          nexdev_dealerships:payLoanInstallment -> pay the next installment manually
+          nexdev_dealerships:payLoanInFull      -> wipe the remaining balance
 
     Everything money-related goes through ServerBridge.* so esx / qb / qbox
     all work without per-framework branches in this file. Standalone has no
@@ -79,7 +79,7 @@ local function ensureSchema()
     if not _G.MySQL then return end
 
     MySQL.query.await([[
-        CREATE TABLE IF NOT EXISTS nex_dealership_loans (
+        CREATE TABLE IF NOT EXISTS nexdev_dealership_loans (
             id INT AUTO_INCREMENT PRIMARY KEY,
             identifier VARCHAR(64) NOT NULL,
             dealership_key VARCHAR(64),
@@ -108,7 +108,7 @@ local function ensureSchema()
     ]])
 
     MySQL.query.await([[
-        CREATE TABLE IF NOT EXISTS nex_dealership_payments (
+        CREATE TABLE IF NOT EXISTS nexdev_dealership_payments (
             id INT AUTO_INCREMENT PRIMARY KEY,
             loan_id INT NOT NULL,
             amount INT NOT NULL,
@@ -120,7 +120,7 @@ local function ensureSchema()
     ]])
 
     MySQL.query.await([[
-        CREATE TABLE IF NOT EXISTS nex_dealership_sales (
+        CREATE TABLE IF NOT EXISTS nexdev_dealership_sales (
             id INT AUTO_INCREMENT PRIMARY KEY,
             identifier VARCHAR(64) NOT NULL,
             player_name VARCHAR(64),
@@ -143,7 +143,7 @@ end
 CreateThread(function()
     Wait(1000)
     if not _G.MySQL then
-        print('^3[nex_dealerships]^7 oxmysql is not running; financing tables not bootstrapped.')
+        print('^3[nexdev_dealerships]^7 oxmysql is not running; financing tables not bootstrapped.')
         return
     end
     pcall(ensureSchema)
@@ -156,7 +156,7 @@ function NexFinance.LogSale(opts)
     if not _G.MySQL then return end
     pcall(function()
         MySQL.insert.await([[
-            INSERT INTO nex_dealership_sales
+            INSERT INTO nexdev_dealership_sales
                 (identifier, player_name, dealership_key, vehicle_model, vehicle_name,
                  plate, base_price, final_price, payment_kind, account, loan_id, created_at)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -267,7 +267,7 @@ function NexFinance.CreateLoan(opts)
 
     local insertOk = pcall(function()
         loanId = MySQL.insert.await([[
-            INSERT INTO nex_dealership_loans
+            INSERT INTO nexdev_dealership_loans
                 (identifier, dealership_key, vehicle_model, vehicle_name, plate,
                  total_price, down_payment, financed_amount, interest_percent,
                  total_with_interest, term, payments_made, payment_amount, remaining,
@@ -283,7 +283,7 @@ function NexFinance.CreateLoan(opts)
     end)
     if not insertOk or not loanId then
         -- We've already given the vehicle. Don't roll that back; just log the failure.
-        print('^1[nex_dealerships]^7 Failed to insert loan row for plate ' .. plate)
+        print('^1[nexdev_dealerships]^7 Failed to insert loan row for plate ' .. plate)
     end
 
     NexFinance.LogSale({
@@ -304,7 +304,7 @@ function NexFinance.CreateLoan(opts)
     if loanId and plan.downPayment > 0 then
         pcall(function()
             MySQL.insert.await(
-                'INSERT INTO nex_dealership_payments (loan_id, amount, kind, account, paid_at) VALUES (?, ?, ?, ?, ?)',
+                'INSERT INTO nexdev_dealership_payments (loan_id, amount, kind, account, paid_at) VALUES (?, ?, ?, ?, ?)',
                 { loanId, plan.downPayment, 'down', account, createdAt }
             )
         end)
@@ -314,7 +314,7 @@ function NexFinance.CreateLoan(opts)
         L('finance.created',
             vehicle.name or vehicle.model, plan.downPayment, plan.paymentAmount), 'success')
 
-    TriggerClientEvent('nex_dealerships:spawnPurchased', src, vehicle.model, plate, dealershipKey, opts.rgb)
+    TriggerClientEvent('nexdev_dealerships:spawnPurchased', src, vehicle.model, plate, dealershipKey, opts.rgb)
     pcall(ServerBridge.LogPurchase, src, player, dealershipKey, vehicle, {
         base = price, discount = 0, taxPercent = 0, final = plan.totalWithInterest,
     }, plate)
@@ -327,7 +327,7 @@ end
 local function fetchActiveLoanForPlayer(identifier, loanId)
     if not _G.MySQL then return nil end
     return MySQL.single.await(
-        "SELECT * FROM nex_dealership_loans WHERE id = ? AND identifier = ? AND status = 'active'",
+        "SELECT * FROM nexdev_dealership_loans WHERE id = ? AND identifier = ? AND status = 'active'",
         { loanId, identifier }
     )
 end
@@ -346,7 +346,7 @@ local function applyPayment(loan, amount, kind, account)
 
     pcall(function()
         MySQL.update.await([[
-            UPDATE nex_dealership_loans
+            UPDATE nexdev_dealership_loans
             SET remaining = ?, payments_made = ?, next_due_at = ?,
                 status = ?, updated_at = ?
             WHERE id = ?
@@ -354,7 +354,7 @@ local function applyPayment(loan, amount, kind, account)
     end)
     pcall(function()
         MySQL.insert.await(
-            'INSERT INTO nex_dealership_payments (loan_id, amount, kind, account, paid_at) VALUES (?, ?, ?, ?, ?)',
+            'INSERT INTO nexdev_dealership_payments (loan_id, amount, kind, account, paid_at) VALUES (?, ?, ?, ?, ?)',
             { loan.id, amount, kind, account, nowTs }
         )
     end)
@@ -448,7 +448,7 @@ local function processOverdue(loan)
         -- Just slide the next-due forward so we don't immediately retry.
         pcall(function()
             MySQL.update.await(
-                'UPDATE nex_dealership_loans SET next_due_at = ?, late_count = late_count + 1, updated_at = ? WHERE id = ?',
+                'UPDATE nexdev_dealership_loans SET next_due_at = ?, late_count = late_count + 1, updated_at = ? WHERE id = ?',
                 { loan.next_due_at + loan.interval_seconds, now(), loan.id }
             )
         end)
@@ -460,14 +460,14 @@ local function processOverdue(loan)
         local newRemaining = loan.remaining + fee
         pcall(function()
             MySQL.update.await([[
-                UPDATE nex_dealership_loans
+                UPDATE nexdev_dealership_loans
                 SET remaining = ?, late_count = late_count + 1, next_due_at = ?, updated_at = ?
                 WHERE id = ?
             ]], { newRemaining, loan.next_due_at + loan.interval_seconds, now(), loan.id })
         end)
         pcall(function()
             MySQL.insert.await(
-                'INSERT INTO nex_dealership_payments (loan_id, amount, kind, account, paid_at) VALUES (?, ?, ?, ?, ?)',
+                'INSERT INTO nexdev_dealership_payments (loan_id, amount, kind, account, paid_at) VALUES (?, ?, ?, ?, ?)',
                 { loan.id, fee, 'late_fee', nil, now() }
             )
         end)
@@ -483,7 +483,7 @@ local function processOverdue(loan)
         local newCount = loan.late_count + 1
         pcall(function()
             MySQL.update.await(
-                'UPDATE nex_dealership_loans SET late_count = ?, next_due_at = ?, updated_at = ? WHERE id = ?',
+                'UPDATE nexdev_dealership_loans SET late_count = ?, next_due_at = ?, updated_at = ? WHERE id = ?',
                 { newCount, loan.next_due_at + loan.interval_seconds, now(), loan.id }
             )
         end)
@@ -491,7 +491,7 @@ local function processOverdue(loan)
             repoVehicle(loan)
             pcall(function()
                 MySQL.update.await(
-                    "UPDATE nex_dealership_loans SET status = 'repossessed', updated_at = ? WHERE id = ?",
+                    "UPDATE nexdev_dealership_loans SET status = 'repossessed', updated_at = ? WHERE id = ?",
                     { now(), loan.id }
                 )
             end)
@@ -537,7 +537,7 @@ local function tick()
     local cutoff = nowTs - grace
 
     local rows = MySQL.query.await(
-        "SELECT * FROM nex_dealership_loans WHERE status = 'active' AND next_due_at <= ?",
+        "SELECT * FROM nexdev_dealership_loans WHERE status = 'active' AND next_due_at <= ?",
         { cutoff }
     ) or {}
 
@@ -579,7 +579,7 @@ end)
 -- ---------------------------------------------------------------------------
 -- ox_lib callbacks (consumed by the React UI)
 -- ---------------------------------------------------------------------------
-lib.callback.register('nex_dealerships:listLoans', function(src)
+lib.callback.register('nexdev_dealerships:listLoans', function(src)
     if not isEnabled() then return { enabled = false, loans = {} } end
     local player = ServerBridge.GetPlayer(src)
     if not player then return { enabled = true, loans = {} } end
@@ -587,7 +587,7 @@ lib.callback.register('nex_dealerships:listLoans', function(src)
     if not identifier then return { enabled = true, loans = {} } end
 
     local rows = MySQL.query.await(
-        "SELECT * FROM nex_dealership_loans WHERE identifier = ? ORDER BY status = 'active' DESC, created_at DESC LIMIT 50",
+        "SELECT * FROM nexdev_dealership_loans WHERE identifier = ? ORDER BY status = 'active' DESC, created_at DESC LIMIT 50",
         { identifier }
     ) or {}
     return {
@@ -599,11 +599,11 @@ lib.callback.register('nex_dealerships:listLoans', function(src)
     }
 end)
 
-lib.callback.register('nex_dealerships:payLoanInstallment', function(src, loanId, account)
+lib.callback.register('nexdev_dealerships:payLoanInstallment', function(src, loanId, account)
     return payInstallment(src, tonumber(loanId), account or fc().DefaultPayMethod or 'bank')
 end)
 
-lib.callback.register('nex_dealerships:payLoanInFull', function(src, loanId, account)
+lib.callback.register('nexdev_dealerships:payLoanInFull', function(src, loanId, account)
     return payInFull(src, tonumber(loanId), account or fc().DefaultPayMethod or 'bank')
 end)
 
@@ -615,11 +615,11 @@ lib.addCommand((fc() and fc().Command) or 'financemenu', {
         Bridge.NotifyServer(source, L('notify.info'), L('finance.disabled'), 'inform')
         return
     end
-    TriggerClientEvent('nex_dealerships:finance:open', source)
+    TriggerClientEvent('nexdev_dealerships:finance:open', source)
 end)
 
 -- Lightweight feature-flag query for the dealership UI.
-lib.callback.register('nex_dealerships:financeConfig', function(_)
+lib.callback.register('nexdev_dealerships:financeConfig', function(_)
     if not isEnabled() then return { enabled = false } end
     return {
         enabled            = true,

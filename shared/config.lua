@@ -1,5 +1,5 @@
 --[[
-    nex_dealerships
+    nexdev_dealerships
 
     Master configuration. Each section is independent - override anything you
     don't want with `nil` or change `System` to `'none'`/`'custom'` and
@@ -310,7 +310,7 @@ Config.Financing = {
 Config.Management = {
     Enabled       = true,
     Command       = 'dealershipmgmt',
-    AcePermission = 'nex_dealerships.manage',  -- admins always have access
+    AcePermission = 'nexdev_dealerships.manage',  -- admins always have access
     PageSize      = 25,
 }
 
@@ -321,13 +321,13 @@ Config.Management = {
 -- bulk from qb-core, qbox, or esx. Locked to the ace permission below.
 --
 -- Grant access in your server.cfg with:
---   add_ace identifier.steam:STEAMHEX nex_dealerships.admin allow
---   add_ace group.admin nex_dealerships.admin allow
+--   add_ace identifier.steam:STEAMHEX nexdev_dealerships.admin allow
+--   add_ace group.admin nexdev_dealerships.admin allow
 -- ───────────────────────────────────────────────────────────────────────────
 Config.AdminPanel = {
     Enabled       = true,
     Command       = 'dealershipadmin',
-    AcePermission = 'nex_dealerships.admin',
+    AcePermission = 'nexdev_dealerships.admin',
     -- Defaults applied to imported vehicles that don't ship with the field
     Import = {
         DefaultPrice    = 25000,
@@ -338,13 +338,13 @@ Config.AdminPanel = {
 -- ───────────────────────────────────────────────────────────────────────────
 -- Employees & commission
 --
--- Per-dealership staff list (table: nex_dealership_employees). Owners and
+-- Per-dealership staff list (table: nexdev_dealership_employees). Owners and
 -- managers can hire / fire / change roles via the management dashboard;
 -- a configurable per-employee commission percentage is paid out of every
 -- direct sale they handle.
 --
 -- The owner role is implicit (whoever holds the dealership's owner_id in
--- nex_dealership_settings is treated as 'owner' even without a row here).
+-- nexdev_dealership_settings is treated as 'owner' even without a row here).
 -- ───────────────────────────────────────────────────────────────────────────
 Config.Employees = {
     Enabled            = true,
@@ -380,10 +380,10 @@ Config.Employees = {
 -- Stock & restock orders
 --
 -- Owned dealerships sell from a stocked SKU pool (table:
--- nex_dealership_stock). Each model has on-hand quantity + an optional
+-- nexdev_dealership_stock). Each model has on-hand quantity + an optional
 -- per-dealership price override. Owners place restock orders that take
 -- a configurable real-time delay before the stock lands (table:
--- nex_dealership_orders); cost is debited from the dealership's balance.
+-- nexdev_dealership_orders); cost is debited from the dealership's balance.
 --
 -- Self-service dealerships ignore stock entirely (unlimited inventory).
 -- ───────────────────────────────────────────────────────────────────────────

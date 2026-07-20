@@ -5,10 +5,13 @@
  * Renders nothing when `open` is false.
  */
 import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { FaTriangleExclamation } from 'react-icons/fa6';
 import { overlayFade, dialogPop } from '@/utils/motion';
 import { t } from '@/locale';
+import { useEscapeClose } from '@/utils/escape';
+import { useModalLayer } from '@/utils/layers';
 
 interface Props {
   open: boolean;
@@ -30,28 +33,29 @@ export default function ConfirmDialog({
   const confirmText = confirmLabel ?? t('common.confirm');
   const cancelText  = cancelLabel  ?? t('common.cancel');
   // ESC closes; Enter confirms
+  useEscapeClose(open, onCancel);
+  useModalLayer(open);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { e.preventDefault(); onCancel(); }
-      if (e.key === 'Enter')  { e.preventDefault(); onConfirm(); }
+      if (e.key === 'Enter') { e.preventDefault(); onConfirm(); }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, onConfirm, onCancel]);
+  }, [open, onConfirm]);
 
-  return (
+  return createPortal(
     <AnimatePresence>
       {open && (
         <motion.div
           key="confirm-overlay"
-          className="absolute inset-0 z-50 flex items-center justify-center"
+          className="fixed inset-0 z-50 flex items-center justify-center"
           style={{ background: 'rgba(0,0,0,0.72)' }}
           onClick={onCancel}
           {...overlayFade}
         >
           <motion.div
-            className="ox-panel nex-edge-light relative overflow-hidden p-5 w-[420px] flex flex-col gap-4"
+            className="ox-panel relative overflow-hidden p-5 w-[420px] flex flex-col gap-4"
             onClick={(e) => e.stopPropagation()}
             {...dialogPop}
           >
@@ -82,6 +86,7 @@ export default function ConfirmDialog({
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }

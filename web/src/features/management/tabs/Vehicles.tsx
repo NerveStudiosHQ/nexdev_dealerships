@@ -54,7 +54,7 @@ export default function Vehicles() {
           placeholder={t('mgmt.vehicles.search')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="flex-1 min-w-[240px] bg-black border border-white/15 rounded-md px-3 py-2 text-[14px] font-semibold text-ox-bright placeholder:text-ox-subtle outline-none focus:border-white/40"
+          className="flex-1 min-w-[240px] bg-[#25262b] border border-[#373a40] rounded-md px-3 py-2 text-[14px] font-semibold text-ox-bright placeholder:text-ox-subtle outline-none focus:border-white/40"
         />
         <label className="flex items-center gap-2 text-[12px] font-bold text-ox-subtle cursor-pointer">
           <input type="checkbox" checked={showHidden} onChange={(e) => setShowHidden(e.target.checked)} />
@@ -90,7 +90,7 @@ export default function Vehicles() {
               onClick={() => onToggle(r)}
               className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-[8px] text-[11px] font-bold border transition-colors ${
                 r.hidden
-                  ? 'bg-transparent text-ox-subtle border-white/15 hover:border-white/40'
+                  ? 'bg-transparent text-ox-subtle border-[#373a40] hover:border-white/40'
                   : 'bg-ox-bright text-ox-bg border-white'
               }`}
             >

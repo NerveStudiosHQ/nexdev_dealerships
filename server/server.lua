@@ -1,5 +1,5 @@
 --[[
-    nex_dealerships
+    nexdev_dealerships
 
     Server side. Validates vehicle purchases against the shared catalog and
     the dealership's allowed categories, charges the player, inserts the
@@ -163,12 +163,12 @@ local function purchase(src, dealershipKey, model, account, kind, term, rgb)
     Bridge.NotifyServer(src, L('notify.success'),
         L('notify.purchased', vehicle.name or vehicle.model, price), 'success')
 
-    TriggerClientEvent('nex_dealerships:spawnPurchased', src, vehicle.model, plate, dealershipKey, rgb)
+    TriggerClientEvent('nexdev_dealerships:spawnPurchased', src, vehicle.model, plate, dealershipKey, rgb)
 
     -- Discord log (best-effort)
     pcall(ServerBridge.LogPurchase, src, player, dealershipKey, vehicle, breakdown, plate)
 
-    -- nex_dealership_sales log (best-effort; same table the management dashboard reads)
+    -- nexdev_dealership_sales log (best-effort; same table the management dashboard reads)
     if NexFinance and NexFinance.LogSale then
         pcall(NexFinance.LogSale, {
             identifier    = ServerBridge.GetIdentifier(player) or 'unknown',
@@ -186,7 +186,7 @@ local function purchase(src, dealershipKey, model, account, kind, term, rgb)
     return true
 end
 
-lib.callback.register('nex_dealerships:purchase', function(src, dealershipKey, model, account, kind, term, rgb)
+lib.callback.register('nexdev_dealerships:purchase', function(src, dealershipKey, model, account, kind, term, rgb)
     return purchase(src, dealershipKey, model, account, kind, term, rgb)
 end)
 
@@ -226,7 +226,7 @@ local function plateBelongsTo(src, plate)
     return ok and hit ~= nil
 end
 
-RegisterNetEvent('nex_dealerships:keys:give', function(data)
+RegisterNetEvent('nexdev_dealerships:keys:give', function(data)
     local src = source
     if type(data) ~= 'table' then return end
 
@@ -268,7 +268,7 @@ end)
 
 -- Back-compat alias: older copies of the user-editable integrations/keys.lua
 -- fired this wasabi-specific event. Same validation path as above.
-RegisterNetEvent('nex_dealerships:keys:wasabi', function(plate)
+RegisterNetEvent('nexdev_dealerships:keys:wasabi', function(plate)
     local src = source
     if type(plate) ~= 'string' or plate == '' or #plate > 16 then return end
     local temp = (Config.TestDrive and Config.TestDrive.TempPlate) or 'TESTDRV'

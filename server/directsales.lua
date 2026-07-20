@@ -1,5 +1,5 @@
 --[[
-    nex_dealerships - server/directsales.lua
+    nexdev_dealerships - server/directsales.lua
 
     Employee-mediated sale flow:
       1. Employee picks a model + customer (nearby player) via the NUI
@@ -104,14 +104,14 @@ end
 -- ---------------------------------------------------------------------------
 -- ox_lib callbacks
 -- ---------------------------------------------------------------------------
-lib.callback.register('nex_dealerships:directsales:nearby', function(src, key)
+lib.callback.register('nexdev_dealerships:directsales:nearby', function(src, key)
     if not isEnabled() then return {} end
     if not isOwned(key) then return {} end
     if not isEmployeeOf(src, key) then return {} end
     return nearbyCustomers(src)
 end)
 
-lib.callback.register('nex_dealerships:directsales:offer', function(src, key, customerSrc, model, account, kind, term)
+lib.callback.register('nexdev_dealerships:directsales:offer', function(src, key, customerSrc, model, account, kind, term)
     if not isEnabled() then return false, 'disabled' end
     if not isOwned(key) then return false, 'self-service lot' end
     if not isEmployeeOf(src, key) then return false, 'not an employee' end
@@ -138,7 +138,7 @@ lib.callback.register('nex_dealerships:directsales:offer', function(src, key, cu
     }
 
     -- Notify customer
-    TriggerClientEvent('nex_dealerships:directsales:incoming', customerSrc, {
+    TriggerClientEvent('nexdev_dealerships:directsales:incoming', customerSrc, {
         id            = id,
         dealershipKey = key,
         model         = model,
@@ -150,20 +150,20 @@ lib.callback.register('nex_dealerships:directsales:offer', function(src, key, cu
     -- Auto-expire
     SetTimeout((PENDING[id].expiresAt - os.time()) * 1000 + 500, function()
         if PENDING[id] then
-            TriggerClientEvent('nex_dealerships:directsales:cancelled', PENDING[id].customerSrc, id)
-            TriggerClientEvent('nex_dealerships:directsales:cancelled', PENDING[id].employeeSrc, id)
+            TriggerClientEvent('nexdev_dealerships:directsales:cancelled', PENDING[id].customerSrc, id)
+            TriggerClientEvent('nexdev_dealerships:directsales:cancelled', PENDING[id].employeeSrc, id)
             PENDING[id] = nil
         end
     end)
     return true, id
 end)
 
-lib.callback.register('nex_dealerships:directsales:respond', function(src, id, accept)
+lib.callback.register('nexdev_dealerships:directsales:respond', function(src, id, accept)
     local offer = PENDING[id]
     if not offer or offer.customerSrc ~= src then return false end
 
     if not accept then
-        TriggerClientEvent('nex_dealerships:directsales:cancelled', offer.employeeSrc, id)
+        TriggerClientEvent('nexdev_dealerships:directsales:cancelled', offer.employeeSrc, id)
         PENDING[id] = nil
         return true
     end
@@ -171,7 +171,7 @@ lib.callback.register('nex_dealerships:directsales:respond', function(src, id, a
     -- Run the standard purchase callback as if the customer initiated it.
     -- This re-uses every check (job/category/funds/stock/per-vehicle list).
     local ok = lib.callback.await(
-        'nex_dealerships:purchase', false,
+        'nexdev_dealerships:purchase', false,
         offer.dealershipKey, offer.model, offer.account, offer.kind, offer.term
     )
     if ok then
@@ -191,9 +191,9 @@ lib.callback.register('nex_dealerships:directsales:respond', function(src, id, a
                 end
             end
         end
-        TriggerClientEvent('nex_dealerships:directsales:completed', offer.employeeSrc, id)
+        TriggerClientEvent('nexdev_dealerships:directsales:completed', offer.employeeSrc, id)
     else
-        TriggerClientEvent('nex_dealerships:directsales:cancelled', offer.employeeSrc, id)
+        TriggerClientEvent('nexdev_dealerships:directsales:cancelled', offer.employeeSrc, id)
     end
     PENDING[id] = nil
     return ok and true or false
