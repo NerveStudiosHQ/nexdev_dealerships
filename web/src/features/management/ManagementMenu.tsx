@@ -7,7 +7,7 @@
  */
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import {
-  FaArrowLeft, FaCar, FaEyeSlash, FaImages, FaUserTie,
+  FaArrowLeft, FaCar, FaEyeSlash, FaImages, FaUserTie, FaXmark,
   FaChartLine, FaBoxesStacked, FaTruckRampBox, FaFileInvoiceDollar,
   FaReceipt, FaGear, FaPeopleGroup,
 } from 'react-icons/fa6';
@@ -126,111 +126,86 @@ export default function ManagementMenu() {
 
   const ctxValue: MgmtCtx = { dealershipKey: activeKey, snapshot, reloadSnapshot };
 
+  // !important: a sibling `animate-*` class fills its final opacity, which
+  // would otherwise out-rank a plain `opacity-0` and leave the panel visible.
+  const hidden = modalDepth > 0 ? '!opacity-0 pointer-events-none' : '';
+
   return (
     <Ctx.Provider value={ctxValue}>
       <main className={`w-full h-full relative font-sans text-ox-text overflow-hidden ${managementClosing ? 'animate-fade-out' : 'animate-fade-in'}`}>
-
-        <section className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[1040px] h-[560px] transition-opacity duration-200 ${modalDepth > 0 ? 'opacity-0 pointer-events-none' : ''}`}>
-          <div className="ox-panel h-full flex flex-col px-6 py-5 gap-4 overflow-hidden">
-            {/* Header */}
-            <header className="flex items-start justify-between gap-4">
-              <div className="flex items-start gap-3 min-w-0 flex-1">
+        <section className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[1320px] h-[790px] transition-opacity duration-200 ${hidden}`}>
+          <div className="ox-panel ox-window h-full flex flex-col">
+            {/* ══ Header ══ */}
+            <header className="ox-head shrink-0 flex items-start justify-between gap-5 px-7 py-5">
+              <div className="flex items-start gap-4 min-w-0 flex-1">
                 {/* Back button — returns to the admin panel when this menu was
                     opened via admin "Manage"; otherwise exits to the world. */}
                 <button
                   type="button"
                   onClick={onBack}
                   title={t('common.back')}
-                  className="shrink-0 mt-0.5 w-10 h-10 rounded-[10px] flex items-center justify-center text-ox-subtle hover:text-ox-bright hover:bg-[#2c2e33] border border-[#2c2e33] transition-colors"
+                  className="ox-icon-btn ox-icon-btn-lg mt-0.5"
                 >
-                  <FaArrowLeft size={14} />
+                  <FaArrowLeft size={15} />
                 </button>
 
-                <div className="flex flex-col gap-1 min-w-0 flex-1">
-                  {/* Title + lot picker */}
-                  <div className="flex items-center gap-2 flex-wrap min-w-0">
+                <div className="flex flex-col gap-2.5 min-w-0 flex-1">
+                  {/* Title (or lot picker when the player manages several) */}
+                  <div className="ox-titles">
                     {items.length === 0 ? (
-                      <h1 className="text-[24px] font-bold tracking-tight text-ox-bright">
-                        {t('mgmt.title')}
-                      </h1>
+                      <h1 className="ox-title !text-[26px]">{t('mgmt.title')}</h1>
                     ) : items.length === 1 ? (
-                      <h1 className="text-[24px] font-bold tracking-tight text-ox-bright truncate">
-                        {items[0].name}
-                      </h1>
+                      <h1 className="ox-title !text-[26px]">{items[0].name}</h1>
                     ) : (
                       <Select
                         size="lg"
                         value={activeKey}
                         onChange={setActiveKey}
-                        className="tracking-tight"
+                        className="tracking-tight self-start"
                         aria-label={t('mgmt.select_dealership')}
                         options={items.map((it) => ({ value: it.key, label: it.name }))}
                       />
                     )}
+                    <span className="ox-subtitle">{t('mgmt.subtitle')}</span>
                   </div>
 
-                  {/* Stats row */}
+                  {/* Stats row — each fact gets its own bordered tile so the
+                      strip reads as data rather than a run-on sentence. */}
                   {snapshot && (
-                    <div className="flex items-center gap-3 flex-wrap text-[12px] text-ox-subtle font-semibold pt-1">
+                    <div className="flex items-center gap-2 flex-wrap">
                       {snapshot.ownership?.ownerJob && (
-                        <>
-                          <span className="inline-flex items-center gap-1.5">
-                            <FaUserTie size={11} className="text-ox-bright" />
-                            <span className="text-ox-text">{t('mgmt.job')}</span>
-                            <span className="text-ox-bright font-bold capitalize">
-                              {snapshot.ownership.ownerJob}
-                              {snapshot.ownership.ownerGrade > 0 ? ` (${t('mgmt.grade_plus', snapshot.ownership.ownerGrade)})` : ''}
-                            </span>
-                          </span>
-                          <Bullet />
-                        </>
+                        <Stat icon={FaUserTie} label={t('mgmt.job')}
+                              value={`${snapshot.ownership.ownerJob}${snapshot.ownership.ownerGrade > 0 ? ` (${t('mgmt.grade_plus', snapshot.ownership.ownerGrade)})` : ''}`}
+                              capitalize />
                       )}
                       {snapshot.ownership?.ownerIdentifier && (
-                        <>
-                          <span className="inline-flex items-center gap-1.5">
-                            <FaUserTie size={11} className="text-emerald-300" />
-                            <span className="text-ox-text">{t('mgmt.owner')}</span>
-                            <span className="text-emerald-300 font-bold">
-                              {snapshot.ownership.ownerName || snapshot.ownership.ownerIdentifier}
-                            </span>
-                          </span>
-                          <Bullet />
-                        </>
+                        <Stat icon={FaUserTie} label={t('mgmt.owner')} tone="good"
+                              value={snapshot.ownership.ownerName || snapshot.ownership.ownerIdentifier} />
                       )}
-                      <span className="inline-flex items-center gap-1.5">
-                        <FaCar size={11} className="text-ox-bright" />
-                        <span className="text-ox-bright font-bold">{snapshot.categories.length}</span>
-                        <span>{snapshot.categories.length === 1 ? t('mgmt.category_one') : t('mgmt.category_many')}</span>
-                      </span>
-                      <Bullet />
-                      <span className="inline-flex items-center gap-1.5">
-                        <FaImages size={11} className="text-ox-bright" />
-                        <span className="text-ox-bright font-bold">{snapshot.displayVehicles.length}</span>
-                        <span>{t('mgmt.display_count')}</span>
-                      </span>
+                      <Stat icon={FaCar} value={String(snapshot.categories.length)}
+                            label={snapshot.categories.length === 1 ? t('mgmt.category_one') : t('mgmt.category_many')}
+                            leading />
+                      <Stat icon={FaImages} value={String(snapshot.displayVehicles.length)}
+                            label={t('mgmt.display_count')} leading />
                       {snapshot.hiddenModels.length > 0 && (
-                        <>
-                          <Bullet />
-                          <span className="inline-flex items-center gap-1.5">
-                            <FaEyeSlash size={11} className="text-amber-300" />
-                            <span className="text-amber-300 font-bold">{snapshot.hiddenModels.length}</span>
-                            <span>{t('mgmt.hidden_count')}</span>
-                          </span>
-                        </>
+                        <Stat icon={FaEyeSlash} value={String(snapshot.hiddenModels.length)}
+                              label={t('mgmt.hidden_count')} tone="warn" leading />
                       )}
                     </div>
                   )}
                 </div>
               </div>
 
-              <button type="button" onClick={closeManagement}
-                      className="ox-btn !px-3 !py-2 !text-[14px] shrink-0">{t('common.close')}</button>
+              <button type="button" onClick={closeManagement} title={t('common.close')}
+                      className="ox-icon-btn ox-icon-btn-lg ox-icon-btn-danger">
+                <FaXmark size={17} />
+              </button>
             </header>
 
-            {/* Tab strip — single row. Compact padding + the wider panel keep
-                all tabs (incl. Settings) on one line; on a very narrow screen it
-                scrolls horizontally rather than wrapping to a second row. */}
-            <div className="flex gap-1 border-b border-[#2c2e33] -mx-1 px-1 overflow-x-auto scrollbar-hide">
+            {/* ══ Tab strip ══ Tabs share the full width of their own chrome
+                band; scrolls horizontally rather than squashing on a narrow
+                screen. */}
+            <div className="ox-tabbar shrink-0 scrollbar-hide">
               {visibleTabs.map((tb) => {
                 const Icon = tb.icon;
                 const active = tab === tb.id;
@@ -239,25 +214,21 @@ export default function ManagementMenu() {
                     key={tb.id}
                     type="button"
                     onClick={() => setTab(tb.id)}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-2.5 text-[12.5px] font-bold border-b-2 transition-colors whitespace-nowrap rounded-t-md ${
-                      active
-                        ? 'border-ox-bright text-ox-bright bg-[#25262b]'
-                        : 'border-transparent text-ox-subtle hover:text-ox-text hover:bg-[#25262b]'
-                    }`}
+                    className={`ox-tab ${active ? 'is-active' : ''}`}
                   >
-                    <Icon size={13} className={active ? 'text-ox-bright' : 'text-ox-subtle'} />
+                    <Icon size={14} className={active ? 'text-ox-bright' : 'text-ox-dim'} />
                     {t(tb.labelKey)}
                   </button>
                 );
               })}
             </div>
 
-            {/* Tab body — keyed wrapper so React remounts the tab content
+            {/* ══ Tab body ══ keyed wrapper so React remounts the tab content
                 on each switch, which retriggers the fade-in animation. */}
-            <div className="flex-1 min-h-0 overflow-y-auto pr-1 -mr-1">
+            <div className="ox-body flex-1 min-h-0 overflow-y-auto px-7 py-6">
               {items.length === 0 && (
-                <div className="text-[16px] text-ox-subtle font-medium animate-fade-in">
-                  {t('mgmt.no_access')}
+                <div className="ox-empty animate-fade-in">
+                  <span className="ox-empty-title">{t('mgmt.no_access')}</span>
                 </div>
               )}
 
@@ -282,6 +253,37 @@ export default function ManagementMenu() {
   );
 }
 
-function Bullet() {
-  return <span className="w-1 h-1 rounded-full bg-[#5c5f66]" />;
+/** One fact in the header strip: icon + value + caption, on its own tile. */
+function Stat({ icon: Icon, label, value, tone, leading, capitalize }: {
+  icon: IconType;
+  label: string;
+  value: string;
+  tone?: 'good' | 'warn';
+  /** Put the number before the caption ("3 categories") instead of after. */
+  leading?: boolean;
+  capitalize?: boolean;
+}) {
+  const accent =
+    tone === 'good' ? 'text-emerald-300' :
+    tone === 'warn' ? 'text-amber-300'   :
+                      'text-ox-bright';
+  return (
+    <span className="inline-flex items-center gap-2 h-7 px-2.5 rounded-[8px]
+                     bg-[#1e1f23] border border-[#2c2e33] text-[12px] font-semibold whitespace-nowrap">
+      <Icon size={11} className={accent} />
+      {leading ? (
+        <>
+          <span className={`font-bold tabular-nums ${accent}`}>{value}</span>
+          <span className="text-ox-dim">{label}</span>
+        </>
+      ) : (
+        <>
+          <span className="text-ox-dim">{label}</span>
+          <span className={`font-bold truncate max-w-[180px] ${accent} ${capitalize ? 'capitalize' : ''}`}>
+            {value}
+          </span>
+        </>
+      )}
+    </span>
+  );
 }

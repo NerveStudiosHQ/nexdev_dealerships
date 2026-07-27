@@ -1,8 +1,6 @@
-import { forwardRef, useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { forwardRef, memo, useEffect, useRef, useState } from 'react';
 import { FaCar } from 'react-icons/fa6';
-import { useMenu } from '@/store/MenuContext';
-import { fadeUp } from '@/utils/motion';
+import { staggerDelay } from '@/utils/motion';
 import { t } from '@/locale';
 import type { Vehicle } from '@/types';
 
@@ -17,8 +15,24 @@ const CATEGORY_IMG = (category?: string | null) =>
 // Final emergency fallback if even the category PNG is missing.
 const ERROR_IMG = 'public/error.png';
 
+// Only the cards that can be on screen at open arm the "the CDN is hanging"
+// fallback timer. Beyond that the browser has not even started the request
+// (images are lazy), so a big category would queue one pointless timer per
+// vehicle and fire them all at once — a guaranteed hitch six seconds after
+// opening. Off-screen cards still fall back correctly through onError.
+const TIMER_WINDOW = 24;
+
 interface Props {
   vehicle: Vehicle;
+  /** Index within the visible list — drives the capped entrance stagger. */
+  index: number;
+  isActive: boolean;
+  /** Build gating, resolved once by the parent rather than per card. */
+  blocked: boolean;
+  unsupported: boolean;
+  showBadge: boolean;
+  minBuild: number;
+  onSelect: (vehicle: Vehicle) => void;
 }
 
 const formatPrice = (n: number) =>
@@ -31,19 +45,9 @@ const tierFor = (price: number) => {
   return t('tier.budget');
 };
 
-const VehicleBox = forwardRef<HTMLButtonElement, Props>(function VehicleBox({ vehicle }, ref) {
-  const { activeVehicle, setVehicle, buildInfo } = useMenu();
-  const isActive = activeVehicle?.model === vehicle.model;
-
-  // ── Game-build gating ──
-  const minBuild    = vehicle.minBuild ?? 0;
-  const unsupported = vehicle.supported === false;
-  const gbOn        = buildInfo?.enabled !== false;
-  const enforce     = gbOn && buildInfo?.mode === 'block';
-  const blocked     = unsupported && enforce;      // can't be picked / bought
-  const showBadge   = gbOn && (buildInfo?.showBadge ?? true) && minBuild > 0;
-  // Pointer-driven 3D tilt — the card leans toward the cursor (hotel signature).
-
+const VehicleBox = forwardRef<HTMLButtonElement, Props>(function VehicleBox(
+  { vehicle, index, isActive, blocked, unsupported, showBadge, minBuild, onSelect }, ref,
+) {
   const [src, setSrc] = useState<string>(() => REMOTE(vehicle.model));
   const [loaded, setLoaded] = useState(false);
   // Stage 0 = remote CDN, 1 = local category PNG, 2 = generic error PNG.
@@ -69,13 +73,11 @@ const VehicleBox = forwardRef<HTMLButtonElement, Props>(function VehicleBox({ ve
     }
   }, [src]);
 
-  // Fallback timeout. Applied to every non-terminal stage so a hung
-  // category PNG can't strand the card on a spinner either. Inside the
-  // timer we trust the DOM (img.complete + naturalHeight) over our state
-  // — same cache-race reason as above.
+  // Fallback timeout for a hung request. Inside the timer we trust the DOM
+  // (img.complete + naturalHeight) over our state — same cache-race reason.
   useEffect(() => {
-    if (loaded || stage >= 2) return;
-    const t = window.setTimeout(() => {
+    if (loaded || stage >= 2 || index >= TIMER_WINDOW) return;
+    const timer = window.setTimeout(() => {
       const node = imgRef.current;
       if (node && node.complete && node.naturalHeight > 0) {
         setLoaded(true);
@@ -89,8 +91,8 @@ const VehicleBox = forwardRef<HTMLButtonElement, Props>(function VehicleBox({ ve
         setStage(2);
       }
     }, 6000);
-    return () => window.clearTimeout(t);
-  }, [src, loaded, stage, vehicle.category]);
+    return () => window.clearTimeout(timer);
+  }, [src, loaded, stage, vehicle.category, index]);
 
   const onError = () => {
     if (stage === 0) {
@@ -114,68 +116,69 @@ const VehicleBox = forwardRef<HTMLButtonElement, Props>(function VehicleBox({ ve
   };
 
   return (
-    <motion.button
+    <button
       ref={ref}
       type="button"
-      onClick={() => { if (!blocked) setVehicle(vehicle); }}
+      onClick={() => { if (!blocked) onSelect(vehicle); }}
       aria-disabled={blocked}
       title={blocked ? t('build.blocked_title', minBuild) : undefined}
-      variants={fadeUp}
-      whileTap={blocked ? undefined : { scale: 0.985 }}
-      className={`ox-card relative overflow-hidden flex-shrink-0 h-[112px] w-full grid grid-cols-[minmax(0,1fr)_104px] gap-3 px-3.5 py-2.5 text-left ${
-        isActive ? 'is-active' : ''
-      } ${blocked ? 'opacity-55 grayscale-[0.7] cursor-not-allowed' : ''}`}
+      style={{ animationDelay: staggerDelay(index) }}
+      className={`ox-card animate-rise relative overflow-hidden flex-shrink-0 h-[124px] w-full
+                  grid grid-cols-[6px_minmax(0,1fr)_1px_132px] items-stretch text-left
+                  ${isActive ? 'is-active' : ''}
+                  ${blocked ? 'opacity-55 grayscale-[0.7] cursor-not-allowed' : 'active:scale-[0.985]'}`}
     >
-      {isActive && (
-        <span
-          aria-hidden
-          className="pointer-events-none absolute -right-12 top-1/2 -translate-y-1/2 w-56 h-56 rounded-full opacity-50"
-          style={{ background: 'rgb(var(--nex-accent-rgb) / 0.16)', filter: 'blur(72px)' }}
-        />
-      )}
+      {/* ─── RAIL: solid accent stripe marks the current selection ─── */}
+      <span
+        aria-hidden
+        className={`h-full transition-colors duration-150 ${isActive ? 'bg-ox-bright' : ''}`}
+      />
 
       {/* ─── LEFT COLUMN: text content, three balanced rows ─── */}
-      <div className="z-10 min-w-0 grid grid-rows-[auto_1fr_auto] h-full">
-        {/* HEADER: brand on the left (plain text — no chip), build badge + tier on the right */}
+      <div className="min-w-0 grid grid-rows-[auto_1fr_auto] h-full px-4 py-3">
+        {/* HEADER: brand on the left, build badge + tier on the right */}
         <div className="flex items-center justify-between gap-2 min-w-0">
-          <span className="text-[11px] font-mono font-semibold text-ox-subtle uppercase tracking-wider truncate max-w-[55%]">
+          <span className="text-[12px] font-semibold text-ox-dim truncate max-w-[55%]">
             {vehicle.brand || 'Generic'}
           </span>
           <span className="flex items-center gap-1.5 whitespace-nowrap">
             {showBadge && (
-              <span className={`text-[11px] font-mono font-bold px-1.5 py-0.5 rounded leading-none ${
+              <span className={`text-[10.5px] font-mono font-bold px-1.5 py-0.5 rounded-[5px] leading-none ${
                 unsupported
                   ? 'bg-amber-500/15 text-amber-300 border border-amber-400/30'
-                  : 'text-ox-subtle border border-[#2c2e33]'
+                  : 'text-ox-dim border border-[#2c2e33] bg-[#1a1b1e]'
               }`}>
                 {unsupported ? '⚠ ' : ''}b{minBuild}
               </span>
             )}
-            <span className="text-[11px] font-mono font-semibold text-ox-text">
+            <span className="text-[11px] font-semibold text-ox-muted
+                             px-1.5 py-1 rounded-[5px] border border-[#2c2e33] bg-[#1a1b1e] leading-none">
               {tierFor(vehicle.price)}
             </span>
           </span>
         </div>
 
-        {/* BODY: just the vehicle name, vertically centred — the spawn id was
-            redundant noise that pushed the name and price apart. */}
+        {/* BODY: just the vehicle name, vertically centred. */}
         <div className="flex items-center min-w-0">
-          <span className="text-[16px] font-bold text-ox-bright leading-[1.15] truncate">
+          <span className="text-[17px] font-bold text-ox-bright leading-[1.15] truncate">
             {vehicle.name}
           </span>
         </div>
 
-        {/* FOOTER: price on the left, subtle active dot on the right */}
-        <div className="flex items-center justify-between gap-2 min-w-0">
-          <span className="text-[17px] font-mono font-bold text-ox-bright leading-none whitespace-nowrap tracking-tight">
-            ${formatPrice(vehicle.price)}
+        {/* FOOTER: price on the left, selection marker on the right */}
+        <div className="flex items-end justify-between gap-2 min-w-0">
+          <span className="flex items-baseline gap-0.5 whitespace-nowrap">
+            <span className="text-[13px] font-mono font-bold text-ox-muted leading-none">$</span>
+            <span className="text-[19px] font-mono font-bold text-ox-bright leading-none tracking-tight tabular-nums">
+              {formatPrice(vehicle.price)}
+            </span>
           </span>
           {blocked ? (
-            <span className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-amber-300 whitespace-nowrap">
+            <span className="flex items-center gap-1 text-[12px] font-semibold text-amber-300 whitespace-nowrap">
               🔒 {t('build.requires', minBuild)}
             </span>
           ) : isActive && (
-            <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-ox-bright animate-fade-in whitespace-nowrap">
+            <span className="flex items-center gap-1.5 text-[12px] font-semibold text-ox-bright whitespace-nowrap">
               <span className="inline-block w-1.5 h-1.5 rounded-full bg-ox-bright" />
               {t('list.selected')}
             </span>
@@ -183,19 +186,14 @@ const VehicleBox = forwardRef<HTMLButtonElement, Props>(function VehicleBox({ ve
         </div>
       </div>
 
-      {/* ─── RIGHT COLUMN: fixed image plate, perfectly centered ─── */}
-      <div className="z-10 self-center w-[104px] h-[74px] rounded-[10px] flex items-center justify-center relative overflow-hidden border border-[#2c2e33]"
-           style={{
-             background:
-               'none',
-           }}
-      >
+      {/* ─── Hairline splitting copy from imagery ─── */}
+      <span aria-hidden className="bg-[#2c2e33] my-3" />
+
+      {/* ─── RIGHT COLUMN: image plate ─── */}
+      <div className="relative self-stretch flex items-center justify-center overflow-hidden bg-[#1e1f23]">
         {!loaded && (
-          <span
-            className="absolute inset-0 flex items-center justify-center animate-pulse"
-            style={{ background: 'rgba(255,255,255,0.025)' }}
-          >
-            <FaCar size={22} className="text-[#5c5f66]" />
+          <span className="absolute inset-0 flex items-center justify-center">
+            <FaCar size={22} className="text-[#3f4248]" />
           </span>
         )}
         <img
@@ -203,17 +201,24 @@ const VehicleBox = forwardRef<HTMLButtonElement, Props>(function VehicleBox({ ve
           src={src}
           onLoad={onLoad}
           onError={onError}
-          alt={vehicle.name}
+          alt=""
+          // Only fetch artwork for cards the player can actually see. Without
+          // this, opening a large category fires one request per vehicle at
+          // once. The drop-shadow filter that used to sit here is gone too —
+          // it forced a filtered paint layer per card while scrolling.
+          loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
-          className={`relative max-h-[68px] max-w-[96px] object-contain transition-all duration-300 ${
+          className={`relative max-h-[82px] max-w-[122px] object-contain transition-opacity duration-200 ${
             loaded ? 'opacity-100' : 'opacity-0'
-          } ${isActive ? 'scale-105' : 'scale-100'}`}
-          style={{ filter: 'drop-shadow(0 8px 16px rgba(0,0,0,0.6))' }}
+          }`}
         />
       </div>
-    </motion.button>
+    </button>
   );
 });
 
-export default VehicleBox;
+// Memoised, and every input arrives as a prop rather than through context.
+// Previously each card subscribed to MenuContext, so picking a vehicle (or
+// its stats arriving) re-rendered every card in the list.
+export default memo(VehicleBox);

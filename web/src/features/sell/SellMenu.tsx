@@ -3,6 +3,7 @@
  * with a buyback price; pick a destination dealership and confirm.
  */
 import { useEffect, useMemo, useState } from 'react';
+import { FaCar, FaTag, FaXmark } from 'react-icons/fa6';
 import { useMenu } from '@/store/MenuContext';
 import { useEscapeClose } from '@/utils/escape';
 import { useModalDepth } from '@/utils/layers';
@@ -69,67 +70,91 @@ export default function SellMenu() {
 
   if (!sellOpen && !sellClosing) return null;
 
+  // !important: a sibling `animate-*` class fills its final opacity, which
+  // would otherwise out-rank a plain `opacity-0` and leave the panel visible.
+  const hidden = modalDepth > 0 ? '!opacity-0 pointer-events-none' : '';
+  const COLS = 'grid-cols-[2.2fr_1fr_1fr_150px]';
+
   return (
     <main className={`w-full h-full relative font-sans text-ox-text overflow-hidden ${sellClosing ? 'animate-fade-out' : 'animate-fade-in'}`}>
-
-      <section className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[845px] h-[600px] transition-opacity duration-200 ${modalDepth > 0 ? 'opacity-0 pointer-events-none' : ''}`}>
-        <div className="ox-panel h-full flex flex-col px-6 py-5 gap-4 overflow-hidden">
-          <header className="flex items-center justify-between gap-3">
-            <div className="flex flex-col">
-              <h1 className="text-[24px] font-bold text-ox-bright leading-tight">
-                {t('sell.title')}
-              </h1>
-              <span className="text-[13px] text-ox-subtle font-medium">{subtitle}</span>
+      <section className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[1020px] h-[720px] transition-opacity duration-200 ${hidden}`}>
+        <div className="ox-panel ox-window h-full flex flex-col">
+          <header className="ox-head shrink-0 flex items-start justify-between gap-5 px-7 py-5">
+            <div className="flex items-start gap-4 min-w-0 flex-1">
+              <span className="w-12 h-12 rounded-[10px] flex items-center justify-center shrink-0
+                               bg-[#25262b] border border-[#373a40] text-ox-bright">
+                <FaTag size={18} />
+              </span>
+              <div className="ox-titles">
+                <h1 className="ox-title !text-[25px]">{t('sell.title')}</h1>
+                <span className="ox-subtitle">{subtitle}</span>
+              </div>
             </div>
-            <button type="button" onClick={closeSell}
-                    className="text-ox-subtle hover:text-ox-bright text-[22px] font-bold leading-none">×</button>
+            <button type="button" onClick={closeSell} aria-label={t('common.close')}
+                    className="ox-icon-btn ox-icon-btn-lg ox-icon-btn-danger shrink-0">
+              <FaXmark size={16} />
+            </button>
           </header>
 
-          {data?.dealerships && data.dealerships.length > 0 && (
-            <div className="flex items-center gap-2">
-              <span className="text-[13px] font-bold text-ox-subtle">{t('sell.sell_to')}</span>
-              <Select
-                size="sm"
-                value={dealership}
-                onChange={setDealership}
-                aria-label={t('sell.sell_to')}
-                options={data.dealerships.map((d) => ({
-                  value: d.key,
-                  label: `${d.name} (${d.type === 'owned' ? t('mgmt.settings.owned') : t('mgmt.settings.self_service')})`,
-                }))}
-              />
-            </div>
-          )}
-
-          <div className="flex-1 min-h-0 overflow-y-auto pr-1 -mr-1 flex flex-col gap-2">
-            {(!data || data.vehicles.length === 0) && (
-              <span className="text-[15px] text-ox-subtle font-medium px-3 py-6 text-center">
-                {t('sell.empty')}
-              </span>
+          <div className="ox-body ox-stack flex-1 min-h-0 gap-3.5 px-7 py-5 overflow-hidden">
+            {data?.dealerships && data.dealerships.length > 0 && (
+              <div className="ox-well flex items-center gap-3 px-3 py-3">
+                <span className="ox-label">{t('sell.sell_to')}</span>
+                <Select
+                  size="md"
+                  value={dealership}
+                  onChange={setDealership}
+                  aria-label={t('sell.sell_to')}
+                  options={data.dealerships.map((d) => ({
+                    value: d.key,
+                    label: `${d.name} (${d.type === 'owned' ? t('mgmt.settings.owned') : t('mgmt.settings.self_service')})`,
+                  }))}
+                />
+                <span className="ox-divider-v my-1" />
+                <span className="text-[13px] font-mono font-bold text-ox-text tabular-nums whitespace-nowrap">
+                  {data.vehicles.length} {data.vehicles.length === 1 ? t('common.vehicle_one') : t('common.vehicle_many')}
+                </span>
+              </div>
             )}
-            {data?.vehicles.map((v) => (
-              <button key={v.plate} type="button"
-                      onClick={() => setPicked(v)}
-                      className={`ox-card grid grid-cols-[2fr_1fr_1fr_auto] gap-2 items-center px-3 py-2.5 text-[14px] text-left transition-colors ${
-                        picked?.plate === v.plate ? 'border-white/55 bg-[#2c2e33]' : 'hover:border-[#5c5f66]'
-                      }`}>
-                <div className="flex flex-col min-w-0">
-                  <span className="font-bold text-ox-bright truncate">{v.brand && v.brand !== 'Generic' ? `${v.brand} ${v.name}` : v.name}</span>
-                  <span className="text-[11px] font-mono text-ox-subtle truncate">{v.plate}</span>
+
+            <div className={`ox-table-head grid ${COLS} gap-3`}>
+              <span>{t('table.vehicle')}</span>
+              <span>{t('table.model')}</span>
+              <span>{t('table.category')}</span>
+              <span className="text-right">{t('table.price')}</span>
+            </div>
+
+            <div className="ox-stack flex-1 min-h-0 overflow-y-auto pr-1 -mr-1 gap-1.5">
+              {(!data || data.vehicles.length === 0) && (
+                <div className="ox-empty">
+                  <span className="ox-empty-icon"><FaCar size={18} /></span>
+                  <span className="ox-empty-title">{t('sell.empty')}</span>
                 </div>
-                <span className="text-[13px] font-mono text-ox-subtle truncate">{v.model}</span>
-                <span className="text-[13px] text-ox-subtle truncate capitalize">{v.category}</span>
-                <span className="font-mono font-bold text-ox-bright text-right whitespace-nowrap">${fmt(v.buyback)}</span>
-              </button>
-            ))}
+              )}
+              {data?.vehicles.map((v) => (
+                <button key={v.plate} type="button"
+                        onClick={() => setPicked(v)}
+                        className={`ox-row grid ${COLS} text-left ${
+                          picked?.plate === v.plate ? 'is-active' : ''
+                        }`}>
+                  <div className="flex flex-col min-w-0">
+                    <span className="font-bold text-ox-bright truncate">{v.brand && v.brand !== 'Generic' ? `${v.brand} ${v.name}` : v.name}</span>
+                    <span className="text-[11.5px] font-mono text-ox-dim truncate">{v.plate}</span>
+                  </div>
+                  <span className="text-[13px] font-mono text-ox-muted truncate">{v.model}</span>
+                  <span className="text-[13px] text-ox-muted truncate capitalize">{v.category}</span>
+                  <span className="font-mono font-bold text-ox-bright text-right whitespace-nowrap tabular-nums">${fmt(v.buyback)}</span>
+                </button>
+              ))}
+            </div>
           </div>
 
-          <footer className="flex items-center justify-between gap-3 pt-1 border-t border-[#2c2e33]">
-            <span className="text-[13px] text-ox-subtle font-semibold">
+          <footer className="ox-foot shrink-0 flex items-center justify-between gap-4 px-7 py-4">
+            <span className="text-[13.5px] text-ox-muted font-semibold truncate">
               {picked ? t('sell.selected', picked.brand && picked.brand !== 'Generic' ? `${picked.brand} ${picked.name}` : picked.name) : t('sell.none_selected')}
             </span>
             <button type="button" disabled={!picked} onClick={() => setConfirming(true)}
-                    className="ox-btn-blue">
+                    className="ox-btn-blue !text-[15px]">
               {picked ? t('sell.sell_for', fmt(picked.buyback)) : t('sell.select_vehicle')}
             </button>
           </footer>

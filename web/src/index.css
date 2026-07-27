@@ -5,20 +5,43 @@
 @tailwind utilities;
 
 /* ═══════════════════════════════════════════════════════════════
-   THEME
-   Mantine-inspired solid dark theme (matches nexdev_crafting/hotels):
-     #1a1b1e panel · #141517 dark.8 (header/sidebar strips) · #25262b dark.6
-     (surfaces/inputs) · #2c2e33 dark.5 (dividers/hover) · #373a40 dark.4
-     (borders) · #c1c2c5 text · #909296 dimmed · accent (white by default)
-   The accent stays recolorable from Config.Theme.AccentColor via CSS vars;
-   --nex-accent-fg is the readable on-accent text color (set from luminance).
-   All surfaces are fully opaque — the game world never bleeds through.
+   THEME — solid dark surfaces, layered chrome
+   ---------------------------------------------------------------
+   Surface ladder (deepest → highest):
+     #0b0c0d void  ·  #141517 chrome (head/foot strips, table heads)
+     #1a1b1e panel ·  #25262b card   ·  #2c2e33 raised  ·  #373a40 active
+   Depth is built from *stacked background layers* rather than pseudo
+   elements, so no container needs `position: relative` (several windows
+   render `absolute inset-0` overlays that must anchor to the screen, not
+   to the panel) and CEF never pays for an extra composited layer.
+   The accent stays recolorable from Config.Theme.AccentColor via
+   --nex-accent-rgb; --nex-accent-fg is the readable on-accent text color.
+   Every surface is fully opaque — the game world never bleeds through.
    ═══════════════════════════════════════════════════════════════ */
 :root {
   --nex-accent-rgb: 255 255 255;
   --nex-accent-fg: 9 9 11;
   /* Resolution scale factor, set at runtime from utils/scale.ts (1 = 1080p). */
   --ui-scale: 1;
+
+  /* Surfaces */
+  --s-void:   #0b0c0d;
+  --s-chrome: #141517;
+  --s-panel:  #1a1b1e;
+  --s-card:   #25262b;
+  --s-raised: #2c2e33;
+  --s-active: #373a40;
+
+  /* Hairlines */
+  --l-soft:   #232428;
+  --l-base:   #2c2e33;
+  --l-strong: #373a40;
+  --l-bright: #5c5f66;
+
+  /* Type */
+  --t-dim:  #5c5f66;
+  --t-mute: #909296;
+  --t-body: #c1c2c5;
 }
 
 /* ───────────────────────────────────────────────────────────────
@@ -37,7 +60,7 @@ body {
   height: 100vh;
   user-select: none;
   overflow: hidden !important;
-  color: #c1c2c5;
+  color: var(--t-body);
   letter-spacing: -0.006em;
 }
 
@@ -70,31 +93,32 @@ input, textarea {
 }
 ::selection { background: rgb(var(--nex-accent-rgb) / 0.22); color: #fafafa; }
 
-/* ─── Scrollbars — solid Mantine ─────────────────────────────── */
-::-webkit-scrollbar { width: 4px; height: 4px; }
+/* ─── Scrollbars ─────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: #373a40;
-  border-radius: 2px;
+  background: var(--l-strong);
+  border-radius: 3px;
   transition: background 0.15s ease;
 }
-::-webkit-scrollbar-thumb:hover { background: #5c5f66; }
+::-webkit-scrollbar-thumb:hover { background: var(--l-bright); }
+::-webkit-scrollbar-corner { background: transparent; }
 
-/* ─── Custom checkbox — solid surfaces ───────────────────────── */
+/* ─── Custom checkbox ────────────────────────────────────────── */
 input[type='checkbox'] {
   appearance: none;
   -webkit-appearance: none;
   width: 18px;
   height: 18px;
   border-radius: 5px;
-  border: 1px solid #373a40;
-  background: #25262b;
+  border: 1px solid var(--l-strong);
+  background: var(--s-card);
   position: relative;
   cursor: pointer;
   flex-shrink: 0;
   transition: all 0.15s ease;
 }
-input[type='checkbox']:hover { border-color: #5c5f66; }
+input[type='checkbox']:hover { border-color: var(--l-bright); }
 input[type='checkbox']:checked {
   background: rgb(var(--nex-accent-rgb));
   border-color: rgb(var(--nex-accent-rgb));
@@ -109,50 +133,123 @@ input[type='checkbox']:checked::after {
 }
 
 /* ───────────────────────────────────────────────────────────────
-   Component layer — flat, solid Mantine surfaces
+   Component layer
    ─────────────────────────────────────────────────────────────── */
 @layer components {
-  /* NB: ox-panel/ox-card are intentionally NOT position:relative — many
-     windows render `absolute inset-0` overlays inside a panel and rely on
-     anchoring to the full-screen <section>, not the panel. Components that
+
+  /* NB: there are deliberately no backdrop/scrim classes here. Nothing dims
+     the game behind a menu — every panel is opaque and carries its own
+     shadow, so the world stays fully visible around it. Modal overlays still
+     render a full-screen element to catch outside clicks, but it is
+     transparent. */
+
+  /* ═══ Panels & window chrome ══════════════════════════════════
+     NB: ox-panel / ox-card are intentionally NOT position:relative —
+     several windows render `absolute inset-0` overlays inside a panel
+     and rely on anchoring to the full-screen <section>. Components that
      genuinely need a local positioning context add `relative` themselves. */
   .ox-panel {
-    background: #1a1b1e;
-    border: 1px solid #2c2e33;
+    background: var(--s-panel);
+    border: 1px solid var(--l-base);
     border-radius: 12px;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.5),
+      0 24px 60px -14px rgba(0, 0, 0, 0.8),
+      0 4px 14px rgba(0, 0, 0, 0.38);
   }
 
+  /* Clip head/foot strips to the panel's rounded corners. */
+  .ox-window { overflow: hidden; }
+
+  /* Top chrome strip — one shade darker than the body, separated by a
+     hairline. Flat on purpose; the colour change is the whole effect. */
+  .ox-head {
+    background: var(--s-chrome);
+    border-bottom: 1px solid var(--l-base);
+  }
+
+  /* Bottom chrome strip (action bars, pagers). Mirror of .ox-head. */
+  .ox-foot {
+    background: var(--s-chrome);
+    border-top: 1px solid var(--l-base);
+  }
+
+  /* Panel body. */
+  .ox-body {
+    background: var(--s-panel);
+  }
+
+  /* Vertical stack whose children keep their natural height. Flex children
+     shrink by default, which silently crops any `overflow:hidden` card placed
+     in a scrolling column — use this instead of bare `flex flex-col` there.
+     A child that genuinely needs to flex still opts in with `flex-1`, which
+     wins on layer order. */
+  .ox-stack { display: flex; flex-direction: column; }
+  .ox-stack > * { flex-shrink: 0; }
+
+  /* Inset well — a recessed area inside a body (lists, scrollers, previews). */
+  .ox-well {
+    background: var(--s-chrome);
+    border: 1px solid var(--l-soft);
+    border-radius: 10px;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+  }
+
+  /* ═══ Cards ═══════════════════════════════════════════════════ */
   .ox-card {
-    background: #25262b;
-    border: 1px solid #373a40;
-    border-radius: 8px;
-    transition: border-color 180ms ease, background-color 180ms ease;
+    background: var(--s-card);
+    border: 1px solid var(--l-strong);
+    border-radius: 9px;
+    transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
   }
   .ox-card:hover {
-    border-color: #5c5f66;
-    background: #2c2e33;
+    border-color: var(--l-bright);
+    background: var(--s-raised);
   }
   .ox-card.is-active {
-    background: #2c2e33;
-    border-color: #5c5f66;
-    box-shadow: inset 0 0 0 1px rgb(var(--nex-accent-rgb) / 0.25);
+    background: var(--s-raised);
+    border-color: rgb(var(--nex-accent-rgb) / 0.45);
+    box-shadow: 0 0 0 1px rgb(var(--nex-accent-rgb) / 0.12);
   }
 
+  /* Static card — same skin, no hover reaction (read-only rows / KPI tiles). */
+  .ox-card-static {
+    background: var(--s-card);
+    border: 1px solid var(--l-strong);
+    border-radius: 9px;
+  }
+
+  /* Grid row — a card tuned for table-like lists (flatter, tighter radius). */
+  .ox-row {
+    @apply items-center gap-3 px-3.5 py-2.5 text-[14px];
+    background: var(--s-card);
+    border: 1px solid var(--l-base);
+    border-radius: 9px;
+    transition: border-color 140ms ease, background-color 140ms ease;
+  }
+  .ox-row:hover { background: var(--s-raised); border-color: var(--l-strong); }
+  .ox-row.is-active {
+    background: var(--s-raised);
+    border-color: rgb(var(--nex-accent-rgb) / 0.45);
+    box-shadow: inset 0 0 0 1px rgb(var(--nex-accent-rgb) / 0.12);
+  }
+  .ox-row.is-danger { border-color: rgba(239, 68, 68, 0.35); }
+
+  /* ═══ Buttons ═════════════════════════════════════════════════ */
   .ox-btn {
     @apply h-11 px-4 text-[14px] font-semibold transition-colors duration-150 cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap;
-    background: #25262b;
-    border: 1px solid #373a40;
-    color: #c1c2c5;
+    background: var(--s-card);
+    border: 1px solid var(--l-strong);
+    color: var(--t-body);
     border-radius: 8px;
     letter-spacing: 0;
   }
   .ox-btn:hover {
-    background: #2c2e33;
-    border-color: #373a40;
+    background: var(--s-raised);
+    border-color: var(--l-bright);
     color: #ffffff;
   }
-  .ox-btn:active { transform: scale(0.98); }
+  .ox-btn:active { transform: translateY(1px); }
   .ox-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
 
   /* Primary CTA — solid accent fill, on-accent text. */
@@ -167,21 +264,12 @@ input[type='checkbox']:checked::after {
     background: rgb(var(--nex-accent-rgb));
     border-color: rgb(var(--nex-accent-rgb));
     color: rgb(var(--nex-accent-fg));
-    filter: brightness(0.85);
+    filter: brightness(0.88);
   }
 
   /* Accent CTA — "Save", "Hire", "Place order", "Sell" type buttons. */
   .ox-btn-blue {
-    @apply ox-btn;
-    background: rgb(var(--nex-accent-rgb));
-    border-color: rgb(var(--nex-accent-rgb));
-    color: rgb(var(--nex-accent-fg));
-  }
-  .ox-btn-blue:hover {
-    background: rgb(var(--nex-accent-rgb));
-    border-color: rgb(var(--nex-accent-rgb));
-    color: rgb(var(--nex-accent-fg));
-    filter: brightness(0.85);
+    @apply ox-btn-primary;
   }
 
   /* Destructive button — Repo / Fire / Delete / Erase. */
@@ -199,50 +287,202 @@ input[type='checkbox']:checked::after {
 
   /* Slim button (compact toolbar variant of ox-btn, same hover behavior). */
   .ox-btn-slim {
-    @apply ox-btn !h-10 !px-3 !text-[13px];
+    @apply ox-btn !h-9 !px-3 !text-[13px] !rounded-[8px];
+  }
+  /* Tiny inline button used inside table rows. */
+  .ox-btn-mini {
+    @apply ox-btn !h-7 !px-2.5 !text-[12px] !gap-1.5 !rounded-[7px];
+  }
+  .ox-btn-mini-danger {
+    @apply ox-btn-danger !h-7 !px-2.5 !text-[12px] !gap-1.5 !rounded-[7px];
+  }
+  .ox-btn-mini-primary {
+    @apply ox-btn-primary !h-7 !px-2.5 !text-[12px] !gap-1.5 !rounded-[7px];
   }
 
+  /* Square icon button — window close / back / inline actions. */
+  .ox-icon-btn {
+    @apply inline-flex items-center justify-center shrink-0 transition-colors duration-150 cursor-pointer;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: var(--s-card);
+    border: 1px solid var(--l-strong);
+    color: var(--t-mute);
+  }
+  .ox-icon-btn:hover {
+    background: var(--s-raised);
+    border-color: var(--l-bright);
+    color: rgb(var(--nex-accent-rgb));
+  }
+  .ox-icon-btn-lg { width: 40px; height: 40px; border-radius: 10px; }
+  .ox-icon-btn-danger:hover {
+    background: #3a2528;
+    border-color: #6e3a3e;
+    color: #fca5a5;
+  }
+
+  /* ═══ Segmented control ═══════════════════════════════════════
+     Replaces the hand-rolled "two pills side by side" toggles that were
+     duplicated across the pay-from picker, hire tabs, filters and terms. */
+  .ox-seg {
+    @apply inline-flex items-center gap-1 p-1;
+    background: var(--s-chrome);
+    border: 1px solid var(--l-base);
+    border-radius: 10px;
+  }
+  .ox-seg-btn {
+    @apply inline-flex items-center justify-center gap-1.5 px-3 h-8 text-[13px] font-bold
+           transition-colors duration-150 cursor-pointer whitespace-nowrap;
+    border-radius: 7px;
+    color: var(--t-mute);
+    background: transparent;
+    border: 1px solid transparent;
+  }
+  .ox-seg-btn:hover { color: var(--t-body); background: var(--s-card); }
+  .ox-seg-btn.is-active {
+    background: rgb(var(--nex-accent-rgb));
+    border-color: rgb(var(--nex-accent-rgb));
+    color: rgb(var(--nex-accent-fg));
+  }
+  .ox-seg-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* Toggle chip — standalone on/off pill (category filters, lot allowlists). */
+  .ox-toggle {
+    @apply inline-flex items-center gap-2 px-3 h-8 text-[13px] font-bold whitespace-nowrap
+           transition-colors duration-150 cursor-pointer;
+    border-radius: 8px;
+    background: var(--s-card);
+    border: 1px solid var(--l-strong);
+    color: var(--t-body);
+  }
+  .ox-toggle:hover { border-color: var(--l-bright); color: #ffffff; background: var(--s-raised); }
+  .ox-toggle.is-active {
+    background: rgb(var(--nex-accent-rgb));
+    border-color: rgb(var(--nex-accent-rgb));
+    color: rgb(var(--nex-accent-fg));
+  }
+  .ox-toggle:disabled,
+  .ox-toggle.is-disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    text-decoration: line-through;
+    background: transparent;
+    border-color: var(--l-base);
+    color: var(--t-dim);
+  }
+  .ox-toggle-sm { @apply !h-7 !px-2.5 !text-[12px] !rounded-[7px]; }
+
+  /* ═══ Tabs ════════════════════════════════════════════════════ */
+  .ox-tabbar {
+    @apply flex items-stretch overflow-x-auto;
+    background: var(--s-chrome);
+    border-bottom: 1px solid var(--l-base);
+  }
+  .ox-tab {
+    @apply relative inline-flex items-center justify-center gap-2 px-3 py-3 text-[14px] font-semibold
+           whitespace-nowrap transition-colors duration-150 cursor-pointer;
+    /* grow to share the bar evenly, but never shrink below the label — if the
+       row ever outgrows the panel the bar scrolls instead of squashing text. */
+    flex: 1 0 auto;
+    color: var(--t-mute);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+  }
+  /* Hairline between tabs so each one reads as its own hit area. */
+  .ox-tab + .ox-tab { box-shadow: inset 1px 0 0 var(--l-base); }
+  .ox-tab:hover { color: var(--t-body); background: rgba(255, 255, 255, 0.03); }
+  .ox-tab.is-active {
+    color: rgb(var(--nex-accent-rgb));
+    border-bottom-color: rgb(var(--nex-accent-rgb));
+    background: rgba(255, 255, 255, 0.045);
+  }
+
+  /* ═══ Inputs ══════════════════════════════════════════════════ */
   .ox-input {
     @apply w-full h-11 pl-10 pr-4 py-0 text-[15px] font-medium transition-colors duration-150 outline-none;
-    background: #25262b;
-    border: 1px solid #373a40;
-    color: #c1c2c5;
-    border-radius: 8px;
+    background: var(--s-chrome);
+    border: 1px solid var(--l-strong);
+    color: var(--t-body);
+    border-radius: 9px;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4);
   }
-  .ox-input::placeholder { color: #5c5f66; font-weight: 400; }
+  .ox-input::placeholder { color: var(--t-dim); font-weight: 400; }
   .ox-input:focus {
-    border-color: rgb(var(--nex-accent-rgb) / 0.45);
+    border-color: rgb(var(--nex-accent-rgb) / 0.55);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4), 0 0 0 3px rgb(var(--nex-accent-rgb) / 0.10);
   }
 
   /* Compact input — for inline editors inside tables and toolbars. */
   .ox-input-slim {
     @apply w-full h-10 px-3 py-0 text-[14px] font-medium transition-colors duration-150 outline-none;
-    background: #25262b;
-    border: 1px solid #373a40;
-    color: #c1c2c5;
+    background: var(--s-chrome);
+    border: 1px solid var(--l-strong);
+    color: var(--t-body);
     border-radius: 8px;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.38);
   }
-  .ox-input-slim::placeholder { color: #5c5f66; font-weight: 400; }
+  .ox-input-slim::placeholder { color: var(--t-dim); font-weight: 400; }
   .ox-input-slim:focus {
-    border-color: rgb(var(--nex-accent-rgb) / 0.45);
+    border-color: rgb(var(--nex-accent-rgb) / 0.55);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.38), 0 0 0 3px rgb(var(--nex-accent-rgb) / 0.10);
   }
+  .ox-input-slim:disabled { opacity: 0.5; cursor: not-allowed; }
 
-  /* Inside a card, inputs sink one shade darker so the layering reads clearly:
-     panel #1a1b1e → card #25262b → input well #1a1b1e. */
+  /* Numeric cell editor — the little boxes living inside table rows. */
+  .ox-input-cell {
+    @apply h-8 px-2 py-0 text-[13px] font-mono font-bold tabular-nums text-right
+           transition-colors duration-150 outline-none;
+    background: var(--s-chrome);
+    border: 1px solid var(--l-strong);
+    color: rgb(var(--nex-accent-rgb));
+    border-radius: 7px;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.38);
+  }
+  .ox-input-cell::placeholder { color: var(--t-dim); font-weight: 500; }
+  .ox-input-cell:focus { border-color: rgb(var(--nex-accent-rgb) / 0.55); }
+  .ox-input-cell:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* Inputs sitting on a card sink one shade darker than the card. */
   .ox-card .ox-input, .ox-card .ox-input-slim,
-  .nex-card .ox-input, .nex-card .ox-input-slim { background: #1a1b1e; }
+  .nex-card .ox-input, .nex-card .ox-input-slim { background: var(--s-void); }
 
-  /* Form labels — the "MODEL", "QTY", "PAY FROM" headers above an input. */
-  .ox-label {
-    @apply text-[12px] font-bold uppercase tracking-[0.08em];
-    color: #909296;
+  /* ═══ Header titles ══════════════════════════════════════════
+     One stack for every window and dialog header. Two rules matter:
+       · nothing truncates — titles carry dealership/vehicle names and the
+         subtitles are translated, so both vary wildly in length; a clipped
+         sentence is worse than a second line.
+       · no `leading-none` — it crops descenders (g/y/p) and makes the gap
+         down to the subtitle read as uneven against the cap height. */
+  .ox-titles {
+    @apply flex flex-col gap-1 min-w-0;
+  }
+  .ox-title {
+    @apply text-[20px] font-bold tracking-tight leading-[1.2];
+    color: rgb(var(--nex-accent-rgb));
+    overflow-wrap: anywhere;
+  }
+  .ox-subtitle {
+    @apply text-[13px] font-medium leading-snug;
+    color: var(--t-mute);
   }
 
+  /* Form labels — the "Model", "Qty", "Pay from" headers above an input. */
+  .ox-label {
+    @apply text-[13px] font-semibold;
+    color: var(--t-mute);
+  }
+  .ox-hint {
+    @apply text-[12px] font-medium leading-snug;
+    color: var(--t-dim);
+  }
+
+  /* ═══ Chips, pills, meters ════════════════════════════════════ */
   .ox-chip {
     @apply inline-flex items-center px-2.5 py-1 text-[12px] font-bold tracking-normal;
-    background: #2c2e33;
-    border: 1px solid #373a40;
-    color: #c1c2c5;
+    background: var(--s-raised);
+    border: 1px solid var(--l-strong);
+    color: var(--t-body);
     border-radius: 999px;
   }
   .ox-chip-bright {
@@ -253,9 +493,11 @@ input[type='checkbox']:checked::after {
   }
 
   .ox-stat-bar {
-    @apply h-[6px] w-full overflow-hidden relative;
-    background: #373a40;
+    @apply h-[7px] w-full overflow-hidden relative;
+    background: var(--s-void);
+    border: 1px solid var(--l-base);
     border-radius: 999px;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
   }
   .ox-stat-bar-fill {
     @apply h-full;
@@ -264,125 +506,179 @@ input[type='checkbox']:checked::after {
     transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
+  /* ═══ Rules & separators ══════════════════════════════════════ */
   .ox-divider {
     width: 100%;
     height: 1px;
-    background: #2c2e33;
+    background: var(--l-base);
+  }
+  /* Alias kept so existing markup keeps working; same plain hairline. */
+  .ox-divider-soft {
+    width: 100%;
+    height: 1px;
+    background: var(--l-base);
+  }
+  /* Vertical hairline for inline toolbars. */
+  .ox-divider-v {
+    width: 1px;
+    align-self: stretch;
+    background: var(--l-base);
+  }
+  /* Accent rail — a 2px vertical marker used to head a block of content. */
+  .ox-rail {
+    border-left: 2px solid rgb(var(--nex-accent-rgb) / 0.65);
+    padding-left: 12px;
   }
 
-  /* Section header bar — title + optional icon on a solid strip. */
+  /* ═══ Section headers & tables ════════════════════════════════ */
   .ox-section-head {
-    @apply flex items-center gap-2.5 px-3 py-2 text-[12px] font-bold uppercase tracking-[0.06em];
-    color: #c1c2c5;
-    background: #141517;
-    border: 1px solid #2c2e33;
+    @apply flex items-center gap-2.5 px-3.5 py-2.5 text-[14px] font-semibold;
+    color: var(--t-body);
+    background: var(--s-chrome);
+    border: 1px solid var(--l-base);
     border-radius: 8px;
   }
   .ox-section-head .ox-section-icon {
-    @apply inline-flex items-center justify-center w-6 h-6 rounded-md;
-    background: #25262b;
-    border: 1px solid #373a40;
+    @apply inline-flex items-center justify-center w-7 h-7 rounded-[7px] shrink-0;
+    background: var(--s-card);
+    border: 1px solid var(--l-strong);
+    color: var(--t-mute);
   }
   .ox-section-sub {
     @apply text-[13px] font-medium ml-auto;
-    color: #909296;
-    text-transform: none;
-    letter-spacing: 0;
+    color: var(--t-mute);
   }
 
-  /* Column header strip — pair with a grid row. */
+  /* Column header strip — pair with a grid row of the same template. */
   .ox-table-head {
-    @apply text-[12px] font-bold uppercase tracking-[0.08em] px-3 py-1.5;
-    color: #909296;
-    border-bottom: 1px solid #2c2e33;
+    @apply text-[13px] font-semibold px-3.5 py-2;
+    color: var(--t-mute);
+    background: var(--s-chrome);
+    border: 1px solid var(--l-base);
+    border-radius: 8px;
   }
 
-  /* Status pills. All share the same shape; only colour varies. */
-  .ox-pill {
-    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-[0.06em] border whitespace-nowrap;
+  /* <th> inside a `border-collapse` table: sticky headers drop collapsed
+     borders in Chromium, so the rules are painted with inset shadows. */
+  .ox-th {
+    @apply text-[13px] font-semibold px-3 py-2.5;
+    color: var(--t-mute);
+    background: var(--s-chrome);
+    box-shadow: inset 0 1px 0 var(--l-base), inset 0 -1px 0 var(--l-base);
   }
-  .ox-pill-success { background: rgba( 16,185,129,0.10); color: #6ee7b7; border-color: rgba( 16,185,129,0.35); }
-  .ox-pill-warn    { background: rgba(245,158, 11,0.10); color: #fcd34d; border-color: rgba(245,158, 11,0.35); }
-  .ox-pill-danger  { background: rgba(239, 68, 68,0.10); color: #fca5a5; border-color: rgba(239, 68, 68,0.35); }
-  .ox-pill-info    { background: rgba( 59,130,246,0.10); color: #93c5fd; border-color: rgba( 59,130,246,0.35); }
-  .ox-pill-muted   { background: #2c2e33; color: #c1c2c5; border-color: #373a40; }
+
+  /* ═══ Status pills ════════════════════════════════════════════ */
+  .ox-pill {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[12px] font-semibold border whitespace-nowrap;
+  }
+  .ox-pill-success { background: rgba( 16,185,129,0.12); color: #6ee7b7; border-color: rgba( 16,185,129,0.38); }
+  .ox-pill-warn    { background: rgba(245,158, 11,0.12); color: #fcd34d; border-color: rgba(245,158, 11,0.38); }
+  .ox-pill-danger  { background: rgba(239, 68, 68,0.12); color: #fca5a5; border-color: rgba(239, 68, 68,0.38); }
+  .ox-pill-info    { background: rgba( 59,130,246,0.12); color: #93c5fd; border-color: rgba( 59,130,246,0.38); }
+  .ox-pill-muted   { background: var(--s-raised); color: var(--t-body); border-color: var(--l-strong); }
+
+  /* ═══ Inline notices ══════════════════════════════════════════
+     One class for the "info strip" boxes that were being hand-rolled with
+     bespoke bg/border pairs in six different files. */
+  .ox-note {
+    @apply flex items-start gap-2.5 px-3.5 py-2.5 text-[13px] font-medium leading-snug;
+    border-radius: 9px;
+    border: 1px solid var(--l-base);
+    background: var(--s-chrome);
+    color: var(--t-mute);
+  }
+  .ox-note-warn {
+    @apply ox-note;
+    border-color: rgba(245, 158, 11, 0.32);
+    background: rgba(245, 158, 11, 0.08);
+    color: #fde68a;
+  }
+  .ox-note-danger {
+    @apply ox-note;
+    border-color: rgba(239, 68, 68, 0.34);
+    background: rgba(239, 68, 68, 0.08);
+    color: #fecaca;
+  }
+  .ox-note-success {
+    @apply ox-note;
+    border-color: rgba(16, 185, 129, 0.34);
+    background: rgba(16, 185, 129, 0.08);
+    color: #a7f3d0;
+  }
+
+  /* ═══ Empty state ═════════════════════════════════════════════ */
+  .ox-empty {
+    @apply flex flex-col items-center justify-center gap-2 text-center px-6 py-10;
+    border: 1px dashed var(--l-strong);
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.012);
+  }
+  .ox-empty-icon {
+    @apply inline-flex items-center justify-center w-12 h-12 rounded-full mb-0.5;
+    background: var(--s-card);
+    border: 1px solid var(--l-strong);
+    color: var(--t-dim);
+  }
+  .ox-empty-title { @apply text-[15px] font-bold; color: var(--t-body); }
+  .ox-empty-desc  { @apply text-[13px] font-medium max-w-[42ch] leading-snug; color: var(--t-dim); }
+
+  /* ═══ Keycap ══════════════════════════════════════════════════ */
+  .ox-kbd {
+    @apply inline-flex items-center justify-center gap-1.5 font-bold;
+    min-width: 26px;
+    height: 26px;
+    padding: 0 7px;
+    font-size: 12px;
+    line-height: 1;
+    border-radius: 6px;
+    background: #e4e4e7;
+    border: 1px solid #d4d4d8;
+    color: #18181b;
+  }
 
   /* ═══════════════════════════════════════════════════════════
      Shared nex-* vocabulary (kept for ported components)
      ═══════════════════════════════════════════════════════════ */
   .nex-btn {
-    @apply inline-flex items-center justify-center gap-2 h-11 px-4 rounded-nex
-           text-[14px] font-medium tracking-tight
-           transition-colors duration-150 select-none cursor-pointer border
-           disabled:opacity-50 disabled:pointer-events-none;
-    background: #25262b;
-    border-color: #373a40;
-    color: #c1c2c5;
-  }
-  .nex-btn:hover {
-    color: #ffffff;
-    background: #2c2e33;
+    @apply ox-btn;
   }
   .nex-btn-primary {
-    @apply inline-flex items-center justify-center gap-2 h-11 px-4 rounded-nex
-           text-[14px] font-semibold tracking-tight
-           transition-all duration-150 select-none cursor-pointer
-           active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none;
-    background: rgb(var(--nex-accent-rgb));
-    border: 1px solid rgb(var(--nex-accent-rgb));
-    color: rgb(var(--nex-accent-fg));
+    @apply ox-btn-primary;
   }
-  .nex-btn-primary:hover { filter: brightness(0.85); }
   .nex-btn-ghost {
     @apply inline-flex items-center justify-center gap-2 px-2.5 py-1.5 rounded-nex-sm
            text-[14px] font-medium
            transition-colors duration-150 select-none cursor-pointer
            disabled:opacity-50 disabled:pointer-events-none;
-    color: #909296;
+    color: var(--t-mute);
   }
-  .nex-btn-ghost:hover { background: #25262b; color: #c1c2c5; }
+  .nex-btn-ghost:hover { background: var(--s-card); color: var(--t-body); }
 
-  .nex-input {
-    @apply w-full h-10 px-3.5 py-0 rounded-nex border
-           text-[15px] font-medium
-           transition-colors duration-150;
-    background: #25262b;
-    border-color: #373a40;
-    color: #c1c2c5;
-  }
-  .nex-input:focus {
-    border-color: rgb(var(--nex-accent-rgb) / 0.45);
-  }
-  .nex-card .nex-input { background: #1a1b1e; }
+  .nex-input { @apply ox-input-slim; }
   .nex-label {
     @apply block text-[14px] font-semibold mb-2;
-    color: #c1c2c5;
+    color: var(--t-body);
   }
 
-  /* Solid raised surface — no faux-glass. */
-  .nex-glass {
-    background: #1a1b1e;
-    border: 1px solid #2c2e33;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
-  }
+  .nex-glass { @apply ox-panel; }
 
   .nex-card {
     @apply rounded-nex border;
-    background: #25262b;
-    border-color: #373a40;
+    background: var(--s-card);
+    border-color: var(--l-strong);
   }
   .nex-card-interactive {
     @apply nex-card cursor-pointer;
-    transition: border-color 180ms ease, background-color 180ms ease;
+    transition: border-color 160ms ease, background-color 160ms ease;
   }
   .nex-card-interactive:hover {
-    border-color: #5c5f66;
-    background: #2c2e33;
+    border-color: var(--l-bright);
+    background: var(--s-raised);
   }
 
   .nex-section-header {
-    @apply text-[12px] font-semibold uppercase tracking-wider;
-    color: #909296;
+    @apply text-[13px] font-semibold;
+    color: var(--t-mute);
   }
 }
 
@@ -416,8 +712,8 @@ input[type="range"]::-webkit-slider-thumb {
   height: 16px;
   border-radius: 999px;
   background: rgb(var(--nex-accent-rgb));
-  border: 3px solid #1a1b1e;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  border: 3px solid var(--s-panel);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
   cursor: pointer;
   margin-top: 0;
 }
@@ -426,8 +722,8 @@ input[type="range"]::-moz-range-thumb {
   height: 16px;
   border-radius: 999px;
   background: rgb(var(--nex-accent-rgb));
-  border: 3px solid #1a1b1e;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  border: 3px solid var(--s-panel);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
   cursor: pointer;
 }
 /* Strip number-input spinners so the fields stay clean text boxes. */

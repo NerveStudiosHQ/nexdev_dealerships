@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { FaCar, FaEye, FaEyeSlash } from 'react-icons/fa6';
+import { FaCar, FaEye, FaEyeSlash, FaMagnifyingGlass } from 'react-icons/fa6';
 import { useMgmt } from '../ManagementMenu';
 import { fetchNui } from '@/utils/fetchNui';
 import { t } from '@/locale';
@@ -40,32 +40,40 @@ export default function Vehicles() {
     setBusy(null);
   };
 
+  const COLS = 'grid-cols-[2.2fr_1fr_1fr_140px_140px]';
+
   return (
-    <div className="flex flex-col gap-4 pt-2">
+    <div className="flex flex-col gap-4">
       <div className="ox-section-head">
-        <span className="ox-section-icon"><FaCar size={12} /></span>
+        <span className="ox-section-icon"><FaCar size={13} /></span>
         {t('mgmt.vehicles.title')}
         <span className="ox-section-sub">{t('mgmt.vehicles.sub')}</span>
       </div>
 
-      <div className="flex items-center gap-3 flex-wrap">
-        <input
-          type="text"
-          placeholder={t('mgmt.vehicles.search')}
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="flex-1 min-w-[240px] bg-[#25262b] border border-[#373a40] rounded-md px-3 py-2 text-[15px] font-semibold text-ox-bright placeholder:text-ox-subtle outline-none focus:border-white/40"
-        />
-        <label className="flex items-center gap-2 text-[13px] font-bold text-ox-subtle cursor-pointer">
+      {/* Toolbar */}
+      <div className="ox-well flex items-center gap-3 flex-wrap px-3 py-3">
+        <div className="relative flex-1 min-w-[260px]">
+          <FaMagnifyingGlass size={12}
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-ox-dim" />
+          <input
+            type="text"
+            placeholder={t('mgmt.vehicles.search')}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="ox-input-slim !pl-9"
+          />
+        </div>
+        <label className="flex items-center gap-2 text-[13px] font-bold text-ox-muted cursor-pointer whitespace-nowrap">
           <input type="checkbox" checked={showHidden} onChange={(e) => setShowHidden(e.target.checked)} />
           {t('mgmt.vehicles.show_hidden')}
         </label>
-        <span className="text-[13px] font-mono font-semibold text-ox-text">
-          {filtered.length} / {rows.length}
+        <span className="ox-divider-v my-1" />
+        <span className="text-[13px] font-mono font-bold text-ox-text tabular-nums whitespace-nowrap">
+          {filtered.length}<span className="text-ox-dim"> / {rows.length}</span>
         </span>
       </div>
 
-      <div className="ox-table-head grid grid-cols-[2fr_1fr_1fr_auto_auto] gap-2">
+      <div className={`ox-table-head grid ${COLS} gap-3`}>
         <span>{t('table.vehicle')}</span>
         <span>{t('table.brand')}</span>
         <span>{t('table.category')}</span>
@@ -73,37 +81,42 @@ export default function Vehicles() {
         <span className="text-right">{t('table.visible')}</span>
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        {filtered.map((r) => (
-          <div key={r.model}
-               className={`ox-card grid grid-cols-[2fr_1fr_1fr_auto_auto] gap-2 items-center px-3 py-2.5 text-[14px] ${r.hidden ? 'opacity-60' : ''}`}>
-            <div className="flex flex-col min-w-0">
-              <span className="font-bold text-ox-bright truncate">{r.name || r.model}</span>
-              <span className="text-[11px] font-mono text-ox-subtle truncate">{r.model}</span>
+      {filtered.length === 0 ? (
+        <div className="ox-empty">
+          <span className="ox-empty-icon"><FaCar size={18} /></span>
+          <span className="ox-empty-title">{t('common.no_matches')}</span>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-1.5">
+          {filtered.map((r) => (
+            <div key={r.model}
+                 className={`ox-row grid ${COLS} ${r.hidden ? 'opacity-60' : ''}`}>
+              <div className="flex flex-col min-w-0">
+                <span className="font-bold text-ox-bright truncate">{r.name || r.model}</span>
+                <span className="text-[11.5px] font-mono text-ox-dim truncate">{r.model}</span>
+              </div>
+              <span className="text-ox-text font-semibold truncate">{r.brand || '—'}</span>
+              <span className="text-ox-muted font-medium truncate capitalize">{r.category}</span>
+              <span className="font-mono font-bold text-ox-bright text-right tabular-nums">${fmt(r.price)}</span>
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  disabled={busy === r.model}
+                  onClick={() => onToggle(r)}
+                  className={`ox-toggle ox-toggle-sm ${r.hidden ? '' : 'is-active'}`}
+                >
+                  {busy === r.model ? '…' : (
+                    <>
+                      {r.hidden ? <FaEyeSlash size={11} /> : <FaEye size={11} />}
+                      {r.hidden ? t('mgmt.vehicles.hidden') : t('mgmt.vehicles.visible')}
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
-            <span className="text-ox-text font-semibold truncate">{r.brand || '-'}</span>
-            <span className="text-ox-subtle font-medium truncate">{r.category}</span>
-            <span className="font-mono font-bold text-ox-bright text-right">${fmt(r.price)}</span>
-            <button
-              type="button"
-              disabled={busy === r.model}
-              onClick={() => onToggle(r)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-[8px] text-[12px] font-bold border transition-colors ${
-                r.hidden
-                  ? 'bg-transparent text-ox-subtle border-[#373a40] hover:border-white/40'
-                  : 'bg-ox-bright text-ox-bg border-white'
-              }`}
-            >
-              {busy === r.model ? '...' : (
-                <>
-                  {r.hidden ? <FaEyeSlash size={10} /> : <FaEye size={10} />}
-                  {r.hidden ? t('mgmt.vehicles.hidden') : t('mgmt.vehicles.visible')}
-                </>
-              )}
-            </button>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

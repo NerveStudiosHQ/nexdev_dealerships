@@ -6,9 +6,7 @@
  */
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, motion } from 'framer-motion';
 import { FaTriangleExclamation } from 'react-icons/fa6';
-import { overlayFade, dialogPop } from '@/utils/motion';
 import { t } from '@/locale';
 import { useEscapeClose } from '@/utils/escape';
 import { useModalLayer } from '@/utils/layers';
@@ -34,7 +32,7 @@ export default function ConfirmDialog({
   const cancelText  = cancelLabel  ?? t('common.cancel');
   // ESC closes; Enter confirms
   useEscapeClose(open, onCancel);
-  useModalLayer(open);
+  const { isTop } = useModalLayer(open);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -44,38 +42,37 @@ export default function ConfirmDialog({
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onConfirm]);
 
+  if (!open) return null;
+
   return createPortal(
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          key="confirm-overlay"
-          className="fixed inset-0 z-50 flex items-center justify-center"
-          style={{ background: 'rgba(0,0,0,0.72)' }}
-          onClick={onCancel}
-          {...overlayFade}
-        >
-          <motion.div
-            className="ox-panel relative overflow-hidden p-5 w-[420px] flex flex-col gap-4"
+    (
+      <div
+        className={`fixed inset-0 z-50 flex items-center justify-center animate-fade-in transition-opacity duration-150 ${
+          isTop ? '' : '!opacity-0 pointer-events-none'}`}
+        onClick={onCancel}
+      >
+          <div
+            className="ox-panel ox-window w-[480px] flex flex-col animate-pop-in"
             onClick={(e) => e.stopPropagation()}
-            {...dialogPop}
           >
-            <div className="flex items-start gap-3">
-              {destructive && (
-                <div className="w-11 h-11 rounded-full bg-red-500/15 border border-red-400/40 flex items-center justify-center shrink-0 shadow-glow-danger">
-                  <FaTriangleExclamation size={18} className="text-red-300" />
-                </div>
-              )}
-              <div className="flex flex-col gap-1.5 min-w-0">
-                <span className="text-[17px] font-bold text-ox-bright leading-tight">{title}</span>
+            <div className="ox-body flex items-start gap-4 px-6 py-6">
+              <div className={`w-12 h-12 rounded-[12px] flex items-center justify-center shrink-0 ${
+                destructive
+                  ? 'bg-red-500/12 border border-red-400/40 text-red-300'
+                  : 'bg-[#25262b] border border-[#373a40] text-ox-bright'
+              }`}>
+                <FaTriangleExclamation size={19} />
+              </div>
+              <div className="flex flex-col gap-2 min-w-0">
+                <span className="text-[18px] font-bold text-ox-bright leading-tight">{title}</span>
                 {message && (
-                  <span className="text-[14px] text-ox-text leading-snug">{message}</span>
+                  <span className="text-[14px] text-ox-muted leading-relaxed">{message}</span>
                 )}
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-1">
-              <button type="button" disabled={busy} onClick={onCancel}
-                      className="ox-btn">
+            <div className="ox-foot flex justify-end gap-2.5 px-6 py-4">
+              <button type="button" disabled={busy} onClick={onCancel} className="ox-btn">
                 {cancelText}
               </button>
               <button type="button" disabled={busy} onClick={onConfirm}
@@ -83,10 +80,9 @@ export default function ConfirmDialog({
                 {busy ? '…' : confirmText}
               </button>
             </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>,
+          </div>
+      </div>
+    ),
     document.body
   );
 }

@@ -1,15 +1,9 @@
 import { useMemo } from 'react';
-import { motion } from 'framer-motion';
 import { useMenu } from '@/store/MenuContext';
-import { staggerContainer } from '@/utils/motion';
+import { staggerDelay } from '@/utils/motion';
 
 const titleFor = (cat: string) =>
   cat ? cat.charAt(0).toUpperCase() + cat.slice(1) : '';
-
-const chipIn = {
-  hidden: { opacity: 0, y: 8, scale: 0.96 },
-  show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.28, ease: [0.16, 1, 0.3, 1] as const } },
-};
 
 export default function CategoryList() {
   const { categories, activeCategory, setCategory, vehicles } = useMenu();
@@ -23,45 +17,38 @@ export default function CategoryList() {
   if (!categories.length) return null;
 
   return (
-    <div className="px-0.5">
+    // Recessed tray: the chips sit inside a well so the row reads as one
+    // control instead of loose buttons scattered under the search box.
+    <div className="ox-well p-2 max-h-[132px] overflow-y-auto">
       {/* Wrap to multiple rows so every category stays visible/clickable —
           a single horizontal-scroll row hid the ones past the panel edge. */}
-      <motion.div
-        key={categories.join('|')}
-        className="flex flex-wrap gap-1.5"
-        variants={staggerContainer(0.03, 0.02)}
-        initial="hidden"
-        animate="show"
-      >
-        {categories.map((category) => {
+      <div key={categories.join('|')} className="flex flex-wrap gap-1.5">
+        {categories.map((category, i) => {
           const active = category === activeCategory;
           const count = counts.get(category) || 0;
           return (
-            <motion.button
+            <button
               key={category}
               type="button"
-              variants={chipIn}
-              whileTap={{ scale: 0.94 }}
               onClick={() => setCategory(category)}
               title={titleFor(category)}
-              className={`relative shrink-0 px-3 py-1.5 rounded-md border whitespace-nowrap text-[13px] font-bold tracking-tight transition-all duration-150 flex items-center gap-2 ${
-                active
-                  ? 'bg-ox-bright text-accent-fg border-white'
-                  : 'bg-transparent text-ox-text border-[#373a40] hover:border-white/40 hover:text-ox-bright'
-              }`}
+              style={{ animationDelay: staggerDelay(i) }}
+              className={`ox-toggle ox-toggle-sm animate-rise active:scale-95 ${active ? 'is-active' : ''}`}
             >
               <span>{titleFor(category)}</span>
               <span
-                className={`text-[11px] font-mono font-semibold tabular-nums ${
-                  active ? 'text-accent-fg/70' : 'text-ox-subtle'
+                className={`text-[11px] font-mono font-bold tabular-nums px-1.5 py-px rounded-full ${
+                  active
+                    ? 'bg-black/20 text-accent-fg'
+                    : 'bg-[#1a1b1e] text-ox-dim border border-[#2c2e33]'
                 }`}
               >
                 {count}
               </span>
-            </motion.button>
+            </button>
           );
         })}
-      </motion.div>
+      </div>
     </div>
   );
 }

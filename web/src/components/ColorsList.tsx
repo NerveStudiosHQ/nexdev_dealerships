@@ -73,11 +73,12 @@ export default function ColorsList() {
   };
 
   return (
-    <div className="flex flex-col gap-3">
-      {/* Preview + hex + native picker */}
-      <div className="flex items-center gap-3">
+    <div className="ox-card-static flex flex-col overflow-hidden">
+      {/* Swatch + hex + rgb readout, on the card's darker header band */}
+      <div className="flex items-center gap-3.5 px-4 py-3.5 bg-[#1e1f23] border-b border-[#2c2e33]">
         <label
-          className="relative w-10 h-10 rounded-[8px] border border-[#2c2e33] shrink-0 cursor-pointer overflow-hidden"
+          className="relative w-12 h-12 rounded-[8px] shrink-0 cursor-pointer overflow-hidden
+                     border border-[#373a40]"
           style={{ background: hex }}
           title={t('paint.open_picker')}
         >
@@ -90,40 +91,40 @@ export default function ColorsList() {
           />
         </label>
 
-        <div className="flex-1 min-w-0 flex flex-col gap-0.5">
-          <span className="text-[12px] font-bold tracking-normal text-ox-bright">
-            {t('paint.hex')}
-          </span>
+        <div className="flex-1 min-w-0 flex flex-col gap-1">
+          <span className="ox-label">{t('paint.hex')}</span>
           <div className="flex items-center gap-1">
-            <span className="text-[14px] font-mono font-bold text-ox-subtle">#</span>
+            <span className="text-[15px] font-mono font-bold text-ox-dim">#</span>
             <input
               type="text"
               value={hexDraft}
               onChange={(e) => applyHex(e.target.value)}
-              className="bg-transparent outline-none text-[14px] font-mono font-bold text-ox-bright tracking-wider w-full min-w-0"
+              className="bg-transparent outline-none text-[15px] font-mono font-bold text-ox-bright w-full min-w-0"
               maxLength={6}
               spellCheck={false}
             />
           </div>
         </div>
 
-        <div className="flex flex-col items-end gap-0.5">
-          <span className="text-[12px] font-bold tracking-normal text-ox-bright">{t('paint.rgb')}</span>
-          <span className="text-[13px] font-mono font-semibold text-ox-text tabular-nums whitespace-nowrap">
+        <div className="ox-divider-v my-1" />
+
+        <div className="flex flex-col items-end gap-1">
+          <span className="ox-label">{t('paint.rgb')}</span>
+          <span className="text-[13px] font-mono font-bold text-ox-text tabular-nums whitespace-nowrap">
             {r}, {g}, {b}
           </span>
         </div>
       </div>
 
       {/* RGB sliders */}
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2.5 px-4 py-3.5">
         {CHANNELS.map(({ key, tint }) => {
           const v = channelValue(key);
           return (
-            <div key={key} className="flex items-center gap-2.5">
+            <div key={key} className="flex items-center gap-3">
               <span
-                className="text-[13px] font-mono font-bold w-3.5 text-center"
-                style={{ color: tint }}
+                className="text-[12px] font-mono font-bold w-5 h-5 rounded-[5px] flex items-center justify-center shrink-0"
+                style={{ color: tint, background: `${tint}1f`, border: `1px solid ${tint}44` }}
               >
                 {key.toUpperCase()}
               </span>
@@ -137,7 +138,7 @@ export default function ColorsList() {
                 style={{
                   // Paint a 6px gradient bar vertically centered in a 16px-tall
                   // input so the thumb (also 16px) sits perfectly on the line.
-                  background: `linear-gradient(90deg, ${tint}33 0%, ${tint} ${(v / 255) * 100}%, #373a40 ${(v / 255) * 100}%, #373a40 100%) center / 100% 6px no-repeat`,
+                  background: `linear-gradient(90deg, ${tint}33 0%, ${tint} ${(v / 255) * 100}%, #2c2e33 ${(v / 255) * 100}%, #2c2e33 100%) center / 100% 6px no-repeat`,
                   backgroundColor: 'transparent',
                   accentColor: tint,
                 }}
@@ -148,21 +149,17 @@ export default function ColorsList() {
                 max={255}
                 value={v}
                 onChange={(e) => setChannel(key, parseInt(e.target.value, 10) || 0)}
-                className="w-12 bg-transparent border border-[#373a40] rounded-md px-1.5 py-0.5 text-[12px] font-mono font-bold text-ox-bright tabular-nums text-right outline-none focus:border-white/40"
+                className="ox-input-cell w-[54px]"
               />
             </div>
           );
         })}
       </div>
 
-      <div className="ox-divider" />
-
       {/* Presets grid */}
-      <div className="flex flex-col gap-2">
-        <span className="text-[12px] font-bold tracking-normal text-ox-bright">
-          {t('paint.presets')}
-        </span>
-        <div className="grid grid-cols-7 gap-2">
+      <div className="flex flex-col gap-2.5 px-4 pt-3.5 pb-4 border-t border-[#2c2e33] bg-[#1e1f23]">
+        <span className="ox-label">{t('paint.presets')}</span>
+        <div className="grid grid-cols-10 gap-2">
           {COLOR_PALETTE.map((presetHex, i) => {
             const isPicked = hex === presetHex.toUpperCase();
             return (
@@ -170,10 +167,10 @@ export default function ColorsList() {
                 key={`${presetHex}-${i}`}
                 type="button"
                 onClick={() => onPickPreset(presetHex)}
-                className={`aspect-square rounded-[8px] border-2 transition-all duration-150 ${
+                className={`aspect-square rounded-[7px] border transition-all duration-150 ${
                   isPicked
-                    ? 'border-white scale-110 shadow-[0_0_0_3px_rgb(var(--nex-accent-rgb)_/_0.25)]'
-                    : 'border-[#2c2e33] hover:border-white/40'
+                    ? 'border-white scale-[1.15] shadow-[0_0_0_3px_rgb(var(--nex-accent-rgb)_/_0.28)] z-10'
+                    : 'border-[#373a40] hover:border-white/50 hover:scale-105'
                 }`}
                 style={{ background: presetHex }}
                 aria-label={t('paint.set_colour', presetHex)}

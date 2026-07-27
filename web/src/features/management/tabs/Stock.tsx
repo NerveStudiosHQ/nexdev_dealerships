@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { FaBoxesStacked, FaArrowRotateRight } from 'react-icons/fa6';
+import { FaBoxesStacked, FaArrowRotateRight, FaMagnifyingGlass } from 'react-icons/fa6';
 import { useMgmt } from '../ManagementMenu';
 import { fetchNui } from '@/utils/fetchNui';
 import Select from '@/components/Select';
@@ -89,40 +89,43 @@ export default function Stock() {
     if (ok) reload();
   };
 
+  const COLS = 'grid-cols-[2.2fr_1.3fr_1fr_150px]';
+
   return (
-    <div className="flex flex-col gap-3 pt-2">
+    <div className="flex flex-col gap-4">
       <div className="ox-section-head">
-        <span className="ox-section-icon"><FaBoxesStacked size={12} /></span>
+        <span className="ox-section-icon"><FaBoxesStacked size={13} /></span>
         {t('mgmt.stock.title')}
         <span className="ox-section-sub">
           {t('mgmt.stock.sub')}
         </span>
       </div>
 
-      {!data.applies && (
-        <div className="text-[13px] font-medium text-ox-subtle bg-[#25262b] border border-[#2c2e33] rounded-md px-3 py-2">
-          {t('mgmt.stock.not_enforced')}
-        </div>
-      )}
-
-      <div className="text-[13px] font-medium text-amber-200 bg-amber-500/10 border border-amber-400/30 rounded-md px-3 py-2">
-        {t('mgmt.stock.restock_note')}
+      <div className="flex flex-col gap-2">
+        {!data.applies && (
+          <div className="ox-note">{t('mgmt.stock.not_enforced')}</div>
+        )}
+        <div className="ox-note-warn">{t('mgmt.stock.restock_note')}</div>
       </div>
 
       {/* Filter row */}
-      <div className="flex items-center gap-2 flex-wrap">
-        <input type="text" placeholder={t('mgmt.stock.filter_ph')}
-               value={q} onChange={(e) => setQ(e.target.value)}
-               className="flex-1 min-w-[220px] bg-[#25262b] border border-[#373a40] rounded-md px-3 py-2 text-[14px] font-semibold text-ox-bright placeholder:text-ox-subtle outline-none focus:border-white/40" />
+      <div className="ox-well flex items-center gap-2.5 flex-wrap px-3 py-3">
+        <div className="relative flex-1 min-w-[240px]">
+          <FaMagnifyingGlass size={12}
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-ox-dim" />
+          <input type="text" placeholder={t('mgmt.stock.filter_ph')}
+                 value={q} onChange={(e) => setQ(e.target.value)}
+                 className="ox-input-slim !pl-9" />
+        </div>
         <Select
-          size="sm" capitalize className="font-bold"
+          size="md" capitalize className="font-bold"
           value={cat} onChange={setCat}
           aria-label={t('filter.by_category')}
           options={[{ value: 'all', label: t('filter.all_categories') },
                     ...categories.map((c) => ({ value: c, label: c }))]}
         />
         <Select<Status>
-          size="sm" className="font-bold"
+          size="md" className="font-bold"
           value={status} onChange={setStatus}
           aria-label={t('filter.by_stock')}
           options={[
@@ -132,69 +135,72 @@ export default function Stock() {
             { value: 'stocked', label: t('filter.stocked') },
           ]}
         />
-        <button type="button" onClick={reload}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-[13px] font-bold text-ox-bright border border-[#373a40] hover:border-white/40 whitespace-nowrap"
+        <button type="button" onClick={reload} className="ox-btn-slim"
                 title={t('mgmt.stock.reload_title')}>
           <FaArrowRotateRight size={11} /> {t('common.refresh')}
         </button>
+        <span className="ox-divider-v my-1" />
+        <span className="text-[12px] font-bold text-ox-dim whitespace-nowrap">
+          {t('common.showing_rows', filtered.length, data.rows.length)}
+        </span>
       </div>
 
-      <span className="text-[12px] font-bold text-ox-subtle px-1">
-        {t('common.showing_rows', filtered.length, data.rows.length)}
-      </span>
-
-      <div className="ox-table-head grid grid-cols-[2fr_1fr_1fr_1fr] gap-2">
+      <div className={`ox-table-head grid ${COLS} gap-3`}>
         <span>{t('table.vehicle')}</span>
         <span>{t('table.stock')}</span>
         <span>{t('table.base_price')}</span>
-        <span>{t('table.price_override')}</span>
+        <span className="text-right">{t('table.price_override')}</span>
       </div>
 
-      {filtered.length === 0 && (
-        <div className="text-[14px] text-ox-subtle font-medium px-3 py-6 text-center">
-          {data.rows.length === 0
-            ? t('mgmt.stock.empty_seed')
-            : t('common.no_matches')}
+      {filtered.length === 0 ? (
+        <div className="ox-empty">
+          <span className="ox-empty-icon"><FaBoxesStacked size={18} /></span>
+          <span className="ox-empty-title">
+            {data.rows.length === 0 ? t('mgmt.stock.empty_seed') : t('common.no_matches')}
+          </span>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-1.5">
+          {filtered.map((r) => {
+            const low = r.stock <= data.lowStockWarn && r.stock > 0;
+            const out = r.stock === 0;
+            return (
+              <div key={r.model}
+                   className={`ox-row grid ${COLS} ${out ? 'is-danger' : ''}`}>
+                <div className="flex flex-col min-w-0">
+                  <span className="font-bold text-ox-bright truncate">{r.name || r.model}</span>
+                  <span className="text-[11.5px] font-mono text-ox-dim truncate">{r.model} · {r.category || '—'}</span>
+                </div>
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className={`w-11 inline-block text-right font-mono font-bold tabular-nums text-[15px] ${
+                    out ? 'text-red-300'
+                    : low ? 'text-amber-300'
+                    : 'text-ox-bright'
+                  }`}>{fmt(r.stock)}</span>
+                  {out && <span className="ox-pill ox-pill-danger">{t('status.out')}</span>}
+                  {low && <span className="ox-pill ox-pill-warn">{t('status.low')}</span>}
+                  {pendingByModel[r.model] > 0 && (
+                    <span className="ox-pill ox-pill-info"
+                          title={t('mgmt.stock.on_the_way', pendingByModel[r.model])}>
+                      +{pendingByModel[r.model]}
+                    </span>
+                  )}
+                </div>
+                <span className="font-mono text-ox-muted tabular-nums">${fmt(r.basePrice || 0)}</span>
+                <div className="flex justify-end">
+                  <input type="number" min={0} defaultValue={r.price_override || ''}
+                         placeholder={t('mgmt.stock.use_base_ph')}
+                         onBlur={(e) => {
+                           const v = parseInt(e.target.value, 10);
+                           onSetPrice(r, isNaN(v) || v <= 0 ? null : v);
+                         }}
+                         className="ox-input-cell w-[130px]" />
+                </div>
+              </div>
+            );
+          })}
         </div>
       )}
-
-      <div className="flex flex-col gap-1.5">
-        {filtered.map((r) => {
-          const low = r.stock <= data.lowStockWarn && r.stock > 0;
-          const out = r.stock === 0;
-          return (
-            <div key={r.model} className="ox-card grid grid-cols-[2fr_1fr_1fr_1fr] gap-2 items-center px-3 py-2 text-[14px]">
-              <div className="flex flex-col min-w-0">
-                <span className="font-bold text-ox-bright truncate">{r.name || r.model}</span>
-                <span className="text-[11px] font-mono text-ox-subtle truncate">{r.model} · {r.category || '-'}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className={`w-12 inline-block text-right font-mono font-bold tabular-nums text-[14px] ${
-                  out ? 'text-red-200'
-                  : low ? 'text-amber-200'
-                  : 'text-ox-bright'
-                }`}>{fmt(r.stock)}</span>
-                {out && <span className="ox-pill ox-pill-danger">{t('status.out')}</span>}
-                {low && <span className="ox-pill ox-pill-warn">{t('status.low')}</span>}
-                {pendingByModel[r.model] > 0 && (
-                  <span className="ox-pill ox-pill-info"
-                        title={t('mgmt.stock.on_the_way', pendingByModel[r.model])}>
-                    +{pendingByModel[r.model]}
-                  </span>
-                )}
-              </div>
-              <span className="font-mono text-ox-text">${fmt(r.basePrice || 0)}</span>
-              <input type="number" min={0} defaultValue={r.price_override || ''}
-                     placeholder={t('mgmt.stock.use_base_ph')}
-                     onBlur={(e) => {
-                       const v = parseInt(e.target.value, 10);
-                       onSetPrice(r, isNaN(v) || v <= 0 ? null : v);
-                     }}
-                     className="w-24 bg-[#25262b] border border-[#373a40] rounded-md px-2 py-1 text-[13px] font-mono text-ox-bright outline-none placeholder:text-ox-subtle/50" />
-            </div>
-          );
-        })}
-      </div>
     </div>
   );
 }

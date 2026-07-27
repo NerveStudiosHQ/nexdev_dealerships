@@ -94,14 +94,14 @@ export default function EditVehicleModal(p: Props) {
   };
 
   return (
-    <Modal onClose={p.onClose} title={t('admin.edit_title', r.model)} wide>
+    <Modal onClose={p.onClose} title={t('admin.edit_title', r.model)} subtitle={t('admin.edit_subtitle')} wide>
       <Field label={t('admin.display_name')}>
         <Text value={r.name} onChange={(v) => setR({ ...r, name: v })} />
       </Field>
       <Field label={t('table.brand')}>
         <Text value={r.brand} onChange={(v) => setR({ ...r, brand: v })} />
       </Field>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-x-4 gap-y-4">
         <Field label={t('table.category')}>
           <Select
             size="md" capitalize className="w-full"
@@ -128,9 +128,11 @@ export default function EditVehicleModal(p: Props) {
                     autoBuild={(r.minBuildOverride ?? 0) > 0 ? undefined : r.minBuild} />
       </div>
 
+      <div className="ox-divider-soft" />
+
       <Field label={t('admin.sold_at')}
              hint={t('admin.sold_at_hint_edit')}>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="ox-well flex flex-wrap gap-1.5 p-2.5">
           {p.dealerships.map((k) => {
             const isEligible = eligible.includes(k);
             const isActive   = selected.includes(k);
@@ -142,22 +144,20 @@ export default function EditVehicleModal(p: Props) {
         </div>
       </Field>
 
-      {err && <span className="text-[13px] font-bold text-red-300 animate-fade-in">{err}</span>}
+      {err && <div className="ox-note-danger animate-fade-in font-bold">{err}</div>}
 
-      <div className="flex justify-between gap-2 pt-1">
+      <div className="flex justify-between gap-2.5 pt-1">
         {r.origin === 'override' ? (
           <button type="button" disabled={busy} onClick={() => setConfirmOpen(true)}
-                  className="px-3 py-2 rounded-md text-[14px] font-bold border border-red-400/40 text-red-200 bg-red-500/10 hover:bg-red-500/20 transition-colors">
+                  className="ox-btn-danger">
             {t('admin.delete_override_btn')}
           </button>
         ) : <span />}
-        <div className="flex gap-2">
-          <button type="button" onClick={p.onClose}
-                  className="ox-btn">
+        <div className="flex gap-2.5">
+          <button type="button" onClick={p.onClose} className="ox-btn">
             {t('common.cancel')}
           </button>
-          <button type="button" disabled={busy} onClick={onSave}
-                  className="ox-btn-blue">
+          <button type="button" disabled={busy} onClick={onSave} className="ox-btn-blue">
             {busy ? t('common.saving') : t('common.save')}
           </button>
         </div>
@@ -185,13 +185,7 @@ function ChipTri({ label, active, disabled, onClick }:
   return (
     <button type="button" onClick={onClick} disabled={disabled}
             title={disabled ? t('admin.chip_disabled_title') : undefined}
-            className={`px-2.5 py-1 rounded-md text-[12px] font-bold border transition-colors ${
-              disabled
-                ? 'bg-transparent text-ox-subtle/40 border-[#2c2e33] cursor-not-allowed line-through'
-                : active
-                  ? 'bg-ox-bright text-ox-bg border-white'
-                  : 'bg-transparent text-ox-text border-[#373a40] hover:border-white/40'
-            }`}>
+            className={`ox-toggle ox-toggle-sm ${active ? 'is-active' : ''} ${disabled ? 'is-disabled' : ''}`}>
       {label}
     </button>
   );

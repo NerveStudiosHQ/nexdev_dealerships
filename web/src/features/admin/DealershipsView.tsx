@@ -5,7 +5,6 @@
  * the DB row for dealerships removed from the config file.
  */
 import { useEffect, useMemo, useState } from 'react';
-import { AnimatePresence } from 'framer-motion';
 import {
   FaArrowLeft, FaBoxesStacked, FaCheck, FaKey, FaMagnifyingGlass, FaTrash, FaWrench, FaXmark,
 } from 'react-icons/fa6';
@@ -68,33 +67,43 @@ export default function DealershipsView({ onBack }: Props) {
   };
 
   return (
-    <div className="ox-panel h-full flex flex-col px-6 py-5 gap-4 overflow-hidden">
-      <header className="flex items-center justify-between gap-4">
-        <button type="button" onClick={onBack}
-                className="flex items-center gap-1.5 text-[14px] font-bold text-ox-subtle hover:text-ox-bright transition-colors">
+    <div className="ox-panel ox-window h-full flex flex-col">
+      {/* 1fr/auto/1fr grid rather than justify-between: the back button and
+          the close button are different widths, so space-between would push
+          the "centred" title off-centre by the difference. */}
+      <header className="ox-head shrink-0 grid grid-cols-[1fr_auto_1fr] items-center gap-5 px-7 py-4">
+        <button type="button" onClick={onBack} className="ox-btn-slim justify-self-start">
           <FaArrowLeft size={12} /> {t('common.back')}
         </button>
-        <h1 className="text-[22px] font-bold text-ox-bright">{t('admin.dealerships_title')}</h1>
+        <div className="ox-titles items-center text-center">
+          <h1 className="ox-title">{t('admin.dealerships_title')}</h1>
+          <span className="ox-subtitle">{t('admin.dealerships_subtitle')}</span>
+        </div>
         <button type="button" onClick={closeAdmin} aria-label={t('common.close')}
-                className="text-ox-subtle hover:text-ox-bright transition-colors leading-none">
-          <FaXmark size={20} />
+                className="ox-icon-btn ox-icon-btn-danger justify-self-end">
+          <FaXmark size={15} />
         </button>
       </header>
 
-      <div className="relative">
-        <FaMagnifyingGlass size={12}
-          className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-ox-subtle" />
-        <input type="text" placeholder={t('common.search_ph')}
-               value={q} onChange={(e) => setQ(e.target.value)}
-               className="w-full bg-[#25262b] border border-[#373a40] rounded-md pl-9 pr-3 py-2 text-[14px] font-semibold text-ox-bright placeholder:text-ox-subtle outline-none focus:border-white/40" />
-      </div>
+      <div className="ox-body ox-stack flex-1 min-h-0 gap-3.5 px-7 py-5 overflow-hidden">
+        <div className="ox-well flex items-center gap-3 px-3 py-3">
+          <div className="relative flex-1">
+            <FaMagnifyingGlass size={12}
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-ox-dim" />
+            <input type="text" placeholder={t('common.search_ph')}
+                   value={q} onChange={(e) => setQ(e.target.value)}
+                   className="ox-input-slim !pl-9" />
+          </div>
+          <span className="ox-divider-v my-1" />
+          <span className="text-[13px] font-mono font-bold text-ox-text tabular-nums whitespace-nowrap">
+            {filtered.length}<span className="text-ox-dim"> / {data?.rows.length ?? 0}</span>
+          </span>
+        </div>
 
-      <div className="text-[13px] font-medium text-ox-subtle bg-[#25262b] border border-[#2c2e33] rounded-md px-3 py-2 leading-snug">
-        {t('admin.dealerships_notice')}
-      </div>
+        <div className="ox-note">{t('admin.dealerships_notice')}</div>
 
-      <div className="flex-1 min-h-0 overflow-y-auto pr-1 -mr-1">
-        <table className="w-full table-fixed border-collapse">
+        <div className="flex-1 min-h-0 overflow-y-auto pr-1 -mr-1">
+          <table className="w-full table-fixed border-collapse">
           <colgroup>
             <col style={{ width: '10%' }} />   {/* ID */}
             <col style={{ width: '11%' }} />   {/* Type */}
@@ -106,41 +115,44 @@ export default function DealershipsView({ onBack }: Props) {
             <col style={{ width: '100px' }} /> {/* Stock */}
             <col style={{ width: '110px' }} /> {/* Manage / Erase */}
           </colgroup>
-          <thead>
-            <tr className="border-b border-dashed border-[#2c2e33] text-[11px] font-bold uppercase tracking-[0.08em] text-ox-subtle/80">
-              <th className="text-left px-3 py-2">{t('table.id')}</th>
-              <th className="text-left px-3 py-2">{t('table.type')}</th>
-              <th className="text-left px-3 py-2">{t('table.name')}</th>
-              <th className="text-left px-3 py-2">{t('table.owner')}</th>
-              <th className="text-left px-3 py-2">{t('table.bank_balance')}</th>
-              <th className="text-left px-3 py-2">{t('table.status')}</th>
-              <th />
-              <th />
-              <th />
+          <thead className="sticky top-0 z-10">
+            <tr>
+              <th className="ox-th text-left">{t('table.id')}</th>
+              <th className="ox-th text-left">{t('table.type')}</th>
+              <th className="ox-th text-left">{t('table.name')}</th>
+              <th className="ox-th text-left">{t('table.owner')}</th>
+              <th className="ox-th text-left">{t('table.bank_balance')}</th>
+              <th className="ox-th text-left">{t('table.status')}</th>
+              <th className="ox-th" />
+              <th className="ox-th" />
+              <th className="ox-th" />
             </tr>
           </thead>
           <tbody>
             {pageRows.length === 0 && (
-              <tr><td colSpan={9} className="text-[14px] text-ox-subtle font-medium px-3 py-6 text-center">
-                {t('admin.no_dealerships_found')}
+              <tr><td colSpan={9} className="px-3 py-8">
+                <div className="ox-empty">
+                  <span className="ox-empty-icon"><FaMagnifyingGlass size={17} /></span>
+                  <span className="ox-empty-title">{t('admin.no_dealerships_found')}</span>
+                </div>
               </td></tr>
             )}
             {pageRows.map((r) => (
-              <tr key={r.key} className="border-b border-[#2c2e33] hover:bg-[#25262b] text-[14px]">
-                <td className="px-3 py-2.5 truncate font-mono font-bold text-ox-bright">{r.key}</td>
-                <td className="px-3 py-2.5 truncate text-ox-subtle">{r.type === 'owned' ? t('mgmt.settings.owned') : t('mgmt.settings.self_service')}</td>
-                <td className="px-3 py-2.5 truncate font-bold text-ox-bright">
-                  {r.name || <span className="text-ox-subtle/40">—</span>}
+              <tr key={r.key} className="border-b border-[#2c2e33] hover:bg-[#212226] transition-colors text-[14px]">
+                <td className="px-3 py-3 truncate font-mono font-bold text-ox-bright">{r.key}</td>
+                <td className="px-3 py-3 truncate text-ox-muted">{r.type === 'owned' ? t('mgmt.settings.owned') : t('mgmt.settings.self_service')}</td>
+                <td className="px-3 py-3 truncate font-bold text-ox-bright">
+                  {r.name || <span className="text-ox-dim">—</span>}
                 </td>
-                <td className="px-3 py-2.5 truncate text-ox-text">
-                  {r.ownerName || r.ownerIdentifier || <span className="text-ox-subtle/40">—</span>}
+                <td className="px-3 py-3 truncate text-ox-text">
+                  {r.ownerName || r.ownerIdentifier || <span className="text-ox-dim">—</span>}
                 </td>
-                <td className="px-3 py-2.5 truncate font-mono font-bold text-ox-bright">
+                <td className="px-3 py-3 truncate font-mono font-bold text-ox-bright tabular-nums">
                   {r.bankBalance > 0
                     ? `$${fmt(r.bankBalance)}`
-                    : <span className="text-ox-subtle/40">—</span>}
+                    : <span className="text-ox-dim">—</span>}
                 </td>
-                <td className="px-3 py-2.5 truncate">
+                <td className="px-3 py-3 truncate">
                   {r.status === 'active' ? (
                     <span className="ox-pill ox-pill-success">
                       <FaCheck size={9} /> {t('status.active')}
@@ -151,32 +163,29 @@ export default function DealershipsView({ onBack }: Props) {
                     </span>
                   )}
                 </td>
-                <td className="px-1 py-2.5 text-center">
+                <td className="px-1 py-3 text-center">
                   {r.status === 'removed' ? (
-                    <button type="button" onClick={() => setErasing(r)}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[12px] font-bold bg-red-500/15 border border-red-400/40 text-red-200 hover:bg-red-500/25 transition-colors whitespace-nowrap">
+                    <button type="button" onClick={() => setErasing(r)} className="ox-btn-mini-danger">
                       <FaTrash size={10} /> {t('admin.erase')}
                     </button>
                   ) : r.type === 'owned' ? (
-                    <button type="button" onClick={() => setSetting(r)}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[12px] font-bold bg-[#2c2e33] text-ox-bright border border-[#373a40] hover:border-white/40 transition-colors whitespace-nowrap">
+                    <button type="button" onClick={() => setSetting(r)} className="ox-btn-mini">
                       <FaKey size={10} /> {t('admin.set_owner')}
                     </button>
                   ) : null}
                 </td>
-                <td className="px-1 py-2.5 text-center">
+                <td className="px-1 py-3 text-center">
                   {r.status === 'active' && (
-                    <button type="button" onClick={() => setStocking(r)}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[12px] font-bold bg-[#2c2e33] text-ox-bright border border-[#373a40] hover:border-white/40 transition-colors whitespace-nowrap">
+                    <button type="button" onClick={() => setStocking(r)} className="ox-btn-mini">
                       <FaBoxesStacked size={10} /> {t('admin.stock_btn')}
                     </button>
                   )}
                 </td>
-                <td className="px-1 py-2.5 text-center">
+                <td className="px-1 py-3 text-center">
                   {r.status === 'active' && (
                     <button type="button"
                             onClick={() => fetchNui<boolean>('admin:openManagement', { key: r.key })}
-                            className="ox-btn-blue !px-2.5 !py-1 !text-[12px]">
+                            className="ox-btn-mini-primary">
                       <FaWrench size={10} /> {t('admin.manage')}
                     </button>
                   )}
@@ -184,17 +193,19 @@ export default function DealershipsView({ onBack }: Props) {
               </tr>
             ))}
           </tbody>
-        </table>
+          </table>
+        </div>
       </div>
 
-      <footer className="flex items-center justify-between gap-3 pt-1 border-t border-[#2c2e33] mt-1">
+      <footer className="ox-foot shrink-0 flex items-center justify-between gap-3 px-7 py-3.5">
         <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)}
-                className="px-3 py-1.5 rounded-md text-[13px] font-bold border border-[#373a40] text-ox-text disabled:opacity-30 hover:border-white/40 transition-colors">
+                className="ox-btn-slim">
           ← {t('common.previous')}
         </button>
-        <div className="flex items-center gap-3 text-[13px] text-ox-subtle font-semibold">
-          <span>{t('common.page_of', page, totalPages)}</span>
-          <span className="flex items-center gap-1">
+        <div className="flex items-center gap-3 text-[13px] text-ox-muted font-semibold">
+          <span className="tabular-nums">{t('common.page_of', page, totalPages)}</span>
+          <span className="ox-divider-v h-4" />
+          <span className="flex items-center gap-1.5">
             {t('common.show')}
             <Select<number>
               size="xs" value={pageSize} onChange={setPageSize}
@@ -206,15 +217,16 @@ export default function DealershipsView({ onBack }: Props) {
               ]}
             />
           </span>
-          <span>{filtered.length} {filtered.length === 1 ? t('common.dealer_one') : t('common.dealer_many')}</span>
+          <span className="ox-divider-v h-4" />
+          <span className="tabular-nums">{filtered.length} {filtered.length === 1 ? t('common.dealer_one') : t('common.dealer_many')}</span>
         </div>
         <button type="button" disabled={page >= totalPages} onClick={() => setPage(page + 1)}
-                className="px-3 py-1.5 rounded-md text-[13px] font-bold border border-[#373a40] text-ox-text disabled:opacity-30 hover:border-white/40 transition-colors">
+                className="ox-btn-slim">
           {t('common.next')} →
         </button>
       </footer>
 
-      <AnimatePresence>
+      <>
         {setting && data && (
           <SetOwnerModal
             key="set-owner"
@@ -232,7 +244,7 @@ export default function DealershipsView({ onBack }: Props) {
             onClose={() => setStocking(null)}
           />
         )}
-      </AnimatePresence>
+      </>
 
       <ConfirmDialog
         open={erasing !== null}

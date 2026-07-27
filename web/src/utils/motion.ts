@@ -1,63 +1,35 @@
-// Shared framer-motion presets + hooks so every surface in the dealership UI
-// animates with one consistent, springy vocabulary — ported from nexdev_hotels.
+/**
+ * Animation helpers.
+ *
+ * This module used to wrap framer-motion. It no longer does, on purpose:
+ * framer drives every animation from a requestAnimationFrame loop, which in a
+ * FiveM NUI means a 60fps JavaScript loop inside a CEF process that shares a
+ * core with the game — the UI was measurably burning frames for seconds after
+ * every open. Worse, the list stagger was per-item (0.04s each), so a
+ * 150-vehicle category animated for six full seconds before settling.
+ *
+ * Everything here is now plain CSS keyframes (see tailwind.config.js), which
+ * the compositor runs without touching the main thread. `useCountUp` is the
+ * only rAF left and it stops the moment it reaches its target.
+ */
 import { useEffect, useRef, useState } from 'react';
-import { useMotionValue, useSpring } from 'framer-motion';
-import type { Variants, Transition } from 'framer-motion';
 
-export const EASE = [0.16, 1, 0.3, 1] as const;
+/**
+ * Staggered entrance delay for list items, in milliseconds.
+ *
+ * Capped deliberately: the delay must not scale with list length or a big
+ * catalog spends seconds animating. Past `MAX_STAGGERED` items everything
+ * shares the final delay, so a 12-item list and a 400-item list both finish
+ * their entrance in the same ~300ms.
+ */
+const MAX_STAGGERED = 12;
+const STEP_MS = 25;
 
-export const spring: Transition = { type: 'spring', stiffness: 420, damping: 32, mass: 0.7 };
-export const softSpring: Transition = { type: 'spring', stiffness: 260, damping: 26 };
-export const snappy: Transition = { type: 'spring', stiffness: 600, damping: 30 };
+export function staggerDelay(index: number): string {
+  return `${Math.min(index, MAX_STAGGERED) * STEP_MS}ms`;
+}
 
-// Container that staggers its children in. Use initial="hidden" animate="show".
-export const staggerContainer = (staggerChildren = 0.05, delayChildren = 0.04): Variants => ({
-  hidden: {},
-  show: { transition: { staggerChildren, delayChildren } },
-});
-
-export const fadeUp: Variants = {
-  hidden: { opacity: 0, y: 14 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: EASE } },
-};
-
-export const fadeIn: Variants = {
-  hidden: { opacity: 0 },
-  show: { opacity: 1, transition: { duration: 0.3, ease: EASE } },
-};
-
-export const scaleIn: Variants = {
-  hidden: { opacity: 0, scale: 0.96, y: 8 },
-  show: { opacity: 1, scale: 1, y: 0, transition: { duration: 0.32, ease: EASE } },
-};
-
-// Directional slide for tab/page transitions. Pass the direction via the
-// `custom` prop on both AnimatePresence and the motion child so enter+exit
-// always resolve against the current direction (AnimatePresence mode="wait").
-export const slideVariants: Variants = {
-  hidden: (dir: number) => ({ opacity: 0, x: 26 * dir, filter: 'blur(5px)' }),
-  show: { opacity: 1, x: 0, filter: 'blur(0px)', transition: { duration: 0.34, ease: EASE } },
-  exit: (dir: number) => ({ opacity: 0, x: -26 * dir, filter: 'blur(5px)', transition: { duration: 0.2, ease: 'easeIn' } }),
-};
-
-// Reusable modal/dialog enter+exit presets. Spread onto a motion element that
-// lives inside an <AnimatePresence>. `overlayFade` is OPACITY-ONLY on purpose
-// (no transform/filter) so a `fixed`/`absolute` modal still anchors correctly;
-// `dialogPop` scales the inner box (a leaf, so it's safe to transform).
-export const overlayFade = {
-  initial: { opacity: 0 },
-  animate: { opacity: 1 },
-  exit: { opacity: 0 },
-  transition: { duration: 0.18, ease: 'easeOut' as const },
-};
-export const dialogPop = {
-  initial: { opacity: 0, scale: 0.96, y: 8 },
-  animate: { opacity: 1, scale: 1, y: 0 },
-  exit: { opacity: 0, scale: 0.97, y: 6 },
-  transition: { duration: 0.2, ease: EASE },
-};
-
-// Smoothly counts a number up from its previous value (easeOutCubic).
+/** Smoothly counts a number up from its previous value (easeOutCubic). */
 export function useCountUp(target = 0, duration = 800): number {
   const numeric = typeof target === 'number' ? target : Number(target);
   const isNum = !Number.isNaN(numeric);
@@ -84,27 +56,4 @@ export function useCountUp(target = 0, duration = 800): number {
   }, [numeric, isNum, duration]);
 
   return isNum ? value : (target as unknown as number);
-}
-
-// Pointer-driven 3D tilt. Spread the returned handlers on a motion element and
-// apply `style` (rotateX/rotateY + perspective). `max` = max tilt in degrees.
-export function useTilt(max = 8) {
-  const rx = useMotionValue(0);
-  const ry = useMotionValue(0);
-  const rotateX = useSpring(rx, { stiffness: 300, damping: 22 });
-  const rotateY = useSpring(ry, { stiffness: 300, damping: 22 });
-
-  const onMouseMove = (e: React.MouseEvent<HTMLElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width - 0.5;
-    const py = (e.clientY - r.top) / r.height - 0.5;
-    ry.set(px * max * 2);
-    rx.set(-py * max * 2);
-  };
-  const onMouseLeave = () => { rx.set(0); ry.set(0); };
-
-  return {
-    handlers: { onMouseMove, onMouseLeave },
-    style: { rotateX, rotateY, transformPerspective: 900 } as const,
-  };
 }

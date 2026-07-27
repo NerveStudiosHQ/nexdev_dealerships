@@ -21,6 +21,7 @@ import HeaderText from '@/components/HeaderText';
 import SearchInput from '@/components/SearchInput';
 import CategoryList from '@/components/CategoryList';
 import VehicleList from '@/components/VehicleList';
+import VehicleDataList from '@/components/VehicleDataList';
 import ButtonsList from '@/components/ButtonsList';
 import SectionTitle from '@/components/SectionTitle';
 import VehicleSummary from '@/components/VehicleSummary';
@@ -46,7 +47,7 @@ export default function App() {
     adminOpen, adminClosing,
     sellOpen, sellClosing,
     placementMode, setPlacementMode,
-    toggleMenu, vehicles,
+    toggleMenu, vehicles, activeCategory, searchTerm,
     openFinance, closeFinance, openManagement, closeManagement, openAdmin, closeAdmin,
     openSell, closeSell,
   } = menu;
@@ -59,6 +60,14 @@ export default function App() {
     }
     return Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'generic';
   }, [vehicles]);
+
+  // Footer counter — how many models the current filter actually shows.
+  const shown = useMemo(() => {
+    const term = searchTerm.trim().toLowerCase();
+    return vehicles.filter(
+      (v) => v.category === activeCategory && (!term || (v.name || '').toLowerCase().includes(term)),
+    ).length;
+  }, [vehicles, activeCategory, searchTerm]);
 
   useNuiEvent<{ locales: Locales }>('setLocales', ({ locales: l }) => {
     menu.setLocales(l || {});
@@ -117,6 +126,9 @@ export default function App() {
   // Only the topmost layer stays visible: while a dialog is open the panels
   // behind it step aside completely and return when it closes.
   const modalDepth = useModalDepth();
+  // !important: a sibling `animate-*` class fills its final opacity, which
+  // would otherwise out-rank a plain `opacity-0` and leave the panel visible.
+  const hidden = modalDepth > 0 ? '!opacity-0 pointer-events-none' : '';
 
   // While the player is placing a display vehicle in-world, swap to the
   // placement HUD overlay (crosshair + bottom keybind dock). Every other
@@ -133,42 +145,73 @@ export default function App() {
 
   return (
     <main className={`w-full h-full relative font-sans text-ox-text overflow-hidden ${closing ? 'animate-fade-out' : 'animate-fade-in'}`}>
-      {/* Living backdrop — focus vignette + breathing accent glow blobs */}
+      {/* ══ LEFT — catalogue ═══════════════════════════════════════════ */}
+      <section className={`absolute left-[44px] top-[48px] bottom-[48px] w-[560px] transition-opacity duration-200 ${hidden}`}>
+        <div className="ox-panel ox-window h-full flex flex-col">
+          {/* Masthead */}
+          <div className="ox-head shrink-0 px-6 py-5">
+            <HeaderText
+              title={menu.dealership?.name || t('header.title')}
+              subtitle={subtitleFor(dominantDomain)}
+            />
+          </div>
 
-      {/* LEFT — vehicle list, unified panel from top to bottom */}
-      <section className={`absolute left-[48px] top-[65px] bottom-[65px] w-[500px] transition-opacity duration-200 ${modalDepth > 0 ? 'opacity-0 pointer-events-none' : ''}`}>
-        <div className="ox-panel h-full flex flex-col gap-5 px-6 py-6">
-          <HeaderText
-            title={menu.dealership?.name || t('header.title')}
-            subtitle={subtitleFor(dominantDomain)}
-          />
-          <SearchInput placeholder={t('header.search')} />
-          <CategoryList />
-          <div className="flex-1 min-h-0">
+          {/* Filter strip — search + categories on their own layer so the two
+              controls read as one toolbar rather than floating in the list. */}
+          <div className="shrink-0 px-6 py-4 flex flex-col gap-3.5 border-b border-[#2c2e33] bg-[#1a1b1e]">
+            <SearchInput placeholder={t('header.search')} />
+            <CategoryList />
+          </div>
+
+          {/* Scrolling catalogue */}
+          <div className="ox-body flex-1 min-h-0 px-5 py-4">
             <VehicleList />
+          </div>
+
+          {/* Status bar */}
+          <div className="ox-foot shrink-0 px-6 py-3 flex items-center justify-between gap-3">
+            <span className="text-[12px] font-mono font-semibold text-ox-dim tabular-nums">
+              {shown} {shown === 1 ? t('header.model_one') : t('header.model_many')}
+              <span className="text-[#3a3d43]"> / </span>
+              {vehicles.length}
+            </span>
+            <button
+              type="button"
+              onClick={() => toggleMenu(false)}
+              className="inline-flex items-center gap-2 text-[13px] font-semibold text-ox-dim hover:text-ox-bright transition-colors"
+            >
+              <span className="ox-kbd !h-[22px] !min-w-[36px] !text-[11px]">Esc</span>
+              {t('common.close')}
+            </button>
           </div>
         </div>
       </section>
 
-      {/* RIGHT — selection details + purchase actions, unified panel */}
-      <section className={`absolute right-[48px] top-[65px] w-[500px] max-h-[950px] transition-opacity duration-200 ${modalDepth > 0 ? 'opacity-0 pointer-events-none' : ''}`}>
-        <div className="ox-panel flex flex-col gap-5 px-6 py-6 overflow-y-auto">
-          <VehicleSummary />
+      {/* ══ RIGHT — selection, spec sheet, paint & checkout ════════════ */}
+      <section className={`absolute right-[44px] top-[48px] bottom-[48px] w-[560px] transition-opacity duration-200 ${hidden}`}>
+        <div className="ox-panel ox-window h-full flex flex-col">
+          {/* Identity of the selected vehicle */}
+          <div className="ox-head shrink-0 px-6 py-5">
+            <VehicleSummary />
+          </div>
 
-          <SectionTitle
-            title={t('paint.title')}
-            desc={t('paint.desc')}
-          />
-          <ColorsList />
+          {/* Spec sheet + paint booth */}
+          <div className="ox-body ox-stack flex-1 min-h-0 overflow-y-auto px-6 py-5 gap-5">
+            <SectionTitle title={t('stats.title')} desc={t('stats.desc')} />
+            <VehicleDataList />
 
-          <ButtonsList />
+            <div className="ox-divider-soft" />
+
+            <SectionTitle title={t('paint.title')} desc={t('paint.desc')} />
+            <ColorsList />
+          </div>
+
+          {/* Checkout dock */}
+          <div className="ox-foot shrink-0 px-6 py-5">
+            <ButtonsList />
+          </div>
         </div>
       </section>
-
-      {/* Watermark */}
-      <span className="absolute right-4 bottom-3 text-[11px] font-mono font-medium tracking-wider text-[#5c5f66] pointer-events-none select-none">
-        nexdev_dealerships
-      </span>
     </main>
   );
 }

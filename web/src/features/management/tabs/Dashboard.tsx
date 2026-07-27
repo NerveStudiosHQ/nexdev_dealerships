@@ -37,15 +37,15 @@ export default function Dashboard() {
   }, [dealershipKey]);
 
   return (
-    <div className="flex flex-col gap-5 pt-2">
+    <div className="flex flex-col gap-5">
       <div className="ox-section-head">
-        <span className="ox-section-icon"><FaChartLine size={12} /></span>
+        <span className="ox-section-icon"><FaChartLine size={13} /></span>
         {t('mgmt.dashboard.title')}
         <span className="ox-section-sub">{t('mgmt.dashboard.sub')}</span>
       </div>
 
       {/* Top row: 4 KPI cards */}
-      <div className="grid grid-cols-4 gap-3">
+      <div className="grid grid-cols-4 gap-3.5">
         <Kpi icon={FaReceipt}              label={t('mgmt.dashboard.total_sales')}   value={fmt(data.totalSales)}        hint={t('mgmt.dashboard.today', fmt(data.salesToday))} />
         <Kpi icon={FaSackDollar}           label={t('mgmt.dashboard.total_revenue')} value={`$${fmt(data.totalRevenue)}`} hint={t('mgmt.dashboard.today_money', fmt(data.revenueToday))} />
         <Kpi icon={FaFileInvoiceDollar}    label={t('mgmt.dashboard.active_loans')}  value={fmt(data.activeLoans)}       hint={t('mgmt.dashboard.owed', fmt(data.outstandingDebt))} />
@@ -53,38 +53,39 @@ export default function Dashboard() {
       </div>
 
       <div className="ox-section-head">
-        <span className="ox-section-icon"><FaClock size={12} /></span>
+        <span className="ox-section-icon"><FaClock size={13} /></span>
         {t('mgmt.dashboard.recent')}
         <span className="ox-section-sub">{data.recentSales.length} {data.recentSales.length === 1 ? t('mgmt.dashboard.record_one') : t('mgmt.dashboard.record_many')}</span>
       </div>
 
       {/* Recent sales */}
-      <div className="flex flex-col gap-3">
-        {data.recentSales.length === 0 && (
-          <span className="text-[14px] text-ox-subtle font-medium px-3 py-4">{t('mgmt.dashboard.no_sales')}</span>
-        )}
+      {data.recentSales.length === 0 ? (
+        <div className="ox-empty">
+          <span className="ox-empty-icon"><FaReceipt size={18} /></span>
+          <span className="ox-empty-title">{t('mgmt.dashboard.no_sales')}</span>
+        </div>
+      ) : (
         <div className="flex flex-col gap-2">
           {data.recentSales.map((s) => (
-            <div key={s.id}
-                 className="ox-card p-3 grid grid-cols-[1fr_1fr_auto] gap-3 items-center text-[14px]">
+            <div key={s.id} className="ox-row grid grid-cols-[1.4fr_1fr_auto]">
               <div className="flex flex-col min-w-0">
                 <span className="font-bold text-ox-bright truncate">{s.vehicle_name || s.vehicle_model}</span>
-                <span className="text-[12px] font-mono text-ox-subtle truncate">{s.plate}</span>
+                <span className="text-[11.5px] font-mono text-ox-dim truncate">{s.plate}</span>
               </div>
-              <div className="flex flex-col min-w-0">
+              <div className="flex items-center gap-2.5 min-w-0">
                 <span className="font-semibold text-ox-text truncate">{s.player_name || t('common.unknown')}</span>
-                <span className={`ox-pill ${s.payment_kind === 'finance' ? 'ox-pill-info' : 'ox-pill-muted'} self-start mt-0.5`}>
+                <span className={`ox-pill shrink-0 ${s.payment_kind === 'finance' ? 'ox-pill-info' : 'ox-pill-muted'}`}>
                   {s.payment_kind === 'finance' ? t('status.financed') : t('status.paid_full')}
                 </span>
               </div>
               <div className="flex flex-col items-end">
-                <span className="font-mono font-bold text-ox-bright">${fmt(s.final_price)}</span>
-                <span className="text-[12px] text-ox-subtle">{relTime(s.created_at)}</span>
+                <span className="font-mono font-bold text-ox-bright tabular-nums">${fmt(s.final_price)}</span>
+                <span className="text-[11.5px] text-ox-dim">{relTime(s.created_at)}</span>
               </div>
             </div>
           ))}
         </div>
-      </div>
+      )}
     </div>
   );
 }
@@ -92,15 +93,20 @@ export default function Dashboard() {
 function Kpi({ icon: Icon, label, value, hint, warn }:
   { icon: IconType; label: string; value: string; hint?: string; warn?: boolean }) {
   return (
-    <div className="ox-card p-4 flex flex-col gap-1.5 relative overflow-hidden">
-      <div className="flex items-center justify-between">
-        <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-ox-subtle">{label}</span>
-        <Icon size={14} className={warn ? 'text-red-300' : 'text-ox-subtle/70'} />
+    <div className="ox-card-static flex flex-col gap-2 px-4 py-4">
+      <div className="flex items-center justify-between gap-2">
+        <span className="ox-label truncate">{label}</span>
+        <span className={`inline-flex items-center justify-center w-7 h-7 rounded-[8px] shrink-0
+                          bg-[#1e1f23] border border-[#373a40] ${warn ? 'text-red-300' : 'text-ox-muted'}`}>
+          <Icon size={13} />
+        </span>
       </div>
-      <span className={`text-[28px] font-mono font-bold leading-none ${warn ? 'text-red-300' : 'text-ox-bright'}`}>
+      <span className={`text-[30px] font-mono font-bold leading-none tabular-nums tracking-tight ${
+        warn ? 'text-red-300' : 'text-ox-bright'
+      }`}>
         {value}
       </span>
-      {hint && <span className="text-[12px] font-medium text-ox-subtle">{hint}</span>}
+      {hint && <span className="text-[12px] font-medium text-ox-dim">{hint}</span>}
     </div>
   );
 }

@@ -1,9 +1,8 @@
 import * as React from 'react';
 import { createPortal } from 'react-dom';
 import { useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
+import { FaXmark } from 'react-icons/fa6';
 import { fetchNui } from '@/utils/fetchNui';
-import { overlayFade, dialogPop } from '@/utils/motion';
 import Select from '@/components/Select';
 import { t } from '@/locale';
 import { useEscapeClose } from '@/utils/escape';
@@ -97,8 +96,8 @@ export default function AddVehicleModal({ categories, dealerships, lotCategories
   };
 
   return (
-    <Modal onClose={onClose} title={t('admin.add_title')} wide>
-      <div className="grid grid-cols-2 gap-3">
+    <Modal onClose={onClose} title={t('admin.add_title')} subtitle={t('admin.add_subtitle')} wide>
+      <div className="grid grid-cols-2 gap-x-4 gap-y-4">
         <Field label={t('admin.spawn_code')}>
           <Text value={r.model}
                 onChange={(v) => setR({ ...r, model: v.toLowerCase().replace(/\s/g, '') })}
@@ -126,11 +125,13 @@ export default function AddVehicleModal({ categories, dealerships, lotCategories
                     knownBuilds={knownBuilds} serverBuild={serverBuild} />
       </div>
 
+      <div className="ox-divider-soft" />
+
       <Field label={t('admin.sold_at')}
              hint={t('admin.sold_at_hint')}>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="ox-well flex flex-wrap gap-1.5 p-2.5">
           {dealerships.length === 0 && (
-            <span className="text-[13px] text-ox-subtle">{t('admin.no_dealerships')}</span>
+            <span className="text-[13px] text-ox-dim px-1 py-1">{t('admin.no_dealerships')}</span>
           )}
           {dealerships.map((k) => {
             const isEligible = eligible.includes(k);
@@ -143,15 +144,13 @@ export default function AddVehicleModal({ categories, dealerships, lotCategories
         </div>
       </Field>
 
-      {err && <span className="text-[13px] font-bold text-red-300 animate-fade-in">{err}</span>}
+      {err && <div className="ox-note-danger animate-fade-in font-bold">{err}</div>}
 
-      <div className="flex justify-end gap-2 pt-1">
-        <button type="button" onClick={onClose}
-                className="ox-btn">
+      <div className="flex justify-end gap-2.5 pt-1">
+        <button type="button" onClick={onClose} className="ox-btn">
           {t('common.cancel')}
         </button>
-        <button type="button" disabled={busy} onClick={onSave}
-                className="ox-btn-blue">
+        <button type="button" disabled={busy} onClick={onSave} className="ox-btn-blue">
           {busy ? t('common.saving') : t('common.save')}
         </button>
       </div>
@@ -167,13 +166,7 @@ function ChipTri({ label, active, disabled, onClick }:
   return (
     <button type="button" onClick={onClick} disabled={disabled}
             title={disabled ? t('admin.chip_disabled_title') : undefined}
-            className={`px-2.5 py-1 rounded-md text-[12px] font-bold border transition-colors ${
-              disabled
-                ? 'bg-transparent text-ox-subtle/40 border-[#2c2e33] cursor-not-allowed line-through'
-                : active
-                  ? 'bg-ox-bright text-ox-bg border-white'
-                  : 'bg-transparent text-ox-text border-[#373a40] hover:border-white/40'
-            }`}>
+            className={`ox-toggle ox-toggle-sm ${active ? 'is-active' : ''} ${disabled ? 'is-disabled' : ''}`}>
       {label}
     </button>
   );
@@ -183,37 +176,38 @@ function ChipTri({ label, active, disabled, onClick }:
 // Shared modal primitives (also used by EditVehicleModal / ImportModal).
 // Exported so the other admin modals can reuse them without duplicating styles.
 // ---------------------------------------------------------------------------
-export function Modal({ onClose, title, children, wide }:
-  { onClose: () => void; title: string; children: React.ReactNode; wide?: boolean }) {
+export function Modal({ onClose, title, subtitle, children, wide }:
+  { onClose: () => void; title: string; subtitle?: string; children: React.ReactNode; wide?: boolean }) {
   // ESC closes the modal — keeps the modal mass equivalent to other panels
   // in the app (Finance, Management, Dealership browse all bind ESC).
   useEscapeClose(true, onClose);
-  useModalLayer(true);
+  const { isTop } = useModalLayer(true);
 
   // Portal to the screen root: the parent panel hides itself while a dialog
   // layer is open, so the dialog must not live inside the panel's DOM tree.
   return createPortal(
-    <motion.div className="fixed inset-0 z-30 flex items-center justify-center"
-         style={{ background: 'rgba(0,0,0,0.72)' }}
-         onClick={onClose}
-         {...overlayFade}>
-      <motion.div className={`ox-panel flex flex-col max-h-[950px] ${wide ? 'w-[560px]' : 'w-[440px]'}`}
-           onClick={(e) => e.stopPropagation()}
-           {...dialogPop}>
+    <div className={`fixed inset-0 z-30 flex items-center justify-center animate-fade-in transition-opacity duration-150 ${
+           isTop ? '' : '!opacity-0 pointer-events-none'}`}
+         onClick={onClose}>
+      <div className={`ox-panel ox-window flex flex-col max-h-[900px] animate-pop-in ${wide ? 'w-[660px]' : 'w-[520px]'}`}
+           onClick={(e) => e.stopPropagation()}>
         {/* Sticky header so the title stays visible while the body scrolls. */}
-        <div className="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-[#2c2e33]">
-          <span className="text-[16px] font-bold text-ox-bright tracking-tight truncate">{title}</span>
+        <div className="ox-head shrink-0 flex items-start justify-between gap-4 px-6 py-4">
+          <div className="ox-titles flex-1">
+            <span className="ox-title !text-[18px]">{title}</span>
+            {subtitle && <span className="ox-subtitle">{subtitle}</span>}
+          </div>
           <button type="button" onClick={onClose} aria-label={t('common.close')}
-                  className="w-7 h-7 rounded-md flex items-center justify-center text-ox-subtle hover:text-ox-bright hover:bg-[#2c2e33] transition-colors text-[19px] font-bold leading-none">
-            ×
+                  className="ox-icon-btn shrink-0">
+            <FaXmark size={15} />
           </button>
         </div>
         {/* Body */}
-        <div className="flex flex-col gap-3.5 px-5 py-4 overflow-y-auto">
+        <div className="ox-body ox-stack flex-1 min-h-0 gap-4 px-6 py-5 overflow-y-auto">
           {children}
         </div>
-      </motion.div>
-    </motion.div>,
+      </div>
+    </div>,
     document.body
   );
 }
@@ -224,7 +218,7 @@ export function Field({ label, hint, children }:
     <div className="flex flex-col gap-1.5">
       <span className="ox-label">{label}</span>
       {children}
-      {hint && <span className="text-[11px] font-medium text-ox-subtle/80 leading-snug">{hint}</span>}
+      {hint && <span className="ox-hint">{hint}</span>}
     </div>
   );
 }
@@ -288,11 +282,7 @@ export function Chip({ label, active, onClick }:
   { label: string; active: boolean; onClick: () => void }) {
   return (
     <button type="button" onClick={onClick}
-            className={`px-2.5 py-1 rounded-md text-[12px] font-bold border transition-colors ${
-              active
-                ? 'bg-ox-bright text-ox-bg border-white'
-                : 'bg-transparent text-ox-text border-[#373a40] hover:border-white/40'
-            }`}>
+            className={`ox-toggle ox-toggle-sm ${active ? 'is-active' : ''}`}>
       {label}
     </button>
   );

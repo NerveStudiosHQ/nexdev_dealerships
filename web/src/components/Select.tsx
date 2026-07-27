@@ -49,10 +49,10 @@ export interface SelectProps<T extends string | number> {
 }
 
 const SIZES: Record<Size, string> = {
-  xs: 'px-2 py-1 text-[13px]',
-  sm: 'px-2.5 py-1.5 text-[13px]',
-  md: 'px-3 py-2 text-[14px]',
-  lg: 'px-3 py-1.5 text-[22px] font-bold',
+  xs: 'h-7  px-2.5 text-[13px]',
+  sm: 'h-8  px-3   text-[13px]',
+  md: 'h-10 px-3.5 text-[14px]',
+  lg: 'h-11 px-4   text-[24px] font-bold',
 };
 
 interface Pos {
@@ -123,10 +123,13 @@ export default function Select<T extends string | number>({
     if (!open) return;
     measure();
     const onMove = () => measure();
-    window.addEventListener('scroll', onMove, true);
-    window.addEventListener('resize', onMove);
+    // Capture-phase so ancestor scroll containers are seen, passive so the
+    // handler can never block the scroll it is tracking.
+    const opts = { capture: true, passive: true } as const;
+    window.addEventListener('scroll', onMove, opts);
+    window.addEventListener('resize', onMove, { passive: true });
     return () => {
-      window.removeEventListener('scroll', onMove, true);
+      window.removeEventListener('scroll', onMove, opts);
       window.removeEventListener('resize', onMove);
     };
   }, [open, measure]);
@@ -224,9 +227,9 @@ export default function Select<T extends string | number>({
         }}
         onKeyDown={onKeyDown}
         className={[
-          'inline-flex items-center justify-between gap-2 rounded-ox text-left bg-[#25262b] border',
+          'inline-flex items-center justify-between gap-2.5 rounded-ox text-left bg-[#25262b] border',
           'text-white outline-none transition-colors',
-          open ? 'border-white/40' : 'border-[#373a40] hover:border-[#5c5f66]',
+          open ? 'border-white/45' : 'border-[#373a40] hover:border-[#5c5f66]',
           'disabled:opacity-50 disabled:cursor-not-allowed',
           SIZES[size],
           className,
@@ -250,22 +253,22 @@ export default function Select<T extends string | number>({
           ref={menuRef}
           role="listbox"
           onMouseDown={(e) => e.stopPropagation()}
-          className="fixed z-[100000] p-1 rounded-ox overflow-y-auto animate-fade-in"
+          className="fixed z-[100000] p-1.5 rounded-ox-lg overflow-y-auto animate-fade-in"
           style={{
             left: pos.left,
             top: pos.openUp ? undefined : pos.anchorTop,
             bottom: pos.openUp ? pos.anchorBottom : undefined,
             minWidth: pos.width,
             width: 'max-content',
-            maxWidth: 420,
+            maxWidth: 440,
             maxHeight: pos.maxH,
-            background: '#25262b',
+            background: '#1a1b1e',
             border: '1px solid #373a40',
-            boxShadow: '0 20px 60px rgba(0,0,0,0.65)',
+            boxShadow: '0 0 0 1px rgba(0,0,0,0.5), 0 20px 50px -14px rgba(0,0,0,0.8)',
           }}
         >
           {options.length === 0 && (
-            <div className="px-2.5 py-2 text-[13px] text-ox-subtle font-medium">{t('common.no_options')}</div>
+            <div className="px-2.5 py-2 text-[13px] text-ox-dim font-medium">{t('common.no_options')}</div>
           )}
           {options.map((opt, i) => {
             const isSel = opt.value === value;
@@ -281,7 +284,7 @@ export default function Select<T extends string | number>({
                 onMouseEnter={() => !opt.disabled && setActive(i)}
                 onClick={() => pick(opt)}
                 className={[
-                  'w-full flex items-center gap-2 px-2.5 py-2 rounded-[6px] text-left text-[14px] font-semibold transition-colors',
+                  'w-full flex items-center gap-2 px-3 py-2 rounded-[7px] text-left text-[14px] font-semibold transition-colors',
                   opt.disabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer',
                   isActive && !opt.disabled ? 'bg-[#2c2e33]' : '',
                   isSel ? 'text-white' : 'text-ox-text hover:text-white',

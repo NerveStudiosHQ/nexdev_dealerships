@@ -18,6 +18,12 @@
 //  · CEF does not reliably fire `resize` when the game changes resolution
 //    (and can report a placeholder size at boot), so the viewport is polled
 //    and the scale re-applied the moment the real dimensions change.
+//
+// LAYOUT RULE: because the page is zoomed, `vh`/`vw` units do NOT describe the
+// design space — they still resolve against the real viewport, so `max-h-[90vh]`
+// on a 4K screen evaluates to ~1944px inside a page that is only 1080px tall,
+// and the cap silently stops applying. Size every panel in design pixels
+// against the 1920x1080 baseline instead (e.g. max-h-[900px]).
 const BASE_W = 1920;
 const BASE_H = 1080;
 

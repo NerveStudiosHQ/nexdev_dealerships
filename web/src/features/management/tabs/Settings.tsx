@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { FaGear } from 'react-icons/fa6';
 import { useMgmt } from '../ManagementMenu';
 import { fetchNui } from '@/utils/fetchNui';
 import { t } from '@/locale';
@@ -32,10 +33,15 @@ export default function Settings() {
   const dirty = name.trim() !== (snapshot.name || '').trim();
 
   return (
-    <div className="flex flex-col gap-5 pt-2 max-w-[520px]">
+    <div className="flex flex-col gap-5 max-w-[640px]">
+      <div className="ox-section-head">
+        <span className="ox-section-icon"><FaGear size={13} /></span>
+        {t('mgmt.tabs.settings')}
+        <span className="ox-section-sub">{t('mgmt.settings.readonly')}</span>
+      </div>
+
       {/* Read-only context (where the lot lives, who owns it) */}
-      <div className="ox-card p-4 flex flex-col gap-1.5">
-        <span className="text-[12px] font-bold text-ox-subtle">{t('mgmt.settings.readonly')}</span>
+      <div className="ox-card-static flex flex-col px-4 py-2">
 
         <Row label={t('mgmt.settings.id')} value={
           <span className="font-mono font-bold text-ox-bright">{snapshot.key}</span>
@@ -74,47 +80,45 @@ export default function Settings() {
         )}
 
         <Row label={t('mgmt.settings.categories')} value={
-          <span className="font-bold text-ox-bright">{snapshot.categories.length}</span>
+          <span className="font-bold text-ox-bright tabular-nums">{snapshot.categories.length}</span>
         } />
-
-        <span className="text-[11px] font-medium text-ox-subtle leading-snug pt-1">
-          {t('mgmt.settings.hint')}
-        </span>
       </div>
 
+      <span className="ox-hint">{t('mgmt.settings.hint')}</span>
+
       {/* Editable: just the display name */}
-      <div className="flex flex-col gap-1.5">
-        <span className="text-[13px] font-bold text-ox-subtle">{t('mgmt.settings.name_label')}</span>
+      <div className="ox-card-static flex flex-col gap-2 px-4 py-4">
+        <span className="ox-label">{t('mgmt.settings.name_label')}</span>
         <input
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
           maxLength={64}
           placeholder={snapshot.name}
-          className="bg-[#25262b] border border-[#373a40] rounded-md px-3 py-2 text-[15px] font-bold text-ox-bright outline-none focus:border-white/40"
+          className="ox-input-slim !h-11 !text-[15px] font-bold"
         />
-        <span className="text-[11px] font-medium text-ox-subtle leading-snug">
-          {t('mgmt.settings.name_hint')}
-        </span>
-      </div>
+        <span className="ox-hint">{t('mgmt.settings.name_hint')}</span>
 
-      <div className="flex items-center gap-3">
-        <button type="button" disabled={busy || !dirty || !name.trim()} onClick={onSave}
-                className="ox-btn-blue !text-[15px]">
-          {busy ? t('common.saving') : t('common.save')}
-        </button>
-        {status === 'saved'  && <span className="text-[14px] font-bold text-emerald-300 animate-fade-in">{t('mgmt.save_ok')}</span>}
-        {status === 'failed' && <span className="text-[14px] font-bold text-red-300 animate-fade-in">{t('mgmt.save_failed')}</span>}
+        <div className="flex items-center gap-3 pt-2">
+          <button type="button" disabled={busy || !dirty || !name.trim()} onClick={onSave}
+                  className="ox-btn-blue">
+            {busy ? t('common.saving') : t('common.save')}
+          </button>
+          {status === 'saved'  && <span className="text-[13.5px] font-bold text-emerald-300 animate-fade-in">{t('mgmt.save_ok')}</span>}
+          {status === 'failed' && <span className="text-[13.5px] font-bold text-red-300 animate-fade-in">{t('mgmt.save_failed')}</span>}
+        </div>
       </div>
     </div>
   );
 }
 
+/** Label / value pair with a hairline under every row but the last. */
 function Row({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="flex justify-between items-start text-[14px] gap-3">
-      <span className="text-ox-subtle font-semibold shrink-0">{label}</span>
-      <span className="text-right">{value}</span>
+    <div className="flex justify-between items-center text-[14px] gap-4 py-2.5
+                    border-b border-[#2c2e33] last:border-b-0">
+      <span className="text-ox-muted font-semibold shrink-0">{label}</span>
+      <span className="text-right min-w-0">{value}</span>
     </div>
   );
 }

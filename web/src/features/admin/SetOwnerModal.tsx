@@ -68,35 +68,31 @@ export default function SetOwnerModal(p: Props) {
   };
 
   return (
-    <Modal onClose={p.onClose} title={t('admin.owner_title', p.dealership.name || p.dealership.key)} wide>
+    <Modal onClose={p.onClose} title={t('admin.owner_title', p.dealership.name || p.dealership.key)} subtitle={t('admin.owner_subtitle')} wide>
       {/* Current owner banner */}
       {p.dealership.ownerIdentifier && (
-        <div className="ox-card px-3 py-2 flex items-center justify-between gap-3">
-          <div className="flex flex-col min-w-0">
-            <span className="text-[12px] font-bold text-ox-subtle">{t('admin.current_owner')}</span>
-            <span className="text-[15px] font-bold text-ox-bright truncate">
+        <div className="ox-card-static px-4 py-3 flex items-center justify-between gap-3">
+          <div className="flex flex-col min-w-0 gap-0.5">
+            <span className="ox-label">{t('admin.current_owner')}</span>
+            <span className="text-[16px] font-bold text-ox-bright truncate">
               {p.dealership.ownerName || p.dealership.ownerIdentifier}
             </span>
             {p.dealership.ownerName && (
-              <span className="text-[12px] font-mono text-ox-subtle truncate">{p.dealership.ownerIdentifier}</span>
+              <span className="text-[12px] font-mono text-ox-dim truncate">{p.dealership.ownerIdentifier}</span>
             )}
           </div>
           <button type="button" disabled={busy} onClick={onClear}
-                  className="px-3 py-1.5 rounded-md text-[13px] font-bold border border-red-400/40 text-red-200 bg-red-500/10 hover:bg-red-500/20 transition-colors">
+                  className="ox-btn-danger !h-9 !px-3 !text-[13px]">
             {t('admin.clear_owner')}
           </button>
         </div>
       )}
 
       {/* Tab switcher */}
-      <div className="flex gap-1.5">
+      <div className="ox-seg w-full">
         {(['online', 'manual'] as const).map((t2) => (
           <button key={t2} type="button" onClick={() => setTab(t2)}
-                  className={`flex-1 px-3 py-1.5 rounded-md text-[13px] font-bold border capitalize transition-colors ${
-                    tab === t2
-                      ? 'bg-ox-bright text-ox-bg border-white'
-                      : 'bg-transparent text-ox-text border-[#373a40] hover:border-white/40'
-                  }`}>
+                  className={`ox-seg-btn flex-1 ${tab === t2 ? 'is-active' : ''}`}>
             {t2 === 'online' ? t('picker.online_tab', p.online.length) : t('picker.manual_tab')}
           </button>
         ))}
@@ -105,25 +101,23 @@ export default function SetOwnerModal(p: Props) {
       {tab === 'online' && (
         <Field label={t('picker.search_label')}>
           <Text value={q} onChange={setQ} placeholder="…" />
-          <div className="mt-2 flex flex-col gap-1 max-h-[260px] overflow-y-auto pr-1 -mr-1">
+          <div className="ox-well ox-stack mt-2 gap-1 max-h-[280px] overflow-y-auto p-1.5">
             {filtered.length === 0 && (
-              <span className="text-[13px] text-ox-subtle px-2 py-2">{t('picker.no_match')}</span>
+              <span className="text-[13px] text-ox-dim px-2.5 py-3 text-center">{t('picker.no_match')}</span>
             )}
             {filtered.map((o) => (
               <button key={o.identifier + o.source} type="button"
                       onClick={() => setPicked(o)}
-                      className={`text-left px-3 py-2 rounded-md border text-[14px] transition-colors ${
-                        picked?.identifier === o.identifier
-                          ? 'bg-[#2c2e33] border-white/45'
-                          : 'bg-transparent border-[#2c2e33] hover:border-[#5c5f66]'
+                      className={`ox-row grid grid-cols-[1fr_auto] w-full text-left !py-2 ${
+                        picked?.identifier === o.identifier ? 'is-active' : ''
                       }`}>
-                <div className="flex justify-between items-start gap-2">
-                  <div className="flex flex-col min-w-0">
-                    <span className="font-bold text-ox-bright truncate">{o.name}</span>
-                    <span className="text-[12px] font-mono text-ox-subtle truncate">{o.identifier}</span>
-                  </div>
-                  <span className="text-[11px] font-mono text-ox-subtle whitespace-nowrap">{t('common.id_label', o.source)}</span>
+                <div className="flex flex-col min-w-0">
+                  <span className="font-bold text-ox-bright truncate">{o.name}</span>
+                  <span className="text-[11.5px] font-mono text-ox-dim truncate">{o.identifier}</span>
                 </div>
+                <span className="text-[11px] font-mono font-bold text-ox-dim whitespace-nowrap self-center">
+                  {t('common.id_label', o.source)}
+                </span>
               </button>
             ))}
           </div>
@@ -141,15 +135,13 @@ export default function SetOwnerModal(p: Props) {
         </>
       )}
 
-      {err && <span className="text-[13px] font-bold text-red-300 animate-fade-in">{err}</span>}
+      {err && <div className="ox-note-danger animate-fade-in font-bold">{err}</div>}
 
-      <div className="flex justify-end gap-2 pt-1">
-        <button type="button" onClick={p.onClose}
-                className="ox-btn">
+      <div className="flex justify-end gap-2.5 pt-1">
+        <button type="button" onClick={p.onClose} className="ox-btn">
           {t('common.cancel')}
         </button>
-        <button type="button" disabled={busy} onClick={onSet}
-                className="ox-btn-blue">
+        <button type="button" disabled={busy} onClick={onSet} className="ox-btn-blue">
           {busy ? t('common.saving') : t('admin.set_owner')}
         </button>
       </div>

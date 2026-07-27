@@ -8,7 +8,6 @@
  * loans. Same Inter B&W styling as the dealership UI.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import {
   FaCar, FaWallet, FaClock, FaTriangleExclamation, FaCheck, FaBan, FaXmark,
   FaChevronDown,
@@ -17,7 +16,6 @@ import { useMenu } from '@/store/MenuContext';
 import { useEscapeClose } from '@/utils/escape';
 import { useModalDepth } from '@/utils/layers';
 import { fetchNui } from '@/utils/fetchNui';
-import { EASE } from '@/utils/motion';
 import { t } from '@/locale';
 import type { FinanceListResponse, Loan, PaymentType } from '@/types';
 
@@ -108,30 +106,28 @@ export default function FinanceMenu() {
     setBusyId(null);
   };
 
+  // !important: a sibling `animate-*` class fills its final opacity, which
+  // would otherwise out-rank a plain `opacity-0` and leave the panel visible.
+  const hidden = modalDepth > 0 ? '!opacity-0 pointer-events-none' : '';
+
   return (
     <main className={`w-full h-full relative font-sans text-ox-text overflow-hidden ${financeClosing ? 'animate-fade-out' : 'animate-fade-in'}`}>
-      {/* Living backdrop */}
-
-      {/* Center column — sized to content but hard-capped at 90vh as a WHOLE.
-          Capping only the list (the old 62vh) let header + paddings push the
-          panel past the viewport on smaller resolutions; since the panel is
-          translate-centered it then clipped at BOTH the top and the bottom. */}
-      <section className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[650px] transition-opacity duration-200 ${modalDepth > 0 ? 'opacity-0 pointer-events-none' : ''}`}>
-        <div className="ox-panel flex flex-col px-8 py-7 gap-5 w-full max-h-[970px]">
+      {/* Center column — sized to content but hard-capped as a WHOLE.
+          Capping only the list let header + paddings push the panel past the
+          viewport on smaller resolutions; since the panel is translate-centered
+          it then clipped at BOTH the top and the bottom. */}
+      <section className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[780px] transition-opacity duration-200 ${hidden}`}>
+        <div className="ox-panel ox-window flex flex-col w-full max-h-[900px]">
           {/* Header */}
-          <header className="flex items-start justify-between gap-3 shrink-0">
-            <div className="flex items-start gap-3 min-w-0 flex-1">
-              <div className="w-12 h-12 rounded-[12px] bg-[#25262b] border border-[#2c2e33] flex items-center justify-center shrink-0">
+          <header className="ox-head shrink-0 flex items-start justify-between gap-4 px-7 py-5">
+            <div className="flex items-start gap-4 min-w-0 flex-1">
+              <div className="w-12 h-12 rounded-[10px] bg-[#25262b] border border-[#373a40] flex items-center justify-center shrink-0">
                 <FaCar size={20} className="text-ox-bright" />
               </div>
-              <div className="flex flex-col gap-1.5 min-w-0">
-                <h1 className="text-[30px] leading-[1] font-bold tracking-tight text-ox-bright">
-                  {t('finance.menu_title')}
-                </h1>
-                <p className="text-[14px] font-medium text-ox-subtle leading-snug max-w-[40ch]">
-                  {t('finance.menu_subtitle')}
-                </p>
-                <div className="flex items-center gap-2 pt-1 flex-wrap">
+              <div className="ox-titles">
+                <h1 className="ox-title !text-[26px]">{t('finance.menu_title')}</h1>
+                <span className="ox-subtitle max-w-[46ch]">{t('finance.menu_subtitle')}</span>
+                <div className="flex items-center gap-2 pt-1.5 flex-wrap">
                   <span className="ox-pill ox-pill-muted">
                     {t('finance.active_count', split.active.length)}
                   </span>
@@ -143,46 +139,42 @@ export default function FinanceMenu() {
                 </div>
               </div>
             </div>
-            <button type="button" onClick={closeFinance}
-                    className="ox-btn !px-3 !py-2 !text-[14px] shrink-0">
-              <FaXmark size={12} /> {t('common.close')}
+            <button type="button" onClick={closeFinance} aria-label={t('common.close')}
+                    className="ox-icon-btn ox-icon-btn-lg ox-icon-btn-danger">
+              <FaXmark size={16} />
             </button>
           </header>
 
           {/* Account picker */}
-          <div className="flex items-center gap-2 shrink-0">
-            <FaWallet size={11} className="text-ox-subtle" />
-            <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-ox-subtle">{t('purchase.pay_from')}</span>
-            <div className="flex gap-1.5">
+          <div className="shrink-0 flex items-center gap-3 px-7 py-3.5 bg-[#1a1b1e] border-b border-[#2c2e33]">
+            <FaWallet size={12} className="text-ox-dim" />
+            <span className="ox-label">{t('purchase.pay_from')}</span>
+            <div className="ox-seg">
               {methods.map((m) => (
                 <button key={m} type="button" onClick={() => setAccount(m)}
-                        className={`px-3 py-1 rounded-[8px] text-[13px] font-bold border capitalize transition-colors ${
-                          account === m
-                            ? 'bg-ox-bright text-ox-bg border-white'
-                            : 'bg-transparent text-ox-text border-[#373a40] hover:border-white/40'
-                        }`}>
+                        className={`ox-seg-btn capitalize ${account === m ? 'is-active' : ''}`}>
                   {t(`account.${m}`)}
                 </button>
               ))}
             </div>
           </div>
 
-          <div className="ox-divider shrink-0" />
-
           {/* Body — a list of vehicle rows; each is a dropdown. Sized to
-              content; when the panel hits its 90vh cap this is the only child
+              content; when the panel hits its cap this is the only child
               allowed to shrink (min-h-0), so the list scrolls and the header
               and actions always stay on screen. */}
-          <div className="overflow-y-auto min-h-0 pr-1 -mr-1 flex flex-col gap-2.5">
+          <div className="ox-body ox-stack overflow-y-auto min-h-0 px-7 py-5 gap-2.5">
             {data.enabled === false && (
-              <div className="text-[16px] text-ox-subtle font-semibold">
-                {t('finance.disabled')}
+              <div className="ox-empty">
+                <span className="ox-empty-icon"><FaBan size={18} /></span>
+                <span className="ox-empty-title">{t('finance.disabled')}</span>
               </div>
             )}
 
             {data.enabled !== false && split.active.length === 0 && (
-              <div className="text-[16px] text-ox-subtle font-medium">
-                {t('finance.no_loans')}
+              <div className="ox-empty">
+                <span className="ox-empty-icon"><FaCar size={18} /></span>
+                <span className="ox-empty-title">{t('finance.no_loans')}</span>
               </div>
             )}
 
@@ -201,8 +193,12 @@ export default function FinanceMenu() {
 
             {split.history.length > 0 && (
               <>
-                <div className="ox-divider" />
-                <span className="text-[13px] font-bold text-ox-subtle">{t('finance.history')}</span>
+                <div className="flex items-center gap-3 pt-2">
+                  <span className="text-[13px] font-semibold text-ox-dim whitespace-nowrap">
+                    {t('finance.history')}
+                  </span>
+                  <span className="ox-divider-soft flex-1" />
+                </div>
                 {split.history.map((loan) => (
                   <LoanRow
                     key={loan.id}
@@ -272,16 +268,16 @@ function LoanRow({
       {/* Collapsed header — the dropdown toggle */}
       <button type="button" onClick={onToggle}
               aria-expanded={expanded}
-              className="w-full flex items-center gap-3 px-3.5 py-3 text-left">
-        <div className="w-10 h-10 rounded-[10px] bg-[#25262b] border border-[#2c2e33] flex items-center justify-center shrink-0">
-          <FaCar size={14} className="text-ox-bright" />
+              className="w-full flex items-center gap-3.5 px-4 py-3.5 text-left">
+        <div className="w-11 h-11 rounded-[9px] bg-[#1e1f23] border border-[#373a40] flex items-center justify-center shrink-0">
+          <FaCar size={15} className="text-ox-bright" />
         </div>
 
         <div className="flex flex-col min-w-0 flex-1">
           <span className="text-[16px] font-bold text-ox-bright leading-tight truncate">
             {loan.vehicle_name || loan.vehicle_model}
           </span>
-          <span className="text-[12px] font-mono font-medium text-ox-subtle truncate">
+          <span className="text-[12px] font-mono font-medium text-ox-dim truncate">
             <span className="opacity-70">{t('finance.plate_label')}</span> {loan.plate}
           </span>
         </div>
@@ -300,36 +296,31 @@ function LoanRow({
         )}
 
         {/* Headline figure */}
-        <div className="hidden sm:flex flex-col items-end shrink-0 min-w-[84px]">
-          <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-ox-subtle">
+        <div className="flex flex-col items-end shrink-0 min-w-[92px]">
+          <span className="ox-label">
             {history ? t('finance.financed') : t('finance.remaining')}
           </span>
-          <span className="text-[15px] font-mono font-bold tabular-nums text-ox-bright">
+          <span className="text-[16px] font-mono font-bold tabular-nums text-ox-bright">
             ${formatPrice(history ? loan.total_with_interest : loan.remaining)}
           </span>
         </div>
 
-        <FaChevronDown
-          size={12}
-          className={`text-ox-subtle shrink-0 transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`}
-        />
+        <span className={`w-7 h-7 rounded-[8px] flex items-center justify-center shrink-0
+                          border transition-all duration-200 ${
+          expanded ? 'bg-[#2c2e33] border-[#5c5f66] rotate-180' : 'bg-[#1e1f23] border-[#373a40]'
+        }`}>
+          <FaChevronDown size={11} className="text-ox-muted" />
+        </span>
       </button>
 
       {/* Dropdown body — every detail about this vehicle's loan */}
-      <AnimatePresence initial={false}>
-        {expanded && (
-          <motion.div
-            key="body"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.26, ease: EASE }}
-            className="overflow-hidden">
-            <div className="px-3.5 pb-4 pt-0.5 flex flex-col gap-3">
+      {expanded && (
+          <div className="overflow-hidden animate-fade-in">
+            <div className="px-4 pb-4 pt-0 flex flex-col gap-3.5">
               <div className="ox-divider" />
 
               {/* Full breakdown */}
-              <div className="grid grid-cols-3 gap-x-3 gap-y-3 text-[14px]">
+              <div className="ox-well grid grid-cols-4 gap-x-4 gap-y-4 p-4 text-[14px]">
                 {!history && (
                   <Stat label={t('finance.remaining')} value={`$${formatPrice(loan.remaining)}`} accent />
                 )}
@@ -348,12 +339,12 @@ function LoanRow({
               </div>
 
               {/* Progress */}
-              <div className="flex flex-col gap-1.5">
+              <div className="flex flex-col gap-2">
                 <div className="ox-stat-bar">
                   <div className="ox-stat-bar-fill" style={{ width: `${pct}%` }} />
                 </div>
-                <span className="text-[12px] text-ox-subtle font-semibold inline-flex items-center gap-1.5">
-                  {!history && <FaClock size={9} />}
+                <span className="text-[12px] text-ox-muted font-semibold inline-flex items-center gap-1.5">
+                  {!history && <FaClock size={10} />}
                   {history
                     ? (paid ? t('finance.fully_repaid') : t('finance.vehicle_repossessed'))
                     : `${t('finance.paid_off_pct', pct)} · ${total - done} ${total - done === 1 ? t('finance.payments_left_one') : t('finance.payments_left_many')}`}
@@ -362,31 +353,30 @@ function LoanRow({
 
               {/* Actions (active only) */}
               {!history && (
-                <div className="grid grid-cols-2 gap-2.5 pt-0.5">
-                  <button type="button" disabled={busy} onClick={onPayNext} className="ox-btn !py-2.5">
-                    {busy ? '...' : `${t('finance.pay_next')} ($${formatPrice(Math.min(loan.payment_amount, loan.remaining))})`}
+                <div className="grid grid-cols-2 gap-2.5">
+                  <button type="button" disabled={busy} onClick={onPayNext} className="ox-btn">
+                    {busy ? '…' : `${t('finance.pay_next')} ($${formatPrice(Math.min(loan.payment_amount, loan.remaining))})`}
                   </button>
-                  <button type="button" disabled={busy} onClick={onPayInFull} className="ox-btn-primary !py-2.5">
-                    {busy ? '...' : `${t('finance.pay_off')} ($${formatPrice(loan.remaining)})`}
+                  <button type="button" disabled={busy} onClick={onPayInFull} className="ox-btn-primary">
+                    {busy ? '…' : `${t('finance.pay_off')} ($${formatPrice(loan.remaining)})`}
                   </button>
                 </div>
               )}
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
+      )}
     </div>
   );
 }
 
 function Stat({ label, value, accent, danger }: { label: string; value: string; accent?: boolean; danger?: boolean }) {
   return (
-    <div className="flex flex-col gap-0.5 min-w-0">
-      <span className="text-[11px] font-bold text-ox-subtle truncate">{label}</span>
-      <span className={`font-mono font-bold tabular-nums truncate ${
-        danger ? 'text-red-300 text-[15px]'
-        : accent ? 'text-ox-bright text-[17px]'
-        : 'text-ox-text text-[15px]'
+    <div className="flex flex-col gap-1 min-w-0">
+      <span className="ox-label truncate">{label}</span>
+      <span className={`font-mono font-bold tabular-nums truncate leading-none ${
+        danger ? 'text-red-300 text-[16px]'
+        : accent ? 'text-ox-bright text-[18px]'
+        : 'text-ox-text text-[16px]'
       }`}>
         {value}
       </span>

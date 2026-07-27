@@ -1,12 +1,11 @@
-import { useEffect, useMemo, useRef } from 'react';
-import { motion } from 'framer-motion';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { FaCarBurst } from 'react-icons/fa6';
 import { useMenu } from '@/store/MenuContext';
-import { staggerContainer } from '@/utils/motion';
 import { t } from '@/locale';
 import VehicleBox from './VehicleBox';
 
 export default function VehicleList() {
-  const { vehicles, activeCategory, activeVehicle, searchTerm } = useMenu();
+  const { vehicles, activeCategory, activeVehicle, searchTerm, setVehicle, buildInfo } = useMenu();
 
   const visible = useMemo(() => {
     const term = searchTerm.trim().toLowerCase();
@@ -15,6 +14,15 @@ export default function VehicleList() {
       .filter((v) => !term || (v.name || '').toLowerCase().includes(term))
       .sort((a, b) => (a.price || 0) - (b.price || 0));
   }, [vehicles, activeCategory, searchTerm]);
+
+  // Build gating is identical for every card, so resolve it once here rather
+  // than making 150 cards each read it out of context.
+  const gbOn    = buildInfo?.enabled !== false;
+  const enforce = gbOn && buildInfo?.mode === 'block';
+  const badges  = gbOn && (buildInfo?.showBadge ?? true);
+
+  // Stable identity so the memoised cards don't re-render on every commit.
+  const onSelect = useCallback((v: typeof vehicles[number]) => setVehicle(v), [setVehicle]);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const itemRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
@@ -49,36 +57,44 @@ export default function VehicleList() {
 
   if (!visible.length) {
     return (
-      <div className="ox-panel h-full flex flex-col items-center justify-center gap-2 text-center px-6">
-        <span className="text-[17px] font-bold text-ox-bright">{t('list.empty_title')}</span>
-        <span className="text-[13px] font-medium text-ox-subtle max-w-[30ch] leading-snug">
-          {t('list.empty_desc')}
-        </span>
+      <div className="h-full flex items-center justify-center">
+        <div className="ox-empty w-full">
+          <span className="ox-empty-icon"><FaCarBurst size={20} /></span>
+          <span className="ox-empty-title">{t('list.empty_title')}</span>
+          <span className="ox-empty-desc">{t('list.empty_desc')}</span>
+        </div>
       </div>
     );
   }
 
   return (
-    <motion.div
-      // Re-key on category so the staggered entrance replays each time the
+    <div
+      // Re-key on category so the entrance animation replays each time the
       // player switches categories (typing in search just filters in place).
       key={activeCategory}
       ref={containerRef}
-      className="h-full overflow-y-auto pr-2 -mr-2 flex flex-col gap-3"
-      variants={staggerContainer(0.04, 0.02)}
-      initial="hidden"
-      animate="show"
+      className="ox-stack h-full overflow-y-auto pr-2.5 -mr-2.5 gap-2.5"
     >
-      {visible.map((v) => (
-        <VehicleBox
-          key={v.model}
-          vehicle={v}
-          ref={(el) => {
-            if (el) itemRefs.current.set(v.model, el);
-            else itemRefs.current.delete(v.model);
-          }}
-        />
-      ))}
-    </motion.div>
+      {visible.map((v, i) => {
+        const unsupported = v.supported === false;
+        return (
+          <VehicleBox
+            key={v.model}
+            vehicle={v}
+            index={i}
+            isActive={activeVehicle?.model === v.model}
+            unsupported={unsupported}
+            blocked={unsupported && enforce}
+            showBadge={badges && (v.minBuild ?? 0) > 0}
+            minBuild={v.minBuild ?? 0}
+            onSelect={onSelect}
+            ref={(el) => {
+              if (el) itemRefs.current.set(v.model, el);
+              else itemRefs.current.delete(v.model);
+            }}
+          />
+        );
+      })}
+    </div>
   );
 }

@@ -4,8 +4,7 @@
  * screen instead of closing the menu.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { AnimatePresence } from 'framer-motion';
-import { FaArrowLeft, FaFilter, FaMagnifyingGlass, FaXmark } from 'react-icons/fa6';
+import { FaArrowLeft, FaFileImport, FaFilter, FaMagnifyingGlass, FaXmark } from 'react-icons/fa6';
 import { useMenu } from '@/store/MenuContext';
 import { useNuiEvent } from '@/hooks/useNuiEvent';
 import { fetchNui } from '@/utils/fetchNui';
@@ -98,115 +97,119 @@ export default function VehiclesView({ onBack }: Props) {
 
   return (
     <Ctx.Provider value={{ data, reload }}>
-      <div className="ox-panel h-full flex flex-col px-6 py-5 gap-4 overflow-hidden">
-        <header className="flex items-center justify-between gap-4">
-          <button type="button" onClick={onBack}
-                  className="flex items-center gap-1.5 text-[14px] font-bold text-ox-subtle hover:text-ox-bright transition-colors">
+      <div className="ox-panel ox-window h-full flex flex-col">
+        {/* 1fr/auto/1fr grid rather than justify-between: the back button and
+            the close button are different widths, so space-between would push
+            the "centred" title off-centre by the difference. */}
+        <header className="ox-head shrink-0 grid grid-cols-[1fr_auto_1fr] items-center gap-5 px-7 py-4">
+          <button type="button" onClick={onBack} className="ox-btn-slim justify-self-start">
             <FaArrowLeft size={12} /> {t('common.back')}
           </button>
-          <h1 className="text-[22px] font-bold text-ox-bright">
-            {t('admin.title')}
-          </h1>
+          <div className="ox-titles items-center text-center">
+            <h1 className="ox-title">{t('admin.title')}</h1>
+            <span className="ox-subtitle">{t('admin.subtitle')}</span>
+          </div>
           <button type="button" onClick={closeAdmin} aria-label={t('common.close')}
-                  className="text-ox-subtle hover:text-ox-bright transition-colors leading-none">
-            <FaXmark size={20} />
+                  className="ox-icon-btn ox-icon-btn-danger justify-self-end">
+            <FaXmark size={15} />
           </button>
         </header>
 
-        <div className="flex items-center gap-2.5 flex-wrap">
-          <div className="relative flex-1 min-w-[260px]">
-            <FaMagnifyingGlass size={12}
-              className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-ox-subtle" />
-            <input type="text" placeholder={t('common.search_ph')}
-                   value={q} onChange={(e) => setQ(e.target.value)}
-                   className="w-full bg-[#25262b] border border-[#373a40] rounded-md pl-9 pr-[68px] py-2 text-[14px] font-semibold text-ox-bright placeholder:text-ox-subtle outline-none focus:border-white/40" />
-            {q && (
-              <button type="button" onClick={() => setQ('')} aria-label={t('common.clear_search')}
-                      className="absolute right-9 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full flex items-center justify-center text-ox-subtle hover:text-ox-bright hover:bg-[#2c2e33] transition-colors">
-                <FaXmark size={10} />
+        <div className="ox-body ox-stack flex-1 min-h-0 gap-3.5 px-7 py-5 overflow-hidden">
+          <div className="ox-well flex items-center gap-2.5 flex-wrap px-3 py-3">
+            <div className="relative flex-1 min-w-[280px]">
+              <FaMagnifyingGlass size={12}
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-ox-dim" />
+              <input type="text" placeholder={t('common.search_ph')}
+                     value={q} onChange={(e) => setQ(e.target.value)}
+                     className="ox-input-slim !pl-9 !pr-[70px]" />
+              {q && (
+                <button type="button" onClick={() => setQ('')} aria-label={t('common.clear_search')}
+                        className="absolute right-10 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md flex items-center justify-center text-ox-dim hover:text-ox-bright hover:bg-[#2c2e33] transition-colors">
+                  <FaXmark size={10} />
+                </button>
+              )}
+              <button type="button" onClick={() => setFilterOpen((o) => !o)} aria-label={t('filter.title')}
+                      className={`absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-md flex items-center justify-center transition-colors ${
+                        filterOpen || originFilter !== 'all' || sortBy !== 'category'
+                          ? 'text-accent-fg bg-ox-bright'
+                          : 'text-ox-dim hover:text-ox-bright hover:bg-[#2c2e33]'
+                      }`}>
+                <FaFilter size={12} />
               </button>
-            )}
-            <button type="button" onClick={() => setFilterOpen((o) => !o)} aria-label={t('filter.title')}
-                    className={`absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-md flex items-center justify-center transition-colors ${
-                      filterOpen || originFilter !== 'all' || sortBy !== 'category'
-                        ? 'text-ox-bright bg-[#2c2e33]'
-                        : 'text-ox-subtle hover:text-ox-bright hover:bg-[#25262b]'
-                    }`}>
-              <FaFilter size={12} />
-            </button>
-            {filterOpen && (
-              <div className="absolute right-0 top-[calc(100%+6px)] z-20 ox-panel p-3 flex flex-col gap-3 w-[260px] animate-fade-in">
-                <div className="flex items-center justify-between">
-                  <span className="text-[13px] font-bold text-ox-bright">{t('filter.title')}</span>
-                  <button type="button"
-                          onClick={() => { setOriginFilter('all'); setSortBy('category'); }}
-                          className="text-[12px] font-bold text-ox-subtle hover:text-ox-bright transition-colors">
-                    {t('common.reset')}
-                  </button>
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <span className="text-[11px] font-bold text-ox-subtle">{t('filter.origin')}</span>
-                  <div className="flex gap-1.5">
-                    {(['all', 'static', 'override'] as const).map((o) => (
-                      <button key={o} type="button" onClick={() => setOriginFilter(o)}
-                              className={`flex-1 px-2 py-1 rounded-md text-[12px] font-bold border capitalize transition-colors ${
-                                originFilter === o
-                                  ? 'bg-ox-bright text-ox-bg border-white'
-                                  : 'bg-transparent text-ox-text border-[#373a40] hover:border-white/40'
-                              }`}>
-                        {o === 'override' ? t('filter.edited') : o === 'static' ? t('filter.static') : t('filter.all')}
-                      </button>
-                    ))}
+              {filterOpen && (
+                <div className="absolute right-0 top-[calc(100%+8px)] z-20 ox-panel ox-window flex flex-col w-[280px] animate-fade-in">
+                  <div className="ox-head flex items-center justify-between px-4 py-2.5">
+                    <span className="text-[13px] font-bold text-ox-bright">{t('filter.title')}</span>
+                    <button type="button"
+                            onClick={() => { setOriginFilter('all'); setSortBy('category'); }}
+                            className="text-[12px] font-bold text-ox-dim hover:text-ox-bright transition-colors">
+                      {t('common.reset')}
+                    </button>
+                  </div>
+                  <div className="ox-body ox-stack gap-3.5 px-4 py-4">
+                    <div className="flex flex-col gap-2">
+                      <span className="ox-label">{t('filter.origin')}</span>
+                      <div className="ox-seg w-full">
+                        {(['all', 'static', 'override'] as const).map((o) => (
+                          <button key={o} type="button" onClick={() => setOriginFilter(o)}
+                                  className={`ox-seg-btn flex-1 capitalize ${originFilter === o ? 'is-active' : ''}`}>
+                            {o === 'override' ? t('filter.edited') : o === 'static' ? t('filter.static') : t('filter.all')}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="flex flex-col gap-2">
+                      <span className="ox-label">{t('filter.sort_by')}</span>
+                      <Select<typeof sortBy>
+                        size="sm" className="w-full" value={sortBy} onChange={setSortBy}
+                        aria-label={t('filter.sort_by')}
+                        options={[
+                          { value: 'category', label: t('filter.sort_category') },
+                          { value: 'name', label: t('filter.sort_name') },
+                          { value: 'price-asc', label: t('filter.sort_price_asc') },
+                          { value: 'price-desc', label: t('filter.sort_price_desc') },
+                        ]}
+                      />
+                    </div>
+                    <button type="button" onClick={() => setFilterOpen(false)} className="ox-btn-blue !h-9 !text-[13px]">
+                      {t('common.done')}
+                    </button>
                   </div>
                 </div>
-                <div className="flex flex-col gap-1.5">
-                  <span className="text-[11px] font-bold text-ox-subtle">{t('filter.sort_by')}</span>
-                  <Select<typeof sortBy>
-                    size="sm" className="w-full" value={sortBy} onChange={setSortBy}
-                    aria-label={t('filter.sort_by')}
-                    options={[
-                      { value: 'category', label: t('filter.sort_category') },
-                      { value: 'name', label: t('filter.sort_name') },
-                      { value: 'price-asc', label: t('filter.sort_price_asc') },
-                      { value: 'price-desc', label: t('filter.sort_price_desc') },
-                    ]}
-                  />
-                </div>
-                <button type="button" onClick={() => setFilterOpen(false)}
-                        className="ox-btn-blue !px-3 !py-1.5 !text-[13px]">
-                  {t('common.done')}
-                </button>
-              </div>
-            )}
+              )}
+            </div>
+            <Select
+              size="md" capitalize value={category} onChange={setCategory}
+              aria-label={t('filter.by_category')}
+              options={[{ value: 'all', label: t('filter.all_categories') },
+                        ...cats.map((c) => ({ value: c, label: c }))]}
+            />
+            <span className="ox-divider-v my-1" />
+            <button type="button" onClick={() => setImportOpen(true)}
+                    className="ox-btn-slim !border-amber-400/50 !text-amber-300 hover:!border-amber-400/80 hover:!text-amber-200">
+              <FaFileImport size={11} /> {t('admin.import_btn')}
+            </button>
+            {/* The locale string already carries its own "+", so no icon here. */}
+            <button type="button" onClick={() => setAddOpen(true)} className="ox-btn-blue !h-9 !px-4 !text-[13px]">
+              {t('admin.add_btn')}
+            </button>
           </div>
-          <Select
-            size="md" capitalize value={category} onChange={setCategory}
-            aria-label={t('filter.by_category')}
-            options={[{ value: 'all', label: t('filter.all_categories') },
-                      ...cats.map((c) => ({ value: c, label: c }))]}
-          />
-          <button type="button" onClick={() => setImportOpen(true)}
-                  className="px-3 py-2 rounded-md text-[14px] font-bold border border-amber-400/60 text-amber-300 hover:bg-amber-400/10 transition-colors whitespace-nowrap">
-            {t('admin.import_btn')}
-          </button>
-          <button type="button" onClick={() => setAddOpen(true)}
-                  className="ox-btn-blue">
-            {t('admin.add_btn')}
-          </button>
+
+          <div className="flex-1 min-h-0 overflow-y-auto pr-1 -mr-1">
+            <VehicleTable rows={pageRows} onEdit={setEditing} />
+          </div>
         </div>
 
-        <div className="flex-1 min-h-0 overflow-y-auto pr-1 -mr-1">
-          <VehicleTable rows={pageRows} onEdit={setEditing} />
-        </div>
-
-        <footer className="flex items-center justify-between gap-3 pt-1 border-t border-[#2c2e33] mt-1">
+        <footer className="ox-foot shrink-0 flex items-center justify-between gap-3 px-7 py-3.5">
           <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)}
-                  className="px-3 py-1.5 rounded-md text-[13px] font-bold border border-[#373a40] text-ox-text disabled:opacity-30 hover:border-white/40 transition-colors">
+                  className="ox-btn-slim">
             ← {t('common.previous')}
           </button>
-          <div className="flex items-center gap-3 text-[13px] text-ox-subtle font-semibold">
-            <span>{t('common.page_of', page, totalPages)}</span>
-            <span className="flex items-center gap-1">
+          <div className="flex items-center gap-3 text-[13px] text-ox-muted font-semibold">
+            <span className="tabular-nums">{t('common.page_of', page, totalPages)}</span>
+            <span className="ox-divider-v h-4" />
+            <span className="flex items-center gap-1.5">
               {t('common.show')}
               <Select<number>
                 size="xs" value={pageSize} onChange={setPageSize}
@@ -219,16 +222,17 @@ export default function VehiclesView({ onBack }: Props) {
                 ]}
               />
             </span>
-            <span>{filtered.length} {filtered.length === 1 ? t('common.vehicle_one') : t('common.vehicle_many')}</span>
+            <span className="ox-divider-v h-4" />
+            <span className="tabular-nums">{filtered.length} {filtered.length === 1 ? t('common.vehicle_one') : t('common.vehicle_many')}</span>
           </div>
           <button type="button" disabled={page >= totalPages} onClick={() => setPage(page + 1)}
-                  className="px-3 py-1.5 rounded-md text-[13px] font-bold border border-[#373a40] text-ox-text disabled:opacity-30 hover:border-white/40 transition-colors">
+                  className="ox-btn-slim">
             {t('common.next')} →
           </button>
         </footer>
       </div>
 
-      <AnimatePresence>
+      <>
         {addOpen && (
           <AddVehicleModal key="add" categories={cats} dealerships={lots} lotCategories={lotCategories}
                            knownBuilds={knownBuilds} serverBuild={serverBuild}
@@ -246,7 +250,7 @@ export default function VehiclesView({ onBack }: Props) {
                             onClose={() => setEditing(null)}
                             onSaved={async () => { await reload(); setEditing(null); }} />
         )}
-      </AnimatePresence>
+      </>
     </Ctx.Provider>
   );
 }

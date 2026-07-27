@@ -4,7 +4,7 @@
  * data already in the store; no extra NUI calls.
  */
 import { useMemo } from 'react';
-import { motion } from 'framer-motion';
+import { FaCarSide } from 'react-icons/fa6';
 import { useMenu } from '@/store/MenuContext';
 import { useCountUp } from '@/utils/motion';
 import { domainFor, nounFor } from '@/utils/vehicleType';
@@ -40,8 +40,12 @@ export default function VehicleSummary() {
 
   if (!activeVehicle) {
     return (
-      <div className="flex items-center justify-center min-h-[80px]">
-        <span className="text-[14px] font-semibold text-ox-text tracking-normal">
+      <div className="flex items-center gap-4 min-h-[62px]">
+        <span className="shrink-0 w-12 h-12 rounded-[12px] flex items-center justify-center
+                         bg-[#1e1f23] border border-dashed border-[#373a40] text-[#4a4d53]">
+          <FaCarSide size={19} />
+        </span>
+        <span className="text-[14px] font-semibold text-ox-muted tracking-normal">
           {t('summary.select_prompt', placeholderNoun)}
         </span>
       </div>
@@ -49,25 +53,41 @@ export default function VehicleSummary() {
   }
 
   return (
-    <motion.div
-      key={activeVehicle.model}
-      className="flex flex-col gap-1 min-w-0"
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-    >
-      <span className="text-[12px] font-mono font-semibold text-ox-subtle tracking-normal uppercase">
-        {activeVehicle.brand || 'Generic'}
-      </span>
-      <span className="text-[24px] font-bold text-ox-bright leading-tight truncate">
-        {activeVehicle.name}
-      </span>
-      <span className="text-[12px] font-mono font-medium text-ox-text tracking-normal">
-        {capFirst(activeVehicle.category)}
-        <span className="text-ox-subtle"> · </span>
-        {t('rating.label')} <span className="text-ox-bright font-bold tabular-nums">{animatedScore}</span>
-        <span className="text-ox-subtle"> · {ratingFor(score)}</span>
-      </span>
-    </motion.div>
+    <div key={activeVehicle.model} className="flex items-start gap-4 min-h-[62px] animate-rise">
+      <div className="flex flex-col gap-1 min-w-0 flex-1">
+        <span className="text-[13px] font-semibold text-ox-dim truncate">
+          {activeVehicle.brand || 'Generic'}
+        </span>
+        <span className="text-[25px] font-bold text-ox-bright leading-[1.1] truncate">
+          {activeVehicle.name}
+        </span>
+        <div className="flex items-center gap-2 flex-wrap pt-1">
+          <span className="ox-chip !py-[3px] !text-[11.5px] capitalize">
+            {capFirst(activeVehicle.category)}
+          </span>
+          <span className="w-1 h-1 rounded-full bg-[#3f4248]" />
+          <span className="text-[11.5px] font-mono font-semibold text-ox-muted">
+            {activeVehicle.model}
+          </span>
+        </div>
+      </div>
+
+      {/* Overall performance score — the single number that summarises the
+          five bars in the spec sheet below. */}
+      <div className="shrink-0 flex flex-col items-center gap-1">
+        <div className="w-[62px] h-[62px] rounded-[10px] flex flex-col items-center justify-center
+                        bg-[#1e1f23] border border-[#373a40]">
+          <span className="text-[24px] font-mono font-bold text-ox-bright leading-none tabular-nums">
+            {animatedScore}
+          </span>
+          <span className="text-[10px] font-semibold text-ox-dim mt-1">
+            {t('rating.label')}
+          </span>
+        </div>
+        <span className="text-[12px] font-semibold text-ox-muted whitespace-nowrap">
+          {ratingFor(score)}
+        </span>
+      </div>
+    </div>
   );
 }

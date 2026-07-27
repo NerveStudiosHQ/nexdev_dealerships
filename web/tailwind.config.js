@@ -67,18 +67,22 @@ export default {
         mono: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
       },
       borderRadius: {
-        ox: '8px',
-        'ox-lg': '12px',
-        'ox-sm': '6px',
-        nex: '8px',
-        'nex-lg': '12px',
-        'nex-sm': '6px',
+        ox: '9px',
+        'ox-lg': '14px',
+        'ox-sm': '7px',
+        nex: '9px',
+        'nex-lg': '14px',
+        'nex-sm': '7px',
       },
       boxShadow: {
-        panel: '0 20px 60px rgba(0,0,0,0.65)',
-        modal: '0 20px 60px rgba(0,0,0,0.65)',
-        card: '0 1px 3px rgba(0,0,0,0.35)',
+        panel: '0 0 0 1px rgba(0,0,0,0.55), 0 30px 70px -14px rgba(0,0,0,0.82), inset 0 1px 0 rgba(255,255,255,0.05)',
+        modal: '0 0 0 1px rgba(0,0,0,0.55), 0 30px 70px -14px rgba(0,0,0,0.82), inset 0 1px 0 rgba(255,255,255,0.05)',
+        card: '0 1px 2px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.035)',
         'card-hover': '0 14px 30px -16px rgba(0,0,0,0.70)',
+        // Focus/emphasis rings driven by the themeable accent.
+        'glow-accent': '0 0 0 3px rgb(var(--nex-accent-rgb) / 0.14)',
+        'glow-danger': '0 0 0 3px rgba(239,68,68,0.16)',
+        inset: 'inset 0 1px 3px rgba(0,0,0,0.45)',
       },
       backgroundImage: {
         // Solid tokens kept under their legacy names so existing markup
@@ -96,6 +100,14 @@ export default {
         'slide-in-right': 'slide-in-right 0.35s cubic-bezier(0.22, 1, 0.36, 1)',
         'scale-in': 'scale-in 0.2s ease-out',
         'float':    'float 3s ease-in-out infinite',
+        // List-item entrance. `both` fill so a staggered item stays hidden
+        // during its delay instead of flashing in at full opacity first.
+        'rise':     'rise 0.28s cubic-bezier(0.16, 1, 0.3, 1) both',
+        // Dialog entrance, replacing framer's dialogPop preset.
+        'pop-in':   'pop-in 0.18s cubic-bezier(0.16, 1, 0.3, 1) both',
+        // Slow opacity pulse for the placement crosshair. Opacity-only so CEF
+        // never re-rasterizes the layer.
+        'glow-pulse': 'glow-pulse 1.8s ease-in-out infinite',
       },
       keyframes: {
         'fade-in':       { from: { opacity: 0 }, to: { opacity: 1 } },
@@ -105,6 +117,9 @@ export default {
         'slide-in-right':{ from: { opacity: 0, transform: 'translateX(30px)' },  to: { opacity: 1, transform: 'translateX(0)' } },
         'scale-in':      { from: { opacity: 0, transform: 'scale(0.97)' }, to: { opacity: 1, transform: 'scale(1)' } },
         'float':         { '0%, 100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-4px)' } },
+        'glow-pulse':    { '0%, 100%': { opacity: 1 }, '50%': { opacity: 0.45 } },
+        'rise':          { from: { opacity: 0, transform: 'translateY(10px)' }, to: { opacity: 1, transform: 'none' } },
+        'pop-in':        { from: { opacity: 0, transform: 'scale(0.97) translateY(6px)' }, to: { opacity: 1, transform: 'none' } },
       },
       transitionTimingFunction: {
         'out-expo': 'cubic-bezier(0.16, 1, 0.3, 1)',

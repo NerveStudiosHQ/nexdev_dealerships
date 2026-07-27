@@ -57,40 +57,42 @@ export default function Restock() {
     if (ok) reload();
   };
 
+  const COLS = 'grid-cols-[2fr_80px_120px_120px_150px_100px]';
+
   return (
-    <div className="flex flex-col gap-4 pt-2">
+    <div className="flex flex-col gap-4">
       <div className="ox-section-head">
-        <span className="ox-section-icon"><FaTruckRampBox size={12} /></span>
+        <span className="ox-section-icon"><FaTruckRampBox size={13} /></span>
         {t('mgmt.restock.title')}
         <span className="ox-section-sub">{t('mgmt.restock.sub')}</span>
       </div>
 
-      <div className="ox-card p-3 flex items-end gap-2">
-        <div className="flex flex-col gap-1 flex-1">
-          <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-ox-subtle">{t('table.model')}</span>
+      {/* Order form */}
+      <div className="ox-card-static flex items-end gap-3 px-4 py-4">
+        <div className="flex flex-col gap-1.5 flex-1">
+          <span className="ox-label">{t('table.model')}</span>
           <input type="text" value={model} onChange={(e) => setModel(e.target.value)} placeholder="adder"
-                 className="bg-[#25262b] border border-[#373a40] rounded-md px-3 py-2 text-[14px] font-mono font-bold text-ox-bright outline-none focus:border-white/40" />
+                 className="ox-input-slim font-mono font-bold" />
         </div>
-        <div className="flex flex-col gap-1">
-          <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-ox-subtle">{t('table.qty')}</span>
+        <div className="flex flex-col gap-1.5">
+          <span className="ox-label">{t('table.qty')}</span>
           <input type="number" min={1} value={qty} onChange={(e) => setQty(parseInt(e.target.value, 10) || 1)}
-                 className="w-20 bg-[#25262b] border border-[#373a40] rounded-md px-3 py-2 text-[14px] font-mono font-bold text-ox-bright outline-none focus:border-white/40" />
+                 className="ox-input-slim !w-24 font-mono font-bold tabular-nums text-center" />
         </div>
-        <button type="button" disabled={busy} onClick={onPlace}
-                className="ox-btn-blue">
-          <FaPlus size={11} /> {busy ? '…' : t('mgmt.restock.place')}
+        <button type="button" disabled={busy} onClick={onPlace} className="ox-btn-blue">
+          <FaPlus size={12} /> {busy ? '…' : t('mgmt.restock.place')}
         </button>
       </div>
-      {err && <span className="text-[13px] font-bold text-red-300 animate-fade-in">{err}</span>}
+      {err && <div className="ox-note-danger animate-fade-in font-bold">{err}</div>}
 
       <div className="ox-section-head">
-        <span className="ox-section-icon"><FaTruckRampBox size={12} /></span>
+        <span className="ox-section-icon"><FaTruckRampBox size={13} /></span>
         {t('mgmt.restock.history')}
         <span className="ox-section-sub">{rows.length} {rows.length === 1 ? t('mgmt.restock.order_one') : t('mgmt.restock.order_many')}</span>
       </div>
 
       {/* Shared column template so the header sits directly over each row cell. */}
-      <div className="ox-table-head grid grid-cols-[2fr_70px_110px_110px_130px_90px] gap-3">
+      <div className={`ox-table-head grid ${COLS} gap-3`}>
         <span>{t('table.model')}</span>
         <span className="text-right">{t('table.qty')}</span>
         <span className="text-right">{t('table.cost')}</span>
@@ -99,39 +101,42 @@ export default function Restock() {
         <span className="text-right">{t('table.action')}</span>
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        {rows.length === 0 && (
-          <span className="text-[14px] text-ox-subtle font-medium px-3 py-6 text-center">{t('mgmt.restock.empty')}</span>
-        )}
-        {rows.map((o) => {
-          const ready = o.placed_at + o.delivery_seconds;
-          return (
-            <div key={o.id} className="ox-card grid grid-cols-[2fr_70px_110px_110px_130px_90px] gap-3 items-center px-3 py-2 text-[14px]">
-              <span className="font-mono font-bold text-ox-bright truncate">{o.model}</span>
-              <span className="font-mono text-ox-text text-right tabular-nums">{o.quantity}</span>
-              <span className="font-mono font-bold text-ox-bright text-right tabular-nums">${fmt(o.cost_total)}</span>
-              <span className={`ox-pill ${
-                o.status === 'pending'   ? 'ox-pill-warn' :
-                o.status === 'fulfilled' ? 'ox-pill-success' :
-                'ox-pill-danger'
-              }`}>{t(`status.${o.status}`)}</span>
-              <span className="text-[12px] font-mono text-ox-subtle truncate">
-                {o.status === 'pending' ? relTime(ready)
-                 : o.status === 'fulfilled' && o.fulfilled_at ? t('time.done', relTime(o.fulfilled_at))
-                 : '—'}
-              </span>
-              <div className="flex justify-end">
-                {o.status === 'pending' ? (
-                  <button type="button" onClick={() => onCancel(o.id)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[12px] font-bold bg-red-500/15 border border-red-400/40 text-red-200 hover:bg-red-500/25 whitespace-nowrap">
-                    <FaXmark size={10} /> {t('common.cancel')}
-                  </button>
-                ) : <span className="text-[12px] text-ox-subtle">—</span>}
+      {rows.length === 0 ? (
+        <div className="ox-empty">
+          <span className="ox-empty-icon"><FaTruckRampBox size={18} /></span>
+          <span className="ox-empty-title">{t('mgmt.restock.empty')}</span>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-1.5">
+          {rows.map((o) => {
+            const ready = o.placed_at + o.delivery_seconds;
+            return (
+              <div key={o.id} className={`ox-row grid ${COLS}`}>
+                <span className="font-mono font-bold text-ox-bright truncate">{o.model}</span>
+                <span className="font-mono text-ox-text text-right tabular-nums">{o.quantity}</span>
+                <span className="font-mono font-bold text-ox-bright text-right tabular-nums">${fmt(o.cost_total)}</span>
+                <span className={`ox-pill w-fit ${
+                  o.status === 'pending'   ? 'ox-pill-warn' :
+                  o.status === 'fulfilled' ? 'ox-pill-success' :
+                  'ox-pill-danger'
+                }`}>{t(`status.${o.status}`)}</span>
+                <span className="text-[12px] font-mono text-ox-dim truncate">
+                  {o.status === 'pending' ? relTime(ready)
+                   : o.status === 'fulfilled' && o.fulfilled_at ? t('time.done', relTime(o.fulfilled_at))
+                   : '—'}
+                </span>
+                <div className="flex justify-end">
+                  {o.status === 'pending' ? (
+                    <button type="button" onClick={() => onCancel(o.id)} className="ox-btn-mini-danger">
+                      <FaXmark size={10} /> {t('common.cancel')}
+                    </button>
+                  ) : <span className="text-[12px] text-ox-dim">—</span>}
+                </div>
               </div>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
