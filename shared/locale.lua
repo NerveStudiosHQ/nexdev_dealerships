@@ -1,5 +1,5 @@
 -- ════════════════════════════════════════════════════════════════════════════
---   NEX Dealerships — Localization
+--   NEX.dev Dealerships — Localization
 -- ════════════════════════════════════════════════════════════════════════════
 --   Loads locales/<Config.Locale>.json and exposes:
 --     * the global `Locale` table (the decoded JSON; `Locale.ui` is shipped to

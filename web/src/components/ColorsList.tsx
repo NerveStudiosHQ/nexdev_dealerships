@@ -169,7 +169,7 @@ export default function ColorsList() {
                 onClick={() => onPickPreset(presetHex)}
                 className={`aspect-square rounded-[7px] border transition-all duration-150 ${
                   isPicked
-                    ? 'border-white scale-[1.15] shadow-[0_0_0_3px_rgb(var(--nex-accent-rgb)_/_0.28)] z-10'
+                    ? 'border-white scale-[1.15] shadow-[0_0_0_3px_rgb(var(--nexdev-accent-rgb)_/_0.28)] z-10'
                     : 'border-[#373a40] hover:border-white/50 hover:scale-105'
                 }`}
                 style={{ background: presetHex }}

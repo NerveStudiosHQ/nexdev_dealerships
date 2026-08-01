@@ -7,13 +7,13 @@ export default {
         // ── Themeable accent ─────────────────────────────────────────────
         // The hard white accent is driven by a CSS variable so server owners
         // can recolor the entire UI from one value. Every text-white /
-        // bg-white / border-white/[x] utility follows --nex-accent-rgb and
+        // bg-white / border-white/[x] utility follows --nexdev-accent-rgb and
         // defaults to pure white, so the stock look is unchanged.
-        white: 'rgb(var(--nex-accent-rgb, 255 255 255) / <alpha-value>)',
+        white: 'rgb(var(--nexdev-accent-rgb, 255 255 255) / <alpha-value>)',
         // Readable foreground that sits ON an accent fill (primary buttons,
         // active chips). Black for light accents, white for dark — computed
         // at runtime from the accent's luminance.
-        'accent-fg': 'rgb(var(--nex-accent-fg, 9 9 11) / <alpha-value>)',
+        'accent-fg': 'rgb(var(--nexdev-accent-fg, 9 9 11) / <alpha-value>)',
         // ── Solid Mantine dark scale — no alpha washes anywhere ──────────
         ox: {
           bg: '#141517',
@@ -29,8 +29,8 @@ export default {
           muted: '#a6a7ab',
           subtle: '#c1c2c5',
           text: '#c1c2c5',
-          bright: 'rgb(var(--nex-accent-rgb, 255 255 255) / <alpha-value>)',
-          accent: 'rgb(var(--nex-accent-rgb, 255 255 255) / <alpha-value>)',
+          bright: 'rgb(var(--nexdev-accent-rgb, 255 255 255) / <alpha-value>)',
+          accent: 'rgb(var(--nexdev-accent-rgb, 255 255 255) / <alpha-value>)',
           'accent-dim': '#25262b',
           'accent-glow': '#373a40',
           danger: '#f87171',
@@ -38,7 +38,7 @@ export default {
           'danger-glow': '#6e3a3e',
           success: '#4ade80',
         },
-        nex: {
+        nexdev: {
           bg: '#141517',
           surface: '#1a1b1e',
           card: '#25262b',
@@ -52,8 +52,8 @@ export default {
           muted: '#909296',
           subtle: '#c1c2c5',
           text: '#c1c2c5',
-          bright: 'rgb(var(--nex-accent-rgb, 255 255 255) / <alpha-value>)',
-          accent: 'rgb(var(--nex-accent-rgb, 255 255 255) / <alpha-value>)',
+          bright: 'rgb(var(--nexdev-accent-rgb, 255 255 255) / <alpha-value>)',
+          accent: 'rgb(var(--nexdev-accent-rgb, 255 255 255) / <alpha-value>)',
           'accent-dim': '#25262b',
           'accent-glow': '#373a40',
           danger: '#f87171',
@@ -70,9 +70,9 @@ export default {
         ox: '9px',
         'ox-lg': '14px',
         'ox-sm': '7px',
-        nex: '9px',
-        'nex-lg': '14px',
-        'nex-sm': '7px',
+        nexdev: '9px',
+        'nexdev-lg': '14px',
+        'nexdev-sm': '7px',
       },
       boxShadow: {
         panel: '0 0 0 1px rgba(0,0,0,0.55), 0 30px 70px -14px rgba(0,0,0,0.82), inset 0 1px 0 rgba(255,255,255,0.05)',
@@ -80,7 +80,7 @@ export default {
         card: '0 1px 2px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.035)',
         'card-hover': '0 14px 30px -16px rgba(0,0,0,0.70)',
         // Focus/emphasis rings driven by the themeable accent.
-        'glow-accent': '0 0 0 3px rgb(var(--nex-accent-rgb) / 0.14)',
+        'glow-accent': '0 0 0 3px rgb(var(--nexdev-accent-rgb) / 0.14)',
         'glow-danger': '0 0 0 3px rgba(239,68,68,0.16)',
         inset: 'inset 0 1px 3px rgba(0,0,0,0.45)',
       },
@@ -88,7 +88,7 @@ export default {
         // Solid tokens kept under their legacy names so existing markup
         // resolves to flat Mantine surfaces instead of gradients.
         'gradient-panel': 'linear-gradient(180deg, #1a1b1e, #1a1b1e)',
-        'gradient-accent': 'linear-gradient(180deg, rgb(var(--nex-accent-rgb,255 255 255)), rgb(var(--nex-accent-rgb,255 255 255)))',
+        'gradient-accent': 'linear-gradient(180deg, rgb(var(--nexdev-accent-rgb,255 255 255)), rgb(var(--nexdev-accent-rgb,255 255 255)))',
         'gradient-active': 'linear-gradient(180deg, #2c2e33, #2c2e33)',
         'gradient-card-hover': 'linear-gradient(180deg, #2c2e33, #2c2e33)',
       },

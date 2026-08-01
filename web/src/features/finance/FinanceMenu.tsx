@@ -259,7 +259,7 @@ function LoanRow({
 
   const accent = history
     ? (paid ? 'rgba(16,185,129,0.55)' : 'rgba(239,68,68,0.55)')
-    : (overdue ? 'rgba(239,68,68,0.65)' : 'rgb(var(--nex-accent-rgb) / 0.30)');
+    : (overdue ? 'rgba(239,68,68,0.65)' : 'rgb(var(--nexdev-accent-rgb) / 0.30)');
 
   return (
     <div ref={cardRef}

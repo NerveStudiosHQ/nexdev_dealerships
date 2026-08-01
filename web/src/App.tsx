@@ -74,7 +74,7 @@ export default function App() {
   });
 
   // Server-configured accent (Config.Theme.AccentColor). Drives every white
-  // element in the UI via the --nex-accent-rgb CSS variable. Sent once when the
+  // element in the UI via the --nexdev-accent-rgb CSS variable. Sent once when the
   // UI mounts; the variable is global so it applies to every menu/dialog.
   useNuiEvent<{ accent?: string }>('setTheme', ({ accent }) => {
     applyAccent(accent);

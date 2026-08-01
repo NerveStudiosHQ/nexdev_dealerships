@@ -724,7 +724,7 @@ function ServerBridge.LogPurchase(src, player, dealershipKey, vehicle, breakdown
     local name = GetPlayerName(src) or ('player_'..tostring(src))
     local cid  = ServerBridge.GetIdentifier(player) or 'unknown'
     local body = {
-        username   = logs.BotName or 'NEX Dealerships',
+        username   = logs.BotName or 'NEX.dev Dealerships',
         avatar_url = logs.Avatar  or nil,
         embeds = { {
             title  = 'Vehicle Purchase',
